@@ -1204,7 +1204,7 @@
               Stop: row.Stop || 'Não',
               Fluxo: row.Fluxo || 'FX',
               'Link Youtube': row['Link Youtube'] || row.LinkYoutube || '',
-              'Avaliação': Number(row['Avaliação'] ?? row.Avaliacao ?? 0) || 0
+              'Avaliação': Number(row['Avaliação'] ?? row.Avaliacao ?? state.trades.find(t => String(t.ID) === String(row.ID))?.['Avaliação'] ?? 0) || 0
             }));
             saveTradesLocal();
           }
