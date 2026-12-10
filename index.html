@@ -533,6 +533,12 @@
       <form id="tradeForm" onsubmit="handleTradeSubmit(event)" class="p-4 sm:p-5 space-y-3.5">
         <input type="hidden" id="tradeEditId" />
 
+        <details id="tradeDetails" class="border border-borderSubtle rounded-xl overflow-hidden">
+          <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-3 py-2.5 bg-bgElevated text-xs font-semibold text-gray-200 hover:bg-gray-700/60">
+            <span>Dados da operação</span>
+            <span class="text-gray-400 font-normal">Clique para expandir <span class="inline-block transition-transform group-open:rotate-180">⌄</span></span>
+          </summary>
+          <div class="p-3 space-y-3.5">
         <!-- Campos Principais -->
         <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3 gap-2.5">
           <div>
@@ -637,7 +643,7 @@
                   <option value="">Preset R$...</option>
                 </select>
               </div>
-              <input id="fResultado" type="number" step="5" value="250.00" oninput="formatCurrencyPreview('fResultado', 'prevResultado')" required class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
+              <input id="fResultado" type="number" step="5" value="0.00" oninput="formatCurrencyPreview('fResultado', 'prevResultado')" required class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
               <div class="flex flex-col">
                 <button type="button" onclick="stepCurrencyField('fResultado', 5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
                 <button type="button" onclick="stepCurrencyField('fResultado', -5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
@@ -653,7 +659,7 @@
                   <option value="">Preset R$...</option>
                 </select>
               </div>
-              <input id="fGanhoMax" type="number" step="5" min="0" value="250.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
+              <input id="fGanhoMax" type="number" step="5" min="0" value="0.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
               <div class="flex flex-col">
                 <button type="button" onclick="stepCurrencyField('fGanhoMax', 5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
                 <button type="button" onclick="stepCurrencyField('fGanhoMax', -5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
@@ -669,7 +675,7 @@
                   <option value="">Preset R$...</option>
                 </select>
               </div>
-              <input id="fPerdaMax" type="number" step="5" min="0" value="100.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
+              <input id="fPerdaMax" type="number" step="5" min="0" value="0.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-20 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-1.5 text-[11px] text-white focus:outline-none focus:border-cyanAccent" />
               <div class="flex flex-col">
                 <button type="button" onclick="stepCurrencyField('fPerdaMax', 5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
                 <button type="button" onclick="stepCurrencyField('fPerdaMax', -5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
@@ -685,6 +691,9 @@
           <label class="block text-xs font-semibold text-gray-300 mb-1">Link Youtube</label>
           <input id="fLinkYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
         </div>
+
+          </div>
+        </details>
 
         <!-- Área de Anotações / Observações com Editor Rico Completo -->
         <div class="space-y-2 relative">
@@ -1816,6 +1825,8 @@
       const modal = document.getElementById('tradeModal');
       const title = document.getElementById('tradeModalTitle');
       const editor = document.getElementById('fObservacoesEditor');
+      const tradeDetails = document.getElementById('tradeDetails');
+      if (tradeDetails) tradeDetails.open = false;
 
       if (tradeId) {
         const tr = state.trades.find(x => String(x.ID) === String(tradeId));
@@ -1858,9 +1869,10 @@
       document.getElementById('fPontos').value = 5.0;
       document.getElementById('fSetup').value = state.config.strategies[0]?.name || '';
       document.getElementById('fDuracao').value = '00:45';
-      autoCalcResultFromPoints();
-      document.getElementById('fGanhoMax').value = '250.00';
-      document.getElementById('fPerdaMax').value = '100.00';
+      document.getElementById('fResultado').value = '0.00';
+      document.getElementById('fGanhoMax').value = '0.00';
+      document.getElementById('fPerdaMax').value = '0.00';
+      document.getElementById('fResultadoSelect').value = '';
       document.getElementById('fGanhoMaxSelect').value = '';
       document.getElementById('fPerdaMaxSelect').value = '';
       document.getElementById('fEmocao').value = 'Calmo / Disciplinado';
