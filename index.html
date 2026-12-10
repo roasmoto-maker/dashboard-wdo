@@ -534,9 +534,11 @@
         <input type="hidden" id="tradeEditId" />
 
         <details id="tradeDetails" class="border border-borderSubtle rounded-xl overflow-hidden">
-          <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-3 py-2.5 bg-bgElevated text-xs font-semibold text-gray-200 hover:bg-gray-700/60">
-            <span>Dados da operação</span>
-            <span class="text-gray-400 font-normal">Clique para expandir <span class="inline-block transition-transform group-open:rotate-180">⌄</span></span>
+          <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-3 py-2.5 bg-cyan-950/50 border border-cyan-500/50 rounded-lg text-xs font-semibold text-cyan-100 hover:bg-cyan-900/60 transition-colors">
+            <span class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-cyan-400/20 text-cyan-300">i</span>Dados da operação</span>
+            <span class="inline-flex items-center gap-2 rounded-md bg-cyan-400/15 border border-cyan-400/40 px-2.5 py-1.5 text-cyan-200 font-semibold shadow-sm">
+              Clique para expandir <span class="text-base leading-none">↓</span>
+            </span>
           </summary>
           <div class="p-3 space-y-3.5">
         <!-- Campos Principais -->
@@ -634,6 +636,12 @@
             </select>
           </div>
 
+          <!-- Link Youtube: ao clicar, seleciona o conteúdo para colar/substituir rapidamente -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Link Youtube</label>
+            <input id="fLinkYoutube" type="url" placeholder="Clique e cole o link do YouTube (Ctrl+V)" title="Clique neste campo e pressione Ctrl+V para colar o link copiado" onclick="this.focus(); this.select();" onfocus="this.select()" class="w-full bg-bgElevated border border-cyan-500/40 rounded-lg px-3 py-2 text-xs text-white placeholder:text-gray-500 focus:outline-none focus:border-cyanAccent focus:ring-1 focus:ring-cyanAccent/40" />
+          </div>
+
 <div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
             <div>
             <label class="block text-xs font-semibold text-gray-300 mb-0.5">Resultado (R$)</label>
@@ -686,11 +694,7 @@
 </div>
         </div>
 
-        <!-- Link Youtube -->
-        <div>
-          <label class="block text-xs font-semibold text-gray-300 mb-1">Link Youtube</label>
-          <input id="fLinkYoutube" type="url" placeholder="https://www.youtube.com/watch?v=..." class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
-        </div>
+
 
           </div>
         </details>
