@@ -590,22 +590,12 @@
               <div class="relative flex-1">
                 <select id="fGanhoMaxSelect" onchange="syncCurrencySelectToInput('fGanhoMaxSelect', 'fGanhoMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-emerald-400 font-semibold focus:outline-none focus:border-cyanAccent">
                   <option value="">Preset R$...</option>
-                  <option value="0.00">R$ 0,00</option>
-                  <option value="50.00">R$ 50,00</option>
-                  <option value="100.00">R$ 100,00</option>
-                  <option value="150.00">R$ 150,00</option>
-                  <option value="200.00">R$ 200,00</option>
-                  <option value="250.00">R$ 250,00</option>
-                  <option value="300.00">R$ 300,00</option>
-                  <option value="500.00">R$ 500,00</option>
-                  <option value="750.00">R$ 750,00</option>
-                  <option value="1000.00">R$ 1.000,00</option>
                 </select>
               </div>
-              <input id="fGanhoMax" type="number" step="25" min="0" value="250.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+              <input id="fGanhoMax" type="number" step="5" min="0" value="250.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
               <div class="flex flex-col">
-                <button type="button" onclick="stepCurrencyField('fGanhoMax', 25, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
-                <button type="button" onclick="stepCurrencyField('fGanhoMax', -25, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
+                <button type="button" onclick="stepCurrencyField('fGanhoMax', 5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
+                <button type="button" onclick="stepCurrencyField('fGanhoMax', -5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
               </div>
             </div>
             <div id="prevGanhoMax" class="text-[11px] text-emerald-400/90 mt-0.5">R$ 250,00</div>
@@ -618,22 +608,12 @@
               <div class="relative flex-1">
                 <select id="fPerdaMaxSelect" onchange="syncCurrencySelectToInput('fPerdaMaxSelect', 'fPerdaMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-rose-400 font-semibold focus:outline-none focus:border-cyanAccent">
                   <option value="">Preset R$...</option>
-                  <option value="0.00">R$ 0,00</option>
-                  <option value="50.00">R$ 50,00</option>
-                  <option value="100.00">R$ 100,00</option>
-                  <option value="150.00">R$ 150,00</option>
-                  <option value="200.00">R$ 200,00</option>
-                  <option value="250.00">R$ 250,00</option>
-                  <option value="300.00">R$ 300,00</option>
-                  <option value="400.00">R$ 400,00</option>
-                  <option value="500.00">R$ 500,00</option>
-                  <option value="1000.00">R$ 1.000,00</option>
                 </select>
               </div>
-              <input id="fPerdaMax" type="number" step="25" min="0" value="100.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+              <input id="fPerdaMax" type="number" step="5" min="0" value="100.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
               <div class="flex flex-col">
-                <button type="button" onclick="stepCurrencyField('fPerdaMax', 25, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
-                <button type="button" onclick="stepCurrencyField('fPerdaMax', -25, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
+                <button type="button" onclick="stepCurrencyField('fPerdaMax', 5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
+                <button type="button" onclick="stepCurrencyField('fPerdaMax', -5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
               </div>
             </div>
             <div id="prevPerdaMax" class="text-[11px] text-rose-400/90 mt-0.5">R$ 100,00</div>
@@ -1708,6 +1688,24 @@
     }
 
     // Helpers de Moeda R$ no Modal de Trade
+    function populateCurrencyPresets() {
+      const formatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+      ['fGanhoMaxSelect', 'fPerdaMaxSelect'].forEach(selectId => {
+        const select = document.getElementById(selectId);
+        if (!select) return;
+        const currentValue = select.value;
+        select.innerHTML = '<option value="">Preset R$...</option>';
+        for (let cents = 0; cents <= 100000; cents += 500) {
+          const value = (cents / 100).toFixed(2);
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = formatter.format(cents / 100);
+          select.appendChild(option);
+        }
+        select.value = currentValue;
+      });
+    }
+
     function syncCurrencySelectToInput(selectId, inputId) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
@@ -1760,6 +1758,7 @@
 
     function openTradeModal(tradeId = null) {
       populateSelectOptions();
+      populateCurrencyPresets();
       const modal = document.getElementById('tradeModal');
       const title = document.getElementById('tradeModalTitle');
       const editor = document.getElementById('fObservacoesEditor');
