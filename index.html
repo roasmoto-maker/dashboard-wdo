@@ -534,7 +534,7 @@
         <input type="hidden" id="tradeEditId" />
 
         <!-- Campos Principais -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-3.5">
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">DATA /Hora</label>
             <input id="fDataHora" type="datetime-local" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
@@ -576,59 +576,6 @@
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">Duracao</label>
             <input id="fDuracao" type="text" placeholder="Ex: 00:45 ou 45s" value="00:45" class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Resultado (R$)</label>
-            <div class="flex items-center gap-1">
-              <div class="relative flex-1">
-                <select id="fResultadoSelect" onchange="syncCurrencySelectToInput('fResultadoSelect', 'fResultado')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent">
-                  <option value="">Preset R$...</option>
-                </select>
-              </div>
-              <input id="fResultado" type="number" step="5" value="250.00" oninput="formatCurrencyPreview('fResultado', 'prevResultado')" required class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
-              <div class="flex flex-col">
-                <button type="button" onclick="stepCurrencyField('fResultado', 5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
-                <button type="button" onclick="stepCurrencyField('fResultado', -5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
-              </div>
-            </div>
-            <div id="prevResultado" class="text-[11px] text-gray-400 mt-0.5">R$ 250,00</div>
-          </div>
-
-          <!-- Ganho Max. em R$ com dropdown pré-ajustado + setas -->
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Ganho Max. (R$)</label>
-            <div class="flex items-center gap-1">
-              <div class="relative flex-1">
-                <select id="fGanhoMaxSelect" onchange="syncCurrencySelectToInput('fGanhoMaxSelect', 'fGanhoMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-emerald-400 font-semibold focus:outline-none focus:border-cyanAccent">
-                  <option value="">Preset R$...</option>
-                </select>
-              </div>
-              <input id="fGanhoMax" type="number" step="5" min="0" value="250.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
-              <div class="flex flex-col">
-                <button type="button" onclick="stepCurrencyField('fGanhoMax', 5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
-                <button type="button" onclick="stepCurrencyField('fGanhoMax', -5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
-              </div>
-            </div>
-            <div id="prevGanhoMax" class="text-[11px] text-emerald-400/90 mt-0.5">R$ 250,00</div>
-          </div>
-
-          <!-- Perda Max. em R$ com dropdown pré-ajustado + setas -->
-          <div>
-            <label class="block text-xs font-semibold text-gray-300 mb-1">Perda Max. (R$)</label>
-            <div class="flex items-center gap-1">
-              <div class="relative flex-1">
-                <select id="fPerdaMaxSelect" onchange="syncCurrencySelectToInput('fPerdaMaxSelect', 'fPerdaMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-rose-400 font-semibold focus:outline-none focus:border-cyanAccent">
-                  <option value="">Preset R$...</option>
-                </select>
-              </div>
-              <input id="fPerdaMax" type="number" step="5" min="0" value="100.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
-              <div class="flex flex-col">
-                <button type="button" onclick="stepCurrencyField('fPerdaMax', 5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
-                <button type="button" onclick="stepCurrencyField('fPerdaMax', -5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
-              </div>
-            </div>
-            <div id="prevPerdaMax" class="text-[11px] text-rose-400/90 mt-0.5">R$ 100,00</div>
           </div>
 
           <!-- Emoção com dropdown pré-ajustado -->
@@ -694,6 +641,61 @@
             <label class="text-xs font-semibold text-gray-300">Observações / Anotações do Trade</label>
             <span class="text-[11px] text-gray-400">Formatação rica na tela • Texto limpo salvo na coluna Observações</span>
           </div>
+
+          <!-- Ganho Max. em R$ com dropdown pré-ajustado + setas -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Ganho Max. (R$)</label>
+            <div class="flex items-center gap-1">
+              <div class="relative flex-1">
+                <select id="fGanhoMaxSelect" onchange="syncCurrencySelectToInput('fGanhoMaxSelect', 'fGanhoMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-emerald-400 font-semibold focus:outline-none focus:border-cyanAccent">
+                  <option value="">Preset R$...</option>
+                </select>
+              </div>
+              <input id="fGanhoMax" type="number" step="5" min="0" value="250.00" oninput="formatCurrencyPreview('fGanhoMax', 'prevGanhoMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+              <div class="flex flex-col">
+                <button type="button" onclick="stepCurrencyField('fGanhoMax', 5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
+                <button type="button" onclick="stepCurrencyField('fGanhoMax', -5, 'prevGanhoMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
+              </div>
+            </div>
+            <div id="prevGanhoMax" class="text-[11px] text-emerald-400/90 mt-0.5">R$ 250,00</div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Resultado (R$)</label>
+            <div class="flex items-center gap-1">
+              <div class="relative flex-1">
+                <select id="fResultadoSelect" onchange="syncCurrencySelectToInput('fResultadoSelect', 'fResultado')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent">
+                  <option value="">Preset R$...</option>
+                </select>
+              </div>
+              <input id="fResultado" type="number" step="5" value="250.00" oninput="formatCurrencyPreview('fResultado', 'prevResultado')" required class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+              <div class="flex flex-col">
+                <button type="button" onclick="stepCurrencyField('fResultado', 5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
+                <button type="button" onclick="stepCurrencyField('fResultado', -5, 'prevResultado')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
+              </div>
+            </div>
+            <div id="prevResultado" class="text-[11px] text-gray-400 mt-0.5">R$ 250,00</div>
+          </div>
+
+          <!-- Perda Max. em R$ com dropdown pré-ajustado + setas -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Perda Max. (R$)</label>
+            <div class="flex items-center gap-1">
+              <div class="relative flex-1">
+                <select id="fPerdaMaxSelect" onchange="syncCurrencySelectToInput('fPerdaMaxSelect', 'fPerdaMax')" class="styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-2.5 py-2 text-xs text-rose-400 font-semibold focus:outline-none focus:border-cyanAccent">
+                  <option value="">Preset R$...</option>
+                </select>
+              </div>
+              <input id="fPerdaMax" type="number" step="5" min="0" value="100.00" oninput="formatCurrencyPreview('fPerdaMax', 'prevPerdaMax')" class="w-24 bg-bgElevated border border-borderSubtle rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+              <div class="flex flex-col">
+                <button type="button" onclick="stepCurrencyField('fPerdaMax', 5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-t text-[10px] leading-none text-cyanAccent">▲</button>
+                <button type="button" onclick="stepCurrencyField('fPerdaMax', -5, 'prevPerdaMax')" class="px-1.5 py-0.5 bg-bgElevated hover:bg-gray-700 border border-borderSubtle rounded-b text-[10px] leading-none text-cyanAccent">▼</button>
+              </div>
+            </div>
+            <div id="prevPerdaMax" class="text-[11px] text-rose-400/90 mt-0.5">R$ 100,00</div>
+          </div>
+
+
 
           <!-- Toolbar Principal -->
           <div class="bg-bgElevated border border-borderSubtle rounded-t-xl p-2 flex flex-wrap items-center gap-1.5 relative">
@@ -1732,12 +1734,23 @@
       }
     }
 
+    function syncCurrencySelectValue(inputId) {
+      const input = document.getElementById(inputId);
+      const selectId = inputId === 'fResultado' ? 'fResultadoSelect'
+        : inputId === 'fGanhoMax' ? 'fGanhoMaxSelect' : 'fPerdaMaxSelect';
+      const select = document.getElementById(selectId);
+      if (!input || !select) return;
+      const value = Number(input.value).toFixed(2);
+      select.value = Array.from(select.options).some(option => option.value === value) ? value : '';
+    }
+
     function syncCurrencySelectToInput(selectId, inputId) {
       const sel = document.getElementById(selectId);
       const inp = document.getElementById(inputId);
       if (!sel || !inp || sel.value === '') return;
       inp.value = Number(sel.value).toFixed(2);
       const previewId = inputId === 'fGanhoMax' ? 'prevGanhoMax' : inputId === 'fPerdaMax' ? 'prevPerdaMax' : 'prevResultado';
+      syncCurrencySelectValue(inputId);
       formatCurrencyPreview(inputId, previewId);
     }
 
@@ -1747,6 +1760,7 @@
       const rawNext = (parseFloat(inp.value) || 0) + delta;
       const next = inputId === 'fResultado' ? rawNext : Math.max(0, rawNext);
       inp.value = next.toFixed(2);
+      syncCurrencySelectValue(inputId);
       formatCurrencyPreview(inputId, previewId);
     }
 
@@ -1754,6 +1768,7 @@
       const inp = document.getElementById(inputId);
       const prev = document.getElementById(previewId);
       if (!inp || !prev) return;
+      syncCurrencySelectValue(inputId);
       const amount = parseFloat(inp.value) || 0;
       prev.textContent = inputId === 'fResultado'
         ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)
@@ -1767,6 +1782,8 @@
       const resInput = document.getElementById('fResultado');
       if (resInput) {
         resInput.value = (pts * ct * pv).toFixed(2);
+        syncCurrencySelectValue('fResultado');
+        formatCurrencyPreview('fResultado', 'prevResultado');
       }
     }
 
@@ -1817,6 +1834,7 @@
           document.getElementById('fFluxo').value = tr.Fluxo === 'VL' ? 'VL' : 'FX';
           document.getElementById('fLinkYoutube').value = tr['Link Youtube'] || '';
           editor.innerHTML = tr['ObservaçõesHTML'] || (tr['Observações'] ? `<p>${escapeHtml(tr['Observações'])}</p>` : '');
+          formatCurrencyPreview('fResultado', 'prevResultado');
           formatCurrencyPreview('fGanhoMax', 'prevGanhoMax');
           formatCurrencyPreview('fPerdaMax', 'prevPerdaMax');
           modal.classList.remove('hidden');
@@ -1846,6 +1864,7 @@
       document.getElementById('fFluxo').value = 'FX';
       document.getElementById('fLinkYoutube').value = '';
       editor.innerHTML = '';
+      formatCurrencyPreview('fResultado', 'prevResultado');
       formatCurrencyPreview('fGanhoMax', 'prevGanhoMax');
       formatCurrencyPreview('fPerdaMax', 'prevPerdaMax');
       modal.classList.remove('hidden');
