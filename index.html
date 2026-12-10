@@ -642,7 +642,7 @@
             <label class="block text-xs font-semibold text-gray-300 mb-1">Link Youtube</label>
             <div class="flex items-stretch gap-1.5">
               <input id="fLinkYoutube" type="url" placeholder="Cole o link do YouTube aqui" title="Use o botão Colar para inserir o link copiado" class="min-w-0 flex-1 bg-bgElevated border border-cyan-500/40 rounded-lg px-3 py-2 text-xs text-white placeholder:text-gray-500 focus:outline-none focus:border-cyanAccent focus:ring-1 focus:ring-cyanAccent/40" />
-              <button type="button" onclick="pasteYoutubeLink()" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/80 px-3 py-2 text-xs font-semibold text-cyan-200 transition-colors" title="Colar link copiado da área de transferência">
+              <button type="button" onclick="pasteYoutubeLink(event)" class="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-500/50 bg-cyan-950/60 hover:bg-cyan-900/80 px-3 py-2 text-xs font-semibold text-cyan-200 transition-colors" title="Colar link copiado da área de transferência">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
                 Colar
               </button>
@@ -1819,29 +1819,71 @@
       });
     }
 
-    async function pasteYoutubeLink() {
+    async function pasteYoutubeLink(event) {
+      // A leitura deve começar diretamente no clique do usuário para preservar
+      // a autorização temporária de acesso à área de transferência do navegador.
+      event?.preventDefault();
+      event?.stopPropagation();
+
       const input = document.getElementById('fLinkYoutube');
       if (!input) return;
 
-      if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') {
-        alert('Seu navegador não permite colar diretamente neste site. Verifique se o acesso à área de transferência está disponível e use Ctrl+V.');
+      const showPasteMessage = (message, isError = false) => {
+        let status = document.getElementById('youtubePasteStatus');
+        if (!status) {
+          status = document.createElement('p');
+          status.id = 'youtubePasteStatus';
+          status.className = 'mt-1 text-[11px]';
+          input.parentElement.parentElement.insertAdjacentElement('afterend', status);
+        }
+        status.className = 'mt-1 text-[11px] ' + (isError ? 'text-amber-300' : 'text-emerald-400');
+        status.textContent = message;
+      };
+
+      if (!window.isSecureContext || !navigator.clipboard) {
         input.focus();
+        showPasteMessage('A colagem direta exige HTTPS e permissão de área de transferência. Use Ctrl+V ou habilite a permissão do site.', true);
         return;
       }
 
       try {
-        const copiedText = await navigator.clipboard.readText();
-        const link = (copiedText || '').trim();
+        // Primeira tentativa: API padrão de leitura de texto.
+        let copiedText = '';
+        if (typeof navigator.clipboard.readText === 'function') {
+          try {
+            copiedText = await navigator.clipboard.readText();
+          } catch (readTextError) {
+            // Alguns navegadores expõem read(), mas não liberam readText().
+            if (typeof navigator.clipboard.read === 'function') {
+              const clipboardItems = await navigator.clipboard.read();
+              for (const item of clipboardItems) {
+                if (item.types.includes('text/plain')) {
+                  const blob = await item.getType('text/plain');
+                  copiedText = await blob.text();
+                  if (copiedText) break;
+                }
+              }
+            } else {
+              throw readTextError;
+            }
+          }
+        }
+
+        const link = String(copiedText || '').trim();
         if (!link) {
-          alert('A área de transferência está vazia. Copie primeiro o link do YouTube e clique em Colar.');
+          input.focus();
+          showPasteMessage('A área de transferência está vazia. Copie o link no YouTube e clique em Colar novamente.', true);
           return;
         }
+
         input.value = link;
         input.dispatchEvent(new Event('input', { bubbles: true }));
         input.dispatchEvent(new Event('change', { bubbles: true }));
+        showPasteMessage('Link colado no campo com sucesso.');
         input.focus();
       } catch (error) {
-        alert('O navegador bloqueou o acesso à área de transferência. Permita o acesso quando solicitado e clique novamente em Colar.');
+        input.focus();
+        showPasteMessage('O Chrome bloqueou a leitura. Clique no ícone ao lado do endereço do site → Configurações do site → Área de transferência → Permitir. Depois recarregue a página e tente Colar novamente.', true);
       }
     }
 
