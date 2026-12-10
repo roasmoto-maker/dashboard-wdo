@@ -406,7 +406,7 @@
       <div class="bg-bgCard border border-borderSubtle rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-bold text-white">Diário de Operações (19 Colunas)</h2>
+            <h2 class="text-lg font-bold text-white">Diário de Operações (20 Colunas)</h2>
             <p class="text-xs text-gray-400">Edição individual de qualquer operação com atualização automática no Google Sheets</p>
           </div>
           <div class="flex items-center gap-2">
@@ -440,6 +440,7 @@
                 <th class="py-2.5 px-2.5">Stop</th>
                 <th class="py-2.5 px-2.5">Fluxo</th>
                 <th class="py-2.5 px-2.5">Link Youtube</th>
+                <th class="py-2.5 px-2.5">Avaliação</th>
                 <th class="py-2.5 px-2.5 text-right sticky right-0 bg-bgCard">Ações</th>
               </tr>
             </thead>
@@ -645,6 +646,18 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>
                 Colar
               </button>
+            </div>
+          </div>
+
+          <!-- Avaliação do trade: nota de 0 a 5 estrelas -->
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Avaliação do Trade</label>
+            <div class="flex items-center gap-2 min-h-[38px] rounded-lg border border-borderSubtle bg-bgElevated px-2.5 py-1.5">
+              <div id="tradeRatingStars" class="flex items-center gap-0.5" role="group" aria-label="Avaliação do trade de zero a cinco estrelas">
+                <button type="button" onclick="setTradeRating(1)" aria-label="Avaliar com 1 estrela" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="1">★</button><button type="button" onclick="setTradeRating(2)" aria-label="Avaliar com 2 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="2">★</button><button type="button" onclick="setTradeRating(3)" aria-label="Avaliar com 3 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="3">★</button><button type="button" onclick="setTradeRating(4)" aria-label="Avaliar com 4 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="4">★</button><button type="button" onclick="setTradeRating(5)" aria-label="Avaliar com 5 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="5">★</button>
+              </div>
+              <span id="tradeRatingValue" class="text-xs font-semibold text-amber-300 tabular-nums whitespace-nowrap">0/5</span>
+              <input type="hidden" id="fTradeRating" value="0" />
             </div>
           </div>
 
@@ -1190,7 +1203,8 @@
               'Mov Pre': row['Mov Pre'] || row.MovPre || 'Não',
               Stop: row.Stop || 'Não',
               Fluxo: row.Fluxo || 'FX',
-              'Link Youtube': row['Link Youtube'] || row.LinkYoutube || ''
+              'Link Youtube': row['Link Youtube'] || row.LinkYoutube || '',
+              'Avaliação': Number(row['Avaliação'] ?? row.Avaliacao ?? 0) || 0
             }));
             saveTradesLocal();
           }
@@ -1530,6 +1544,7 @@
             <td class="py-2 px-2.5">${escapeHtml(t.Stop)}</td>
             <td class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}</td>
             <td class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}</td>
+            <td class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span></td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
               <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button>
               <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-rose-950 text-rose-400">✕</button>
@@ -1789,6 +1804,21 @@
       formatCurrencyPreview(inputId, previewId);
     }
 
+    function setTradeRating(value) {
+      const rating = Math.max(0, Math.min(5, Number(value) || 0));
+      const input = document.getElementById('fTradeRating');
+      const valueLabel = document.getElementById('tradeRatingValue');
+      if (input) input.value = String(rating);
+      if (valueLabel) valueLabel.textContent = rating + '/5';
+      document.querySelectorAll('#tradeRatingStars .trade-rating-star').forEach(button => {
+        const starValue = Number(button.dataset.rating);
+        const active = starValue <= rating;
+        button.classList.toggle('text-amber-400', active);
+        button.classList.toggle('text-gray-600', !active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    }
+
     async function pasteYoutubeLink() {
       const input = document.getElementById('fLinkYoutube');
       if (!input) return;
@@ -1886,6 +1916,7 @@
           document.getElementById('fStop').value = tr.Stop === 'Sim' ? 'Sim' : 'Não';
           document.getElementById('fFluxo').value = tr.Fluxo === 'VL' ? 'VL' : 'FX';
           document.getElementById('fLinkYoutube').value = tr['Link Youtube'] || '';
+          setTradeRating(tr['Avaliação'] ?? tr.Avaliacao ?? 0);
           editor.innerHTML = tr['ObservaçõesHTML'] || (tr['Observações'] ? `<p>${escapeHtml(tr['Observações'])}</p>` : '');
           formatCurrencyPreview('fResultado', 'prevResultado');
           formatCurrencyPreview('fGanhoMax', 'prevGanhoMax');
@@ -1917,6 +1948,7 @@
       document.getElementById('fStop').value = 'Não';
       document.getElementById('fFluxo').value = 'FX';
       document.getElementById('fLinkYoutube').value = '';
+      setTradeRating(0);
       editor.innerHTML = '';
       formatCurrencyPreview('fResultado', 'prevResultado');
       formatCurrencyPreview('fGanhoMax', 'prevGanhoMax');
@@ -1966,7 +1998,8 @@
         'Mov Pre': document.getElementById('fMovPre').value,
         Stop: document.getElementById('fStop').value,
         Fluxo: document.getElementById('fFluxo').value,
-        'Link Youtube': document.getElementById('fLinkYoutube').value.trim()
+        'Link Youtube': document.getElementById('fLinkYoutube').value.trim(),
+        'Avaliação': Number(document.getElementById('fTradeRating').value) || 0
       };
 
       if (isUpdate) {
