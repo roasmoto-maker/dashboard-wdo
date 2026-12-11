@@ -1206,7 +1206,7 @@
         const res = await fetch(url, { method: 'GET' });
         const json = await res.json();
         if (json && json.status === 'success' && Array.isArray(json.data)) {
-          if (json.data.length > 0) {
+          {
             state.trades = json.data.map((row, idx) => ({
               ID: row.ID || `WDO-${1000 + idx + 1}`,
               'DATA /Hora': row['DATA /Hora'] || row.DataHora || '',
@@ -2094,12 +2094,32 @@
       });
     }
 
+    let tradeDeletionPending = false;
     async function deleteTradeById(id) {
-      if (!confirm(`Excluir operação ${id}?`)) return;
-      state.trades = state.trades.filter(t => String(t.ID) !== String(id));
-      saveTradesLocal();
-      renderAll();
-      await sendTradeToSheets({ action: 'delete', ID: id, id });
+      if (tradeDeletionPending) return;
+      if (!confirm(`Excluir operação ${id} do Dashboard e da planilha? Esta ação não pode ser desfeita.`)) return;
+      const url = (state.config.scriptUrl || '').trim();
+      if (!url) { alert('Configure a URL do Google Sheets antes de excluir.'); return; }
+      tradeDeletionPending = true;
+      setSyncBadge('Excluindo...', 'warn');
+      try {
+        await fetch(url, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'delete',ID:id,id}) });
+        let verified = false;
+        for (let attempt=0; attempt<4; attempt++) {
+          if (attempt) await new Promise(resolve => setTimeout(resolve, 800));
+          const res = await fetch(url, {cache:'no-store'});
+          const json = await res.json();
+          if (res.ok && json.status === 'success' && Array.isArray(json.data) && !json.data.some(row => String(row.ID) === String(id))) { verified = true; break; }
+        }
+        if (!verified) throw new Error('Exclusão não confirmada');
+        state.trades = state.trades.filter(t => String(t.ID) !== String(id));
+        saveTradesLocal();
+        renderAll();
+        setSyncBadge('Exclusão confirmada', 'ok');
+      } catch (err) {
+        setSyncBadge('Exclusão não confirmada', 'warn');
+        alert('Não foi possível confirmar a exclusão na planilha. Sincronize antes de tentar novamente.');
+      } finally { tradeDeletionPending = false; }
     }
 
     // Rich Text Editor Functions
