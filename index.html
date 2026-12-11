@@ -543,7 +543,7 @@
           </summary>
           <div class="p-3 space-y-3.5">
         <!-- Campos Principais -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">DATA /Hora</label>
             <input id="fDataHora" type="datetime-local" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
@@ -650,17 +650,14 @@
           </div>
 
           <!-- Avaliação do trade: nota de 0 a 5 estrelas -->
-          <div>
-            <label class="block text-sm font-semibold text-gray-200 mb-2">Avaliação do Trade</label>
-            <div class="grid grid-cols-4 gap-3 rounded-xl border border-borderSubtle bg-bgElevated p-4">
-              <div class="flex flex-wrap items-center justify-center gap-3 min-h-[64px]">
-              <div id="tradeRatingStars" class="flex items-center gap-2" role="group" aria-label="Avaliação do trade de zero a cinco estrelas">
-                <button type="button" onclick="setTradeRating(1)" aria-label="Avaliar com 1 estrela" class="trade-rating-star text-gray-600 hover:text-amber-300 text-3xl leading-none transition-colors" data-rating="1">★</button><button type="button" onclick="setTradeRating(2)" aria-label="Avaliar com 2 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-3xl leading-none transition-colors" data-rating="2">★</button><button type="button" onclick="setTradeRating(3)" aria-label="Avaliar com 3 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-3xl leading-none transition-colors" data-rating="3">★</button><button type="button" onclick="setTradeRating(4)" aria-label="Avaliar com 4 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-3xl leading-none transition-colors" data-rating="4">★</button><button type="button" onclick="setTradeRating(5)" aria-label="Avaliar com 5 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-3xl leading-none transition-colors" data-rating="5">★</button>
+          <div class="min-w-0">
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Avaliação do Trade</label>
+            <div class="flex min-h-[42px] items-center justify-between gap-2 rounded-lg border border-borderSubtle bg-bgElevated px-2 py-2">
+              <div id="tradeRatingStars" class="flex items-center gap-0.5" role="group" aria-label="Avaliação do trade de zero a cinco estrelas">
+                <button type="button" onclick="setTradeRating(1)" aria-label="Avaliar com 1 estrela" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="1">★</button><button type="button" onclick="setTradeRating(2)" aria-label="Avaliar com 2 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="2">★</button><button type="button" onclick="setTradeRating(3)" aria-label="Avaliar com 3 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="3">★</button><button type="button" onclick="setTradeRating(4)" aria-label="Avaliar com 4 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="4">★</button><button type="button" onclick="setTradeRating(5)" aria-label="Avaliar com 5 estrelas" class="trade-rating-star text-gray-600 hover:text-amber-300 text-xl leading-none transition-colors" data-rating="5">★</button>
               </div>
-              </div>
-              <span id="tradeRatingValue" class="text-base font-bold text-amber-300 tabular-nums whitespace-nowrap">0/5</span>
+              <span id="tradeRatingValue" class="text-xs font-bold text-amber-300 tabular-nums whitespace-nowrap">0/5</span>
               <input type="hidden" id="fTradeRating" value="0" />
-              </div>
             </div>
           </div>
 
