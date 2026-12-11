@@ -2331,9 +2331,10 @@
             <td data-diary-col="17" class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}${diaryInlineMarker(17)}</td>
             <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}${diaryInlineMarker(18)}</td>
             <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span>${diaryInlineMarker(19)}</td>
-            <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
-              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">✎ Editar</button>
-              <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" aria-label="Excluir operação ${escapeHtml(t.ID)}" title="Excluir operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-rose-950 text-rose-400 text-xs">✕</button>
+            <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1 whitespace-nowrap">
+              <button type="button" onclick="openTradeModal('${escapeHtml(t.ID)}')" title="Editar operação" aria-label="Editar operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">✎ Editar</button>
+              <button type="button" onclick="duplicateTradeById('${escapeHtml(t.ID)}')" aria-label="Duplicar operação ${escapeHtml(t.ID)}" title="Criar uma cópia desta operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">⧉ Duplicar</button>
+              <button type="button" onclick="deleteTradeById('${escapeHtml(t.ID)}')" aria-label="Excluir operação ${escapeHtml(t.ID)}" title="Excluir operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-rose-950 text-rose-400 text-xs">✕</button>
             </td>
           </tr>
         `;
