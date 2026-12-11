@@ -590,7 +590,7 @@
       <div class="flex items-center justify-between px-5 py-4 bg-bgElevated/80 border-b border-borderSubtle">
         <div>
           <h3 id="tradeModalTitle" class="text-lg font-bold text-white">Registrar Operação</h3>
-          <p class="text-xs text-gray-400">Sincronização direta com a planilha <span class="text-cyanAccent">Diario_WDO_Scalper</span> • 21 colunas</p>
+          <p id="tradeModalSubtitle" class="text-xs text-gray-400">Sincronização direta com a planilha <span class="text-cyanAccent">Diario_WDO_Scalper</span> • 21 colunas</p>
         </div>
         <button onclick="closeTradeModal()" class="text-gray-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-gray-700/50 text-lg leading-none">✕</button>
       </div>
@@ -1597,9 +1597,10 @@
             <td class="py-2.5 px-2.5 ${resClass}">${formatBRL(resVal)}</td>
             <td class="py-2.5 px-2.5 text-gray-300">${escapeHtml(t['Ganho Max.'])} / ${escapeHtml(t['Perda Max.'])}</td>
             <td class="py-2.5 px-2.5 text-gray-300">${escapeHtml(t.Setup)} <span class="text-cyanAccent">[${escapeHtml(t.Fluxo)}]</span></td>
-            <td class="py-2.5 px-2.5 text-right space-x-1">
-              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs transition">✎ Editar</button>
-              <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">✕</button>
+            <td class="py-2.5 px-2.5 text-right space-x-1 whitespace-nowrap">
+              <button type="button" onclick="openTradeModal('${escapeHtml(t.ID)}')" title="Editar esta operação" aria-label="Editar operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-cyanAccent text-xs transition">✎ Editar</button>
+              <button type="button" onclick="duplicateTradeById('${escapeHtml(t.ID)}')" title="Criar uma cópia desta operação" aria-label="Duplicar operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-cyanAccent text-xs transition">⧉ Duplicar</button>
+              <button type="button" onclick="deleteTradeById('${escapeHtml(t.ID)}')" title="Excluir esta operação" aria-label="Excluir operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">✕</button>
             </td>
           </tr>
         `;
@@ -2744,6 +2745,8 @@
       populateCurrencyPresets();
       const modal = document.getElementById('tradeModal');
       const title = document.getElementById('tradeModalTitle');
+      const subtitle = document.getElementById('tradeModalSubtitle');
+      if (subtitle) subtitle.textContent = 'Sincronização direta com a planilha Diario_WDO_Scalper • 21 colunas';
       const editor = document.getElementById('fObservacoesEditor');
       const tradeDetails = document.getElementById('tradeDetails');
       if (tradeDetails) tradeDetails.open = true;
@@ -2815,11 +2818,82 @@
       document.getElementById('tradeModal').classList.add('hidden');
     }
 
+    // Cria um novo cadastro a partir de uma operação existente, sem alterar a original.
+    function duplicateTradeById(tradeId) {
+      const source = state.trades.find(t => String(t.ID) === String(tradeId));
+      if (!source) {
+        alert('Não foi possível localizar a operação para duplicar. Sincronize o Dashboard e tente novamente.');
+        return;
+      }
+
+      // Abre o formulário de novo trade para garantir que o ID de edição fique vazio.
+      openTradeModal();
+      document.getElementById('tradeModalTitle').textContent = 'Duplicar Operação • ' + source.ID;
+
+      const subtitle = document.getElementById('tradeModalSubtitle');
+      if (subtitle) {
+        subtitle.textContent = 'Cópia de ' + source.ID + ' • Data/hora ajustada para agora. Revise os dados antes de salvar.';
+      }
+
+      const setField = (id, value) => {
+        const field = document.getElementById(id);
+        if (!field) return;
+        const nextValue = value === null || value === undefined ? '' : String(value);
+        if (field.tagName === 'SELECT' && nextValue &&
+            !Array.from(field.options).some(option => option.value === nextValue)) {
+          const option = document.createElement('option');
+          option.value = nextValue;
+          option.textContent = nextValue;
+          field.appendChild(option);
+        }
+        field.value = nextValue;
+      };
+
+      // Copia os dados operacionais e os resultados; somente a data/hora é renovada.
+      setField('fDataHora', toDatetimeLocalValue(''));
+      setField('fAtivo', source.Ativo || 'WDOG26');
+      setField('fConta', source.Conta || state.config.accounts[0]?.name || 'Conta Real WDO');
+      setField('fDirecao', source.Direcao || 'Compra');
+      setField('fContratos', source.Contratos ?? 5);
+      setField('fPontos', source.Pontos ?? 0);
+      setField('fSetup', source.Setup || state.config.strategies[0]?.name || '');
+      setField('fDuracao', normalizeTradeDuration(source.Duracao) ?? String(source.Duracao ?? ''));
+      setField('fResultado', parseBRLNumber(source.Resultado).toFixed(2));
+      setField('fGanhoMax', parseBRLNumber(source['Ganho Max.']).toFixed(2));
+      setField('fPerdaMax', parseBRLNumber(source['Perda Max.']).toFixed(2));
+      setField('fEmocao', source['Emoção'] || 'Calmo / Disciplinado');
+      setField('fGE', source.GE === 'Sim' ? 'Sim' : 'Não');
+      setField('fMovPre', source['Mov Pre'] === 'Sim' ? 'Sim' : 'Não');
+      setField('fStop', source.Stop === 'Sim' ? 'Sim' : 'Não');
+      setField('fFluxo', source.Fluxo || 'FX');
+      setField('fLinkYoutube', source['Link Youtube'] || '');
+      setTradeRating(source['Avaliação'] ?? source.Avaliacao ?? 0);
+
+      const editor = document.getElementById('fObservacoesEditor');
+      editor.innerHTML = source['ObservaçõesHTML'] ||
+        (source['Observações'] ? '<p>' + escapeHtml(source['Observações']) + '</p>' : '');
+
+      formatCurrencyPreview('fResultado', 'prevResultado');
+      formatCurrencyPreview('fGanhoMax', 'prevGanhoMax');
+      formatCurrencyPreview('fPerdaMax', 'prevPerdaMax');
+    }
+
+    function generateUniqueTradeId() {
+      const usedIds = new Set((state.trades || []).map(trade => String(trade.ID ?? '').trim()));
+      const seed = Date.now() % 1000000;
+      for (let offset = 0; offset < 1000000; offset++) {
+        const suffix = String((seed + offset) % 1000000).padStart(6, '0');
+        const candidate = 'WDO-' + suffix;
+        if (!usedIds.has(candidate)) return candidate;
+      }
+      throw new Error('Não foi possível gerar um ID exclusivo para a nova operação.');
+    }
+
     async function handleTradeSubmit(e) {
       e.preventDefault();
       const editId = document.getElementById('tradeEditId').value.trim();
       const isUpdate = Boolean(editId);
-      const id = editId || ('WDO-' + Date.now().toString().slice(-6));
+      const id = editId || generateUniqueTradeId();
 
       const duration = normalizeTradeDuration(document.getElementById('fDuracao').value);
       if (duration === null) {
