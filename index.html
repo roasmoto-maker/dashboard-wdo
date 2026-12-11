@@ -2055,7 +2055,7 @@
             <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}${diaryInlineMarker(18)}</td>
             <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span>${diaryInlineMarker(19)}</td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
-              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button><button onclick="openQuickEditPanel(\'${escapeHtml(t.ID)}\')" class="px-2 py-1 rounded bg-cyan-950 hover:bg-cyan-900 text-cyan-300">⚡ Ação rápida</button>
+              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button><button onclick="openQuickEditPanel('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-cyan-950 hover:bg-cyan-900 text-cyan-300">⚡ Ação rápida</button>
               <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-rose-950 text-rose-400">✕</button>
             </td>
           </tr>
