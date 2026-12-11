@@ -1014,7 +1014,12 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = '[https://script.google.com/macros/s/AKfycbzlwC2RIz9O0hF-u-PmlQgX5kYNSR4stBFBBY5JAs6Vroz2jMX8iNelP29kdJGku1fu1g/exec](https://script.google.com/macros/s/AKfycbzlwC2RIz9O0hF-u-PmlQgX5kYNSR4stBFBBY5JAs6Vroz2jMX8iNelP29kdJGku1fu1g/exec)';
+    const DEFAULT_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzlwC2RIz9O0hF-u-PmlQgX5kYNSR4stBFBBY5JAs6Vroz2jMX8iNelP29kdJGku1fu1g/exec';
+    function normalizeScriptUrl(value) {
+      const raw = String(value || '').trim();
+      const markdown = raw.match(/^\[(https:\/\/[^\]]+)\]\(https:\/\/[^)]+\)$/);
+      return markdown ? markdown[1] : raw;
+    }
     const STORAGE_KEY_TRADES = 'wdo_scalper_trades_v19';
     const STORAGE_KEY_CONFIG = 'wdo_scalper_config_v19';
 
@@ -1113,6 +1118,7 @@
         return {
           ...structuredClone(DEFAULT_CONFIG),
           ...parsed,
+          scriptUrl: normalizeScriptUrl(parsed.scriptUrl ?? DEFAULT_SCRIPT_URL),
           accounts: Array.isArray(parsed.accounts) && parsed.accounts.length ? parsed.accounts : structuredClone(DEFAULT_CONFIG.accounts),
           strategies: Array.isArray(parsed.strategies) && parsed.strategies.length ? parsed.strategies : structuredClone(DEFAULT_CONFIG.strategies)
         };
@@ -1193,7 +1199,7 @@
     }
 
     async function syncFromSheets(showToast = false) {
-      const url = (state.config.scriptUrl || '').trim();
+      const url = normalizeScriptUrl(state.config.scriptUrl);
       if (!url) {
         setSyncBadge('Sem URL Sheets', 'warn');
         return;
@@ -1203,9 +1209,11 @@
       setSyncBadge('Sincronizando...', 'warn');
 
       try {
-        const res = await fetch(url, { method: 'GET' });
+        const syncUrl = new URL(url);
+        syncUrl.searchParams.set('_sync', String(Date.now()));
+        const res = await fetch(syncUrl.toString(), { method: 'GET' });
         const json = await res.json();
-        if (json && json.status === 'success' && Array.isArray(json.data)) {
+        if (res.ok && json && json.status === 'success' && Array.isArray(json.data)) {
           {
             state.trades = json.data.map((row, idx) => ({
               ID: row.ID || `WDO-${1000 + idx + 1}`,
@@ -1234,20 +1242,21 @@
           }
           setSyncBadge('Sheets Conectado', 'ok');
           renderAll();
-          if (showToast) alert('Dados sincronizados com a planilha Diario_WDO_Scalper!');
+          if (showToast) alert('Sincronização concluída: ' + json.data.length + ' operação(ões) na planilha.');
         } else {
-          setSyncBadge('Cache Local', 'warn');
+          throw new Error(json?.message || 'Resposta inválida do Apps Script');
         }
       } catch (err) {
         console.warn('Sync GET falhou, usando cache local:', err);
-        setSyncBadge('Cache Local', 'warn');
+        setSyncBadge('Falha no Sync', 'warn');
+        if (showToast) alert('Falha ao sincronizar: ' + err.message + '. Confira a URL e a implantação do Apps Script em Configurações.');
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
     }
 
     async function sendTradeToSheets(payload) {
-      const url = (state.config.scriptUrl || '').trim();
+      const url = normalizeScriptUrl(state.config.scriptUrl);
       if (!url) return;
       try {
         await fetch(url, {
@@ -1768,7 +1777,7 @@
     }
 
     function saveScriptUrl() {
-      state.config.scriptUrl = document.getElementById('settingsScriptUrl').value.trim();
+      state.config.scriptUrl = normalizeScriptUrl(document.getElementById('settingsScriptUrl').value);
       saveConfig();
       syncFromSheets(true);
     }
@@ -2098,7 +2107,7 @@
     async function deleteTradeById(id) {
       if (tradeDeletionPending) return;
       if (!confirm(`Excluir operação ${id} do Dashboard e da planilha? Esta ação não pode ser desfeita.`)) return;
-      const url = (state.config.scriptUrl || '').trim();
+      const url = normalizeScriptUrl(state.config.scriptUrl);
       if (!url) { alert('Configure a URL do Google Sheets antes de excluir.'); return; }
       tradeDeletionPending = true;
       setSyncBadge('Excluindo...', 'warn');
