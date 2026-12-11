@@ -1164,13 +1164,12 @@
 
     function parseBRLNumber(val) {
       if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
-      if (!val) return 0;
-      const clean = String(val)
-        .replace(/R\$/gi, '')
-        .replace(/\s+/g, '')
-        .replace(/\./g, '')
-        .replace(',', '.');
-      const num = parseFloat(clean);
+      let clean = String(val ?? '').replace(/R\$/gi, '').replace(/\s+/g, '');
+      if (clean.includes(',')) {
+        if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) clean = clean.replace(/\./g, '').replace(',', '.');
+        else clean = clean.replace(/,/g, '');
+      } else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(clean)) clean = clean.replace(/\./g, '');
+      const num = Number(clean);
       return Number.isFinite(num) ? num : 0;
     }
 
@@ -1234,8 +1233,8 @@
               Setup: row.Setup || '',
               Duracao: row.Duracao || '',
               Resultado: parseBRLNumber(row.Resultado),
-              'Ganho Max.': row['Ganho Max.'] || formatBRLUnsigned(row.GanhoMax || 0),
-              'Perda Max.': row['Perda Max.'] || formatBRLUnsigned(row.PerdaMax || 0),
+              'Ganho Max.': formatBRLUnsigned(parseBRLNumber(row['Ganho Max.'] ?? row.GanhoMax ?? 0)),
+              'Perda Max.': formatBRLUnsigned(parseBRLNumber(row['Perda Max.'] ?? row.PerdaMax ?? 0)),
               'Observações': row['Observações'] || row.Observacoes || '',
               'ObservaçõesHTML': `<p>${escapeHtml(row['Observações'] || row.Observacoes || '')}</p>`,
               'Emoção': row['Emoção'] || row.Emocao || 'Calmo / Disciplinado',
