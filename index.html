@@ -734,6 +734,7 @@
               </div>
             </div>
             <div id="prevResultado" class="text-[11px] text-gray-400 mt-0">R$ 250,00</div>
+            <div class="flex flex-wrap items-center gap-2 mt-1 text-xs"><span class="text-gray-300">Classificação automática:</span><output id="fClassificationPreview" for="fResultado" aria-live="polite" class="rounded px-2 py-1 font-semibold text-gray-400">Não classificado</output></div>
           </div>
             <div>
             <label class="block text-xs font-semibold text-gray-300 mb-0.5">Ganho Max. (R$)</label>
@@ -2228,6 +2229,16 @@
       }
     }
 
+    function updateTradeClassificationPreview() {
+      const input = document.getElementById("fResultado");
+      const output = document.getElementById("fClassificationPreview");
+      if (!input || !output) return;
+      const classification = diaryClassification({Resultado: input.valueAsNumber});
+      const colors = classification === "GAIN" ? "bg-green-900 text-green-300" : classification === "LOSS" ? "bg-rose-950 text-rose-300" : classification === "EMPATE" ? "bg-amber-950 text-amber-300" : "text-gray-400";
+      output.className = "rounded px-2 py-1 font-semibold " + colors;
+      output.textContent = classification || "Não classificado";
+    }
+
     function formatCurrencyPreview(inputId, previewId) {
       const inp = document.getElementById(inputId);
       const prev = document.getElementById(previewId);
@@ -2237,6 +2248,7 @@
       prev.textContent = inputId === 'fResultado'
         ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)
         : formatBRLUnsigned(amount);
+      if (inputId === "fResultado") updateTradeClassificationPreview();
     }
 
     function autoCalcResultFromPoints() {
