@@ -2101,6 +2101,16 @@
         state.trades.push(tradeObj);
       }
 
+      // Ensure the newly saved trade is visible in the diary.
+      const accountFilter = document.getElementById('filterAccount');
+      const periodFilter = document.getElementById('filterPeriod');
+      const search = document.getElementById('tradeSearchInput');
+      if (accountFilter && accountFilter.value !== 'ALL' && accountFilter.value !== tradeObj.Conta) accountFilter.value = 'ALL';
+      if (periodFilter && periodFilter.value !== 'ALL') {
+        const tradeDate = new Date(formattedDate.replace(' ', 'T'));
+        if (tradeDate.getTime() < Date.now() - Number(periodFilter.value) * 86400000) periodFilter.value = 'ALL';
+      }
+      if (search) search.value = '';
       saveTradesLocal();
       renderAll();
       closeTradeModal();
