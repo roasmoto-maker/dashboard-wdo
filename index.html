@@ -431,6 +431,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
             <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar nas 21 colunas..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
+            <button type="button" onclick="resetDiarySort()" title="Restaurar ordem original" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-gray-200 hover:text-cyan-300">↺ Restaurar ordem</button>
             <button type="button" id="diaryFiltersButton" aria-expanded="false" aria-controls="diaryFiltersPanel" onclick="toggleDiaryFilters()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-cyan-500 bg-cyan-900 text-cyan-100 text-sm font-semibold hover:bg-cyan-800"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Filtros avançados <span id="diaryFiltersBadge" class="rounded bg-slate-800 px-1.5 text-xs">0</span></button>
             <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent">Colunas</button>
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
@@ -465,27 +466,27 @@
             <thead class="sticky top-0 z-20 bg-bgCard">
               <tr class="border-b border-borderSubtle text-gray-400 uppercase bg-bgMain/50">
                 <th scope="col" class="py-2.5 px-2.5"><input id="diarySelectAll" type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operações visíveis" onchange="toggleDiaryVisible(this.checked)" /></th>
-                <th data-diary-col="0" scope="col" class="py-2.5 px-2.5">ID</th>
-                <th data-diary-col="1" class="py-2.5 px-2.5">DATA /Hora</th>
-                <th data-diary-col="2" class="py-2.5 px-2.5">Ativo</th>
-                <th data-diary-col="3" class="py-2.5 px-2.5">Conta</th>
-                <th data-diary-col="4" class="py-2.5 px-2.5">Direcao</th>
-                <th data-diary-col="5" class="py-2.5 px-2.5">Contratos</th>
-                <th data-diary-col="6" class="py-2.5 px-2.5">Pontos</th>
-                <th data-diary-col="7" class="py-2.5 px-2.5">Setup</th>
-                <th data-diary-col="8" class="py-2.5 px-2.5">Duracao</th>
-                <th data-diary-col="9" class="py-2.5 px-2.5">Resultado</th>
-                <th data-diary-col="20" class="py-2.5 px-2.5">Classificação</th>
-                <th data-diary-col="10" class="py-2.5 px-2.5">Ganho Max.</th>
-                <th data-diary-col="11" class="py-2.5 px-2.5">Perda Max.</th>
-                <th data-diary-col="12" class="py-2.5 px-2.5">Observações</th>
-                <th data-diary-col="13" class="py-2.5 px-2.5">Emoção</th>
-                <th data-diary-col="14" class="py-2.5 px-2.5">GE</th>
-                <th data-diary-col="15" class="py-2.5 px-2.5">Mov Pre</th>
-                <th data-diary-col="16" class="py-2.5 px-2.5">Stop</th>
-                <th data-diary-col="17" class="py-2.5 px-2.5">Fluxo</th>
-                <th data-diary-col="18" class="py-2.5 px-2.5">Link Youtube</th>
-                <th data-diary-col="19" class="py-2.5 px-2.5">Avaliação</th>
+                <th data-diary-col="0" scope="col" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(0)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por ID">ID<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="1" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(1)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por DATA /Hora">DATA /Hora<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="2" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(2)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Ativo">Ativo<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="3" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(3)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Conta">Conta<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="4" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(4)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Direcao">Direcao<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="5" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(5)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Contratos">Contratos<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="6" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(6)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Pontos">Pontos<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="7" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(7)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Setup">Setup<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="8" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(8)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Duracao">Duracao<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="9" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(9)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Resultado">Resultado<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="20" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(20)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Classificação">Classificação<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="10" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(10)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Ganho Max.">Ganho Max.<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="11" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(11)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Perda Max.">Perda Max.<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="12" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(12)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Observações">Observações<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="13" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(13)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Emoção">Emoção<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="14" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(14)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por GE">GE<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="15" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(15)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Mov Pre">Mov Pre<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="16" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(16)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Stop">Stop<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="17" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(17)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Fluxo">Fluxo<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="18" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(18)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Link Youtube">Link Youtube<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
+                <th data-diary-col="19" class="py-2.5 px-2.5" aria-sort="none"><button type="button" onclick="setDiarySort(19)" class="inline-flex items-center gap-1 hover:text-cyan-300 focus-visible:outline focus-visible:outline-cyan-400 whitespace-nowrap" title="Ordenar por Avaliação">Avaliação<span data-diary-sort-icon aria-hidden="true" class="text-gray-500">↕</span></button></th>
                 <th class="py-2.5 px-2.5 text-right sticky right-0 z-30 bg-bgCard">Ações</th>
               </tr>
             </thead>
@@ -1842,6 +1843,41 @@
       if(t["Avaliação"]!=null) values.push(String(t["Avaliação"])+"/5");
       return values.some(v=>diaryFilterNorm(v).includes(q));
     }
+    let diarySort = {id:null, direction:1};
+    function setDiarySort(id) {
+      if(!Number.isInteger(id)||id<0||id>20) return;
+      diarySort={id,direction:diarySort.id===id?-diarySort.direction:1};
+      renderTradesTable();
+    }
+    function resetDiarySort() {
+      diarySort={id:null,direction:1};
+      renderTradesTable();
+    }
+    function diarySortValue(t,id) {
+      if(id===20) return diaryClassification(t)||null;
+      const v=t[diaryDataKeys[id]];
+      if(id===1) {
+        const p=tradeDateParts(v);
+        return p?p.year+p.month+p.day+p.hour+p.minute:null;
+      }
+      if(id===8) return diaryFilterSeconds(v);
+      if(id===9) return diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,"diaryRawResult")?t.diaryRawResult:v);
+      if([5,6,10,11,19].includes(id)) return diaryFilterNumber(v);
+      return diaryFilterNorm(v)||null;
+    }
+    function diaryCompare(a,b,id,direction) {
+      const x=diarySortValue(a,id),y=diarySortValue(b,id);
+      if(x===null||y===null) return x===y?0:x===null?1:-1;
+      return direction*(typeof x==="number"&&typeof y==="number"?x-y:String(x).localeCompare(String(y),"pt-BR",{numeric:true,sensitivity:"base"}));
+    }
+    function updateDiarySortHeaders() {
+      document.querySelectorAll('#view-trades th[data-diary-col]').forEach(th=>{
+        const active=Number(th.dataset.diaryCol)===diarySort.id;
+        th.setAttribute("aria-sort",active?(diarySort.direction===1?"ascending":"descending"):"none");
+        const icon=th.querySelector("[data-diary-sort-icon]");
+        if(icon){icon.textContent=active?(diarySort.direction===1?"↑":"↓"):"↕";icon.className=active?"text-cyan-300":"text-gray-500";}
+      });
+    }
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
       const q = diaryFilterNorm(document.getElementById('tradeSearchInput')?.value);
@@ -1851,6 +1887,9 @@
         if (!valid || !diaryFilterMatch(t,f)) return false;
         return diarySearchMatch(t,q);
       });
+
+      if(diarySort.id!==null) list.sort((a,b)=>diaryCompare(a,b,diarySort.id,diarySort.direction));
+      updateDiarySortHeaders();
 
       // Limita a seleção aos registros atualmente visíveis.
       const visibleIds = new Set(list.map(t => String(t.ID)));
