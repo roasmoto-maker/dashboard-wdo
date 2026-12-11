@@ -1932,17 +1932,70 @@
       editor.value=value;
       const note=document.createElement("span");
       note.className="text-xs text-gray-400";
-      note.textContent="Teste local — sem gravação";
+      note.textContent="Alteração pendente — ainda não salva";
+      const actions=document.createElement("div");
+      actions.className="flex gap-1";
+      const save=document.createElement("button");
+      save.type="button"; save.className="rounded bg-cyan-500 hover:bg-cyan-400 px-2 py-1 text-xs font-semibold text-slate-950";
+      save.textContent="Salvar alteração";
       const cancel=document.createElement("button");
       cancel.type="button"; cancel.className="rounded border border-slate-500 px-2 py-1 text-xs text-slate-200";
       cancel.textContent="Cancelar";
       const close=()=>{panel.remove();button.focus();updateDiaryPinnedOffsets();};
+      save.addEventListener("click",()=>saveDiaryInlineEdit(save,editor,tradeId,id,trade,value,note,close));
       cancel.addEventListener("click",close);
-      panel.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close();}else if(e.key==="Enter"&&id===2)e.preventDefault();});
-      panel.append(editor,note,cancel);
+      panel.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close();}else if(e.key==="Enter"&&id===2){e.preventDefault();save.click();}});
+      actions.append(save,cancel);
+      panel.append(editor,note,actions);
       cell.append(panel);
       editor.focus();
       updateDiaryPinnedOffsets();
+    }
+    async function saveDiaryInlineEdit(saveButton,editor,tradeId,columnId,originalTrade,originalValue,note,closeEditor) {
+      if(saveButton.disabled) return;
+      const key=diaryDataKeys[columnId];
+      const nextValue=String(editor.value??"").trim();
+      if(nextValue===String(originalValue??"").trim()) {
+        note.textContent="Nenhuma alteração detectada.";
+        return;
+      }
+      const url=normalizeScriptUrl(state.config.scriptUrl);
+      if(!url) { note.textContent="Configure a URL do Google Sheets antes de salvar."; return; }
+      const updated={...originalTrade,[key]:nextValue};
+      saveButton.disabled=true;
+      saveButton.textContent="Salvando...";
+      note.textContent="Enviando alteração e verificando a planilha...";
+      setSyncBadge("Salvando edição direta...","warn");
+      try {
+        await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"update",...updated})});
+        let verifiedRow=null;
+        for(let attempt=0;attempt<6;attempt++) {
+          await new Promise(resolve=>setTimeout(resolve,700));
+          const verifyUrl=new URL(url);
+          verifyUrl.searchParams.set("_inline_verify",String(Date.now()));
+          const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});
+          const json=await response.json();
+          if(response.ok&&json?.status==="success"&&Array.isArray(json.data)) {
+            verifiedRow=json.data.find(row=>String(row.ID)===String(tradeId))||null;
+            if(verifiedRow&&String(verifiedRow[key]??"").trim()===nextValue) break;
+            verifiedRow=null;
+          }
+        }
+        if(!verifiedRow) throw new Error("A planilha não confirmou o novo valor. O Dashboard não foi atualizado localmente.");
+        state.trades=state.trades.map(t=>String(t.ID)===String(tradeId)?{...t,[key]:nextValue}:t);
+        saveTradesLocal();
+        setSyncBadge("Edição confirmada no Sheets","ok");
+        closeEditor();
+        renderAll();
+        alert("Alteração salva e confirmada no Google Sheets.");
+      } catch(err) {
+        console.warn("Falha ao salvar edição direta:",err);
+        note.textContent="Não foi possível confirmar o salvamento. Confira a planilha antes de tentar novamente.";
+        saveButton.disabled=false;
+        saveButton.textContent="Tentar novamente";
+        setSyncBadge("Edição não confirmada","warn");
+        alert("Não foi possível confirmar a alteração: "+err.message);
+      }
     }
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
