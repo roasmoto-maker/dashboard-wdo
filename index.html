@@ -760,7 +760,7 @@
 
 
           <!-- Toolbar Principal -->
-          <div class="bg-bgElevated border border-borderSubtle rounded-t-xl p-2 flex flex-wrap items-center gap-1.5 relative">
+          <div id="tradeNoteToolbar" class="bg-bgElevated border border-borderSubtle rounded-t-xl p-2 flex flex-wrap items-center gap-1.5 relative">
             <!-- Undo / Redo -->
             <button type="button" onclick="execRichCmd('undo')" title="Desfazer" class="p-1.5 rounded hover:bg-gray-700/70 text-gray-200 text-xs">↺</button>
             <button type="button" onclick="execRichCmd('redo')" title="Refazer" class="p-1.5 rounded hover:bg-gray-700/70 text-gray-200 text-xs">↻</button>
@@ -809,7 +809,15 @@
 
             <span class="h-4 w-px bg-borderSubtle mx-0.5"></span>
 
-            <!-- Formatação Inline -->
+            <select aria-label="Fonte" title="Fonte" onchange="execRichCmd('fontName',this.value)" class="bg-bgCard rounded border border-borderSubtle text-xs px-1 py-1"><option>Arial</option><option>Verdana</option><option>Calibri</option><option>Georgia</option><option>Tahoma</option><option>Courier New</option></select>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Diminuir fonte" onclick="changeNoteSize(-1)">−</button>
+<select id="noteFontSize" aria-label="Tamanho da fonte" onchange="execRichCmd('fontSize',this.value)" class="bg-bgCard rounded border border-borderSubtle text-xs py-1"><option value="1">8</option><option value="2">10</option><option value="3" selected>12</option><option value="4">14</option><option value="5">18</option><option value="6">24</option><option value="7">36</option></select>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Aumentar fonte" onclick="changeNoteSize(1)">+</button>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Limpar formatação" onclick="execRichCmd('removeFormat')">Tₓ</button>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Lista com marcadores" onclick="execRichCmd('insertUnorderedList')">•≡</button>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Lista numerada" onclick="execRichCmd('insertOrderedList')">1≡</button>
+<button type="button" class="px-2 py-1 rounded hover:bg-gray-700/70 text-xs text-gray-200" title="Inserir tabela" onclick="insertTableBlock()">▦</button>
+<!-- Formatação Inline -->
             <button type="button" onclick="execRichCmd('bold')" title="Negrito (B)" class="px-2 py-1 rounded hover:bg-gray-700/70 font-bold text-xs text-white">B</button>
             <button type="button" onclick="execRichCmd('italic')" title="Itálico (I)" class="px-2 py-1 rounded hover:bg-gray-700/70 italic font-serif text-xs text-white">I</button>
             <button type="button" onclick="execRichCmd('underline')" title="Sublinhado (U)" class="px-2 py-1 rounded hover:bg-gray-700/70 underline text-xs text-white">U</button>
@@ -2160,23 +2168,45 @@
       }
     }
 
+    let noteSelection = null;
+    document.addEventListener('selectionchange', () => {
+      const editor = document.getElementById('fObservacoesEditor');
+      const sel = window.getSelection();
+      if (editor && sel && sel.rangeCount && editor.contains(sel.anchorNode) && editor.contains(sel.focusNode)) noteSelection = sel.getRangeAt(0).cloneRange();
+    });
+    document.addEventListener('mousedown', e => {
+      if (e.target.closest('#tradeNoteToolbar button')) e.preventDefault();
+    });
+    function restoreNoteSelection(editor) {
+      editor.focus();
+      if (noteSelection && editor.contains(noteSelection.startContainer) && editor.contains(noteSelection.endContainer)) {
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(noteSelection);
+      }
+    }
+    function changeNoteSize(delta) {
+      const el = document.getElementById('noteFontSize');
+      el.selectedIndex = Math.max(0, Math.min(el.options.length - 1, el.selectedIndex + delta));
+      execRichCmd('fontSize', el.value);
+    }
     function execRichCmd(cmd, value = null) {
       const editor = document.getElementById('fObservacoesEditor');
-      editor.focus();
+      restoreNoteSelection(editor);
       document.execCommand(cmd, false, value);
       closeAllEditorMenus();
     }
 
     function insertHtmlAtCaret(html) {
       const editor = document.getElementById('fObservacoesEditor');
-      editor.focus();
+      restoreNoteSelection(editor);
       document.execCommand('insertHTML', false, html);
       closeAllEditorMenus();
     }
 
     function applyBlockFormat(type) {
       const editor = document.getElementById('fObservacoesEditor');
-      editor.focus();
+      restoreNoteSelection(editor);
       if (type === 'p') document.execCommand('formatBlock', false, 'P');
       else if (type === 'h1') document.execCommand('formatBlock', false, 'H1');
       else if (type === 'h2') document.execCommand('formatBlock', false, 'H2');
