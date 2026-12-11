@@ -462,7 +462,7 @@
           <p id="diaryColumnsStatus" role="status" class="text-xs text-gray-400 mt-2">Preferências aplicadas neste navegador.</p>
           <button type="button" onclick="toggleDiaryColumns()" class="mt-2 px-3 py-1.5 rounded bg-cyan-500 text-slate-950 text-xs font-semibold">Concluir</button>
         </div>
-        <p id="diaryInlineHint" hidden role="status" class="mb-2 rounded-lg border border-cyan-800 bg-slate-900 px-3 py-2 text-xs text-cyan-200">Modo de edição direta: as células com lápis serão editáveis nas próximas etapas. Nenhuma gravação disponível nesta versão.</p>
+        <p id="diaryInlineHint" hidden role="status" class="mb-2 rounded-lg border border-cyan-800 bg-slate-900 px-3 py-2 text-xs text-cyan-200">Modo de edição direta: clique no lápis para testar os editores disponíveis. Alterações de teste não são gravadas.</p>
         <div id="diaryScroll" class="overflow-auto custom-scroll rounded-lg border border-borderSubtle" style="max-height: 65vh" tabindex="0" aria-label="Tabela do Diário de Operações">
           <table class="w-full text-left border-separate border-spacing-0 text-xs whitespace-nowrap">
             <thead class="sticky top-0 z-20 bg-bgCard">
@@ -1896,9 +1896,53 @@
       document.getElementById("diaryInlineHint").hidden = !diaryInlineMode;
       renderTradesTable();
     }
+    const diaryInlineSources = {2:"fAtivo",3:"fConta",4:"fDirecao",7:"fSetup",13:"fEmocao",14:"fGE",15:"fMovPre",16:"fStop",17:"fFluxo"};
     function diaryInlineMarker(id) {
-      return diaryInlineMode && diaryInlineColumns.has(id)
-        ? '<span aria-label="Edição futura" title="Editor disponível em etapa posterior" class="ml-1 text-cyan-300 text-xs">✎</span>' : '';
+      if(!diaryInlineMode || !diaryInlineColumns.has(id)) return "";
+      return diaryInlineSources[id]
+        ? '<button type="button" onclick="openDiaryListEditor(this)" aria-label="Testar edição de '+escapeHtml(diaryColumnNames[id])+'" title="Testar edição sem gravar" class="ml-1 px-1 text-cyan-300 text-xs hover:bg-slate-700 rounded focus-visible:outline focus-visible:outline-cyan-400">✎</button>'
+        : '<span aria-label="Edição futura" title="Editor disponível em etapa posterior" class="ml-1 text-cyan-300 text-xs">✎</span>';
+    }
+    function openDiaryListEditor(button) {
+      if(!diaryInlineMode) return;
+      const cell=button.closest("td[data-diary-col]");
+      const id=Number(cell?.dataset.diaryCol);
+      const source=document.getElementById(diaryInlineSources[id]);
+      const tradeId=cell?.closest("tr")?.querySelector("input[data-diary-id]")?.dataset.diaryId;
+      const trade=state.trades.find(t=>String(t.ID)===tradeId);
+      if(!source||!trade) return;
+      document.querySelectorAll("#fullTradesBody [data-diary-draft]").forEach(p=>p.remove());
+      const value=String(trade[diaryDataKeys[id]]??"");
+      const panel=document.createElement("div");
+      panel.dataset.diaryDraft="";
+      panel.className="mt-2 flex flex-col gap-1 min-w-[160px] whitespace-normal";
+      const editor=document.createElement(id===2?"input":"select");
+      editor.className="w-full rounded border border-cyan-600 bg-slate-900 text-white px-2 py-1 text-xs";
+      editor.setAttribute("aria-label",diaryColumnNames[id]);
+      if(id===2) editor.type="text";
+      else {
+        const options=Array.from(source.options,o=>o.cloneNode(true));
+        if(!options.some(o=>o.value===value)) {
+          const original=document.createElement("option");
+          original.value=value; original.textContent=value||"Sem valor";
+          options.unshift(original);
+        }
+        editor.append(...options);
+      }
+      editor.value=value;
+      const note=document.createElement("span");
+      note.className="text-xs text-gray-400";
+      note.textContent="Teste local — sem gravação";
+      const cancel=document.createElement("button");
+      cancel.type="button"; cancel.className="rounded border border-slate-500 px-2 py-1 text-xs text-slate-200";
+      cancel.textContent="Cancelar";
+      const close=()=>{panel.remove();button.focus();updateDiaryPinnedOffsets();};
+      cancel.addEventListener("click",close);
+      panel.addEventListener("keydown",e=>{if(e.key==="Escape"){e.preventDefault();close();}else if(e.key==="Enter"&&id===2)e.preventDefault();});
+      panel.append(editor,note,cancel);
+      cell.append(panel);
+      editor.focus();
+      updateDiaryPinnedOffsets();
     }
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
