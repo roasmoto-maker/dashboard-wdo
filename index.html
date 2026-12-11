@@ -2004,45 +2004,211 @@
     
     // EDIÇÃO EM MASSA — somente campos explicitamente selecionados.
     const bulkEditableFields = [
-      ["Ativo","Ativo","text"],["Conta","Conta","text"],["Direção","Direcao","text"],
-      ["Contratos","Contratos","number"],["Pontos","Pontos","number"],["Setup","Setup","text"],
-      ["Duração","Duracao","text"],["Resultado","Resultado","text"],["Ganho Máx.","Ganho Max.","text"],
-      ["Perda Máx.","Perda Max.","text"],["Observações","Observações","text"],["Emoção","Emoção","text"],
-      ["GE","GE","text"],["Mov Pré","Mov Pre","text"],["Stop","Stop","text"],["Fluxo","Fluxo","text"],
-      ["Link YouTube","Link Youtube","url"],["Avaliação","Avaliação","number"]
+      {label:"Ativo",key:"Ativo",type:"text"},
+      {label:"Conta",key:"Conta",type:"account"},
+      {label:"Direção",key:"Direcao",type:"direction"},
+      {label:"Contratos",key:"Contratos",type:"contracts"},
+      {label:"Pontos",key:"Pontos",type:"points"},
+      {label:"Setup",key:"Setup",type:"setup"},
+      {label:"Duração",key:"Duracao",type:"duration"},
+      {label:"Resultado (R$)",key:"Resultado",type:"currency-result"},
+      {label:"Ganho Máx. (R$)",key:"Ganho Max.",type:"currency-positive"},
+      {label:"Perda Máx. (R$)",key:"Perda Max.",type:"currency-positive"},
+      {label:"Observações",key:"Observações",type:"textarea"},
+      {label:"Emoção",key:"Emoção",type:"emotion"},
+      {label:"GE",key:"GE",type:"yes-no"},
+      {label:"Mov Pré",key:"Mov Pre",type:"yes-no"},
+      {label:"Stop",key:"Stop",type:"stop"},
+      {label:"Fluxo",key:"Fluxo",type:"flow"},
+      {label:"Link YouTube",key:"Link Youtube",type:"youtube"},
+      {label:"Avaliação",key:"Avaliação",type:"rating"}
     ];
+
+    const bulkControlClass = "mt-2 w-full rounded-lg bg-slate-900 border border-slate-700 p-2 text-sm text-white disabled:opacity-40";
+    function bulkSelectOptions(values, selectedValue) {
+      return values.map(value => '<option value="' + escapeHtml(value) + '"' + (String(value) === String(selectedValue) ? ' selected' : '') + '>' + escapeHtml(value) + '</option>').join('');
+    }
+    function bulkCurrencyPresetOptions(key) {
+      const formatter = new Intl.NumberFormat('pt-BR', {style:'currency',currency:'BRL'});
+      let html = '<option value="">Preset R$...</option>';
+      const min = key === "Resultado" ? -100000 : 0;
+      for (let cents=min;cents<=100000;cents+=500) {
+        const amount=cents/100;
+        html += '<option value="' + amount.toFixed(2) + '">' + formatter.format(amount) + '</option>';
+      }
+      return html;
+    }
+    function renderBulkCurrencyField(key, allowNegative) {
+      const minAttr = allowNegative ? '' : ' min="0"';
+      const previewColor = key === "Ganho Max." ? 'text-emerald-400' : key === "Perda Max." ? 'text-rose-400' : 'text-gray-300';
+      return '<div class="mt-2 flex items-stretch gap-1">' +
+        '<select data-bulk-preset="' + escapeHtml(key) + '" data-bulk-control="' + escapeHtml(key) + '" onchange="syncBulkCurrencyPreset(\'' + key + '\')" class="styled-select min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-white disabled:opacity-40">' + bulkCurrencyPresetOptions(key) + '</select>' +
+        '<input type="number" step="5"' + minAttr + ' value="0.00" data-bulk-value="' + escapeHtml(key) + '" data-bulk-control="' + escapeHtml(key) + '" oninput="updateBulkCurrencyPreview(\'' + key + '\')" class="w-24 rounded-lg border border-slate-700 bg-slate-900 p-2 text-xs text-white disabled:opacity-40">' +
+        '<div class="flex flex-col"><button type="button" data-bulk-control="' + escapeHtml(key) + '" onclick="stepBulkCurrencyField(\'' + key + '\',5)" class="rounded-t border border-slate-700 bg-slate-800 px-2 text-xs text-cyan-300 disabled:opacity-40">▲</button><button type="button" data-bulk-control="' + escapeHtml(key) + '" onclick="stepBulkCurrencyField(\'' + key + '\',-5)" class="rounded-b border border-slate-700 bg-slate-800 px-2 text-xs text-cyan-300 disabled:opacity-40">▼</button></div></div>' +
+        '<div data-bulk-preview="' + escapeHtml(key) + '" class="mt-1 text-[11px] ' + previewColor + '">' + formatBRLUnsigned(0) + '</div>';
+    }
+    function renderBulkFieldControl(field) {
+      const key=field.key, control=' data-bulk-control="' + escapeHtml(key) + '"', valueAttr=' data-bulk-value="' + escapeHtml(key) + '"';
+      const cls=bulkControlClass;
+      switch(field.type) {
+        case "text":
+          return '<input type="text" value="WDOG26" placeholder="WDOG26"' + valueAttr + control + ' disabled class="' + cls + '">';
+        case "account": {
+          const values=(state.config.accounts||[]).map(a=>a.name).filter(Boolean);
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(values,values[0]) + '</select>';
+        }
+        case "direction":
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(["Compra","Venda"],"Compra") + '</select>';
+        case "contracts":
+          return '<input type="number" min="1" step="1" value="5"' + valueAttr + control + ' disabled class="' + cls + '">';
+        case "points":
+          return '<input type="number" step="0.5" value="5.0"' + valueAttr + control + ' disabled class="' + cls + '">';
+        case "setup": {
+          const values=(state.config.strategies||[]).map(x=>x.name).filter(Boolean);
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(values,values[0]) + '</select>';
+        }
+        case "duration":
+          return '<input type="text" value="00:00:45" placeholder="Ex: 00:00:45 ou 00:45"' + valueAttr + control + ' disabled class="' + cls + '"><p class="mt-1 text-[10px] text-slate-400">Aceita MM:SS ou HH:MM:SS.</p>';
+        case "currency-result":
+          return renderBulkCurrencyField(key,true);
+        case "currency-positive":
+          return renderBulkCurrencyField(key,false);
+        case "textarea":
+          return '<textarea rows="3" placeholder="Observações do trade"' + valueAttr + control + ' disabled class="' + cls + ' resize-y"></textarea>';
+        case "emotion":
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(["Calmo / Disciplinado","Confiante","Focado","Ansioso","Eufórico","Frustrado","Impulsivo"],"Calmo / Disciplinado") + '</select>';
+        case "yes-no":
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(["Sim","Não"],"Sim") + '</select>';
+        case "stop":
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(["Não","Sim"],"Não") + '</select>';
+        case "flow":
+          return '<select' + valueAttr + control + ' disabled class="styled-select ' + cls + '">' + bulkSelectOptions(["FX","VL"],"FX") + '</select>';
+        case "youtube":
+          return '<div class="mt-2 flex gap-1.5"><input type="url" placeholder="Cole o link do YouTube aqui"' + valueAttr + control + ' disabled class="min-w-0 flex-1 rounded-lg border border-slate-700 bg-slate-900 p-2 text-xs text-white disabled:opacity-40"><button type="button"' + control + ' disabled onclick="pasteYoutubeLink(event,\'bulkLinkYoutube\')" class="rounded-lg border border-cyan-700 bg-cyan-950 px-3 text-xs text-cyan-200 disabled:opacity-40">Colar</button></div><input type="hidden" id="bulkLinkYoutube" data-bulk-value="' + escapeHtml(key) + '" disabled>';
+        case "rating":
+          return '<input type="hidden"' + valueAttr + control + ' value="0" disabled><div class="mt-2 flex items-center justify-between rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5"><div class="flex items-center gap-0.5" role="group" aria-label="Avaliação do trade de zero a cinco estrelas">' +
+            [1,2,3,4,5].map(n=>'<button type="button" data-bulk-control="' + escapeHtml(key) + '" data-bulk-rating="' + n + '" aria-label="Avaliar com ' + n + ' estrelas" aria-pressed="false" disabled onclick="setBulkTradeRating(' + n + ')" class="text-xl leading-none text-gray-600 disabled:opacity-40">★</button>').join('') +
+            '</div><span data-bulk-rating-value class="text-xs font-bold text-amber-300">0/5</span></div>';
+        default:
+          return '<input type="text"' + valueAttr + control + ' disabled class="' + cls + '">';
+      }
+    }
+    function renderBulkField(field) {
+      return '<div class="rounded-lg border border-amber-900/60 bg-slate-950/50 p-2.5">' +
+        '<label class="flex items-center gap-2 text-sm text-amber-100"><input type="checkbox" data-bulk-enabled="' + escapeHtml(field.key) + '" onchange="toggleBulkField(this)" class="accent-amber-400"><span class="font-semibold">' + escapeHtml(field.label) + '</span></label>' +
+        '<div class="mt-1">' + renderBulkFieldControl(field) + '</div></div>';
+    }
     function openBulkEditPanel(){
       const ids=[...diarySelectedIds];
       const selected=ids.map(id=>state.trades.find(t=>String(t.ID)===String(id))).filter(Boolean);
       if(!selected.length){alert("Selecione ao menos uma operação.");return}
       document.getElementById("bulkEditCountLabel").textContent=selected.length+" operações selecionadas";
-      document.getElementById("bulkEditFields").innerHTML=bulkEditableFields.map(([label,key,type])=>
-        '<div class="rounded-lg border border-amber-900/60 bg-slate-950/50 p-2"><label class="flex items-center gap-2 text-sm text-amber-100"><input type="checkbox" data-bulk-enabled="'+escapeHtml(key)+'" onchange="toggleBulkField(this)" class="accent-amber-400"><span class="font-semibold">'+escapeHtml(label)+'</span></label><input type="'+type+'" data-bulk-value="'+escapeHtml(key)+'" disabled class="mt-2 w-full rounded bg-slate-900 border border-slate-700 p-2 text-sm text-white disabled:opacity-40" placeholder="Não alterar"></div>'
-      ).join("");
-      document.getElementById("bulkEditPreview").textContent="Nenhum campo selecionado. Os IDs e os campos não marcados serão preservados.";
+      document.getElementById("bulkEditFields").innerHTML=bulkEditableFields.map(renderBulkField).join("");
+      document.getElementById("bulkEditPreview").textContent="Nenhum campo selecionado. Os IDs e os campos desmarcados serão preservados.";
       document.getElementById("bulkEditStatus").textContent="";
       document.getElementById("bulkEditModal").classList.remove("hidden");
     }
     function closeBulkEditPanel(){document.getElementById("bulkEditModal").classList.add("hidden")}
-    function toggleBulkField(box){const input=document.querySelector('[data-bulk-value="'+CSS.escape(box.dataset.bulkEnabled)+'"]');if(input)input.disabled=!box.checked;previewBulkEdit()}
+    function toggleBulkField(box){
+      const key=box.dataset.bulkEnabled;
+      document.querySelectorAll("#bulkEditFields [data-bulk-control]").forEach(control=>{
+        if(control.dataset.bulkControl===key)control.disabled=!box.checked;
+      });
+      const hidden=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue===key);
+      if(hidden)hidden.disabled=!box.checked;
+      previewBulkEdit();
+    }
+    function syncBulkCurrencyPreset(key) {
+      const select=[...document.querySelectorAll("#bulkEditFields [data-bulk-preset]")].find(el=>el.dataset.bulkPreset===key);
+      const input=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue===key);
+      if(!select||!input||select.value==="")return;
+      input.value=Number(select.value).toFixed(2);
+      updateBulkCurrencyPreview(key);
+    }
+    function updateBulkCurrencyPreview(key) {
+      const input=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue===key);
+      const preview=[...document.querySelectorAll("#bulkEditFields [data-bulk-preview]")].find(el=>el.dataset.bulkPreview===key);
+      const select=[...document.querySelectorAll("#bulkEditFields [data-bulk-preset]")].find(el=>el.dataset.bulkPreset===key);
+      if(!input||!preview)return;
+      const amount=Number(input.value)||0;
+      preview.textContent=key==="Resultado"?new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(amount):formatBRLUnsigned(amount);
+      if(select)select.value=Array.from(select.options).some(o=>o.value===amount.toFixed(2))?amount.toFixed(2):"";
+    }
+    function stepBulkCurrencyField(key,delta) {
+      const input=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue===key);
+      if(!input)return;
+      const current=Number(input.value)||0;
+      input.value=(key==="Resultado"?current+delta:Math.max(0,current+delta)).toFixed(2);
+      updateBulkCurrencyPreview(key);
+    }
+    function setBulkTradeRating(value) {
+      const rating=Math.max(0,Math.min(5,Number(value)||0));
+      const input=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue==="Avaliação");
+      if(input)input.value=String(rating);
+      document.querySelectorAll("#bulkEditFields [data-bulk-rating]").forEach(button=>{
+        const active=Number(button.dataset.bulkRating)<=rating;
+        button.classList.toggle("text-amber-400",active);
+        button.classList.toggle("text-gray-600",!active);
+        button.setAttribute("aria-pressed",active?"true":"false");
+      });
+      const label=document.querySelector("#bulkEditFields [data-bulk-rating-value]");
+      if(label)label.textContent=rating+"/5";
+    }
     function getBulkUpdates(){
       const updates={};
       document.querySelectorAll("#bulkEditFields [data-bulk-enabled]:checked").forEach(box=>{
-        const key=box.dataset.bulkEnabled, input=document.querySelector('[data-bulk-value="'+CSS.escape(key)+'"]');
-        if(input)updates[key]=input.value;
+        const key=box.dataset.bulkEnabled;
+        const input=[...document.querySelectorAll("#bulkEditFields [data-bulk-value]")].find(el=>el.dataset.bulkValue===key);
+        if(!input)return;
+        const raw=String(input.value??"").trim();
+        if(key==="Duracao"){
+          const normalized=normalizeTradeDuration(raw);
+          if(normalized===null)throw new Error("Duração inválida. Utilize MM:SS ou HH:MM:SS.");
+          updates[key]=normalized;
+        } else if(key==="Contratos"){
+          const value=Number(raw);
+          if(!Number.isInteger(value)||value<1)throw new Error("Contratos deve ser um número inteiro maior que zero.");
+          updates[key]=value;
+        } else if(key==="Pontos"||key==="Resultado"){
+          const value=Number(raw);
+          if(!Number.isFinite(value))throw new Error("Informe um valor numérico válido para "+key+".");
+          updates[key]=Number(value.toFixed(2));
+        } else if(key==="Ganho Max."||key==="Perda Max."){
+          const value=Number(raw);
+          if(!Number.isFinite(value)||value<0)throw new Error("Informe um valor válido para "+key+".");
+          updates[key]=formatBRLUnsigned(value);
+        } else if(key==="Avaliação"){
+          const value=Number(raw);
+          if(!Number.isInteger(value)||value<0||value>5)throw new Error("A avaliação deve ser de 0 a 5 estrelas.");
+          updates[key]=value;
+        } else if(key==="Link Youtube"){
+          if(raw){let parsed;try{parsed=new URL(raw)}catch(e){throw new Error("Informe um link válido do YouTube.")}if(!["http:","https:"].includes(parsed.protocol))throw new Error("Informe um link válido do YouTube.");}
+          updates[key]=raw;
+        } else if(key==="Observações"){
+          updates[key]=raw;
+        } else {
+          updates[key]=raw;
+        }
       });
       return updates;
     }
     function previewBulkEdit(){
-      const updates=getBulkUpdates(), keys=Object.keys(updates);
-      const count=diarySelectedIds.size;
-      document.getElementById("bulkEditPreview").textContent=keys.length
-        ? keys.length+" campo(s) serão aplicados a "+count+" operações. Campos não selecionados e IDs permanecerão intactos."
-        : "Nenhum campo selecionado.";
+      const preview=document.getElementById("bulkEditPreview");
+      try {
+        const updates=getBulkUpdates(), keys=Object.keys(updates), count=diarySelectedIds.size;
+        preview.textContent=keys.length
+          ? keys.length+" campo(s) serão aplicados a "+count+" operações. Campos não selecionados e IDs permanecerão intactos."
+          : "Nenhum campo selecionado.";
+      } catch(error) {
+        preview.textContent=error.message;
+      }
     }
     async function saveBulkEdit(){
       const button=document.getElementById("bulkEditSaveButton"),status=document.getElementById("bulkEditStatus");
-      const ids=[...diarySelectedIds], updates=getBulkUpdates();
+      const ids=[...diarySelectedIds];
+      let updates;
+      try { updates=getBulkUpdates(); }
+      catch(error){status.textContent=error.message;return}
       if(!ids.length||!Object.keys(updates).length){status.textContent="Selecione operações e pelo menos um campo.";return}
       if(!confirm("Aplicar "+Object.keys(updates).length+" campo(s) em "+ids.length+" operações?"))return;
       const url=normalizeScriptUrl(state.config.scriptUrl);
@@ -2051,10 +2217,6 @@
       status.textContent="Enviando atualização e verificando no Google Sheets...";
       try{
         await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"bulkUpdate",ids,updates})});
-
-        // A API normaliza duração e devolve a avaliação com o cabeçalho
-        // original da planilha ("Avaliação do Trade"). Comparamos usando
-        // os mesmos formatos e aliases usados pelo sync do Dashboard.
         const expectedBulkValue = (key,value) => {
           if(key==="Duracao") return normalizeTradeDuration(value) ?? String(value??"");
           return String(value??"");
@@ -2063,7 +2225,6 @@
           if(key==="Avaliação") return row["Avaliação do Trade"] ?? row["Avaliação"] ?? row.Avaliacao;
           return row[key];
         };
-
         let verified=false;
         for(let attempt=0;attempt<15;attempt++){
           await new Promise(resolve=>setTimeout(resolve,1000));
@@ -2074,9 +2235,7 @@
           if(response.ok&&json?.status==="success"&&Array.isArray(json.data)){
             const all=ids.every(id=>{
               const row=json.data.find(t=>String(t.ID).trim()===String(id).trim());
-              return row&&Object.entries(updates).every(([key,value])=>
-                String(readBulkValue(row,key)??"")===expectedBulkValue(key,value)
-              );
+              return row&&Object.entries(updates).every(([key,value])=>String(readBulkValue(row,key)??"")===expectedBulkValue(key,value));
             });
             if(all){verified=true;break}
           }
@@ -2420,20 +2579,21 @@
       });
     }
 
-    async function pasteYoutubeLink(event) {
+    async function pasteYoutubeLink(event, inputId = 'fLinkYoutube') {
       // A leitura deve começar diretamente no clique do usuário para preservar
       // a autorização temporária de acesso à área de transferência do navegador.
       event?.preventDefault();
       event?.stopPropagation();
 
-      const input = document.getElementById('fLinkYoutube');
+      const input = document.getElementById(inputId);
       if (!input) return;
 
       const showPasteMessage = (message, isError = false) => {
-        let status = document.getElementById('youtubePasteStatus');
+        const statusId = inputId === 'fLinkYoutube' ? 'youtubePasteStatus' : 'bulkYoutubePasteStatus';
+        let status = document.getElementById(statusId);
         if (!status) {
           status = document.createElement('p');
-          status.id = 'youtubePasteStatus';
+          status.id = statusId;
           status.className = 'mt-1 text-[11px]';
           input.parentElement.parentElement.appendChild(status);
         }
