@@ -438,8 +438,9 @@
             <button type="button" id="diaryFiltersButton" aria-expanded="false" aria-controls="diaryFiltersPanel" onclick="toggleDiaryFilters()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 transition"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Filtros avançados <span id="diaryFiltersBadge" class="rounded bg-slate-700 px-1.5 text-xs">0</span></button>
             <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-200 hover:bg-slate-700 transition">Colunas</button>
             <button type="button" id="diaryQuickActionButton" onclick="openQuickEditForSelection()" disabled title="Selecione exatamente uma operação" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-600 bg-slate-800 text-xs font-semibold text-slate-200 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 transition">⚡ Ação rápida</button>
-            <button type="button" id="diaryBulkActionButton" onclick="openBulkEditPanel()" disabled title="Selecione uma ou mais operações" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40 transition">✦ Edição em massa <span id="bulkEditToolbarCount" class="rounded bg-amber-950/15 px-1.5 py-0.5 text-[10px]">0</span></button>
-            <button onclick="openTradeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
+            <button type="button" id="diaryBulkActionButton" onclick="openBulkEditPanel()" disabled title="Selecione uma ou mais operações" class="inline-flex min-w-[148px] min-h-[34px] items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40 transition">✦ Edição em massa <span id="bulkEditToolbarCount" class="rounded bg-amber-950/15 px-1.5 py-0.5 text-[10px]">0</span></button>
+            <button type="button" id="diaryImportCsvButton" onclick="openCsvImportModal()" title="Importar operações históricas por arquivo CSV" class="inline-flex min-w-[148px] min-h-[34px] items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400 bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 transition">⇧ Importar planilha</button>
+            <button type="button" onclick="openTradeModal()" class="inline-flex min-w-[148px] min-h-[34px] items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
               + Novo Trade
             </button>
           </div>
@@ -3229,6 +3230,295 @@
     function resetRoutineChecklist(){localStorage.removeItem('wdo_routine_checklist');renderRoutinePage()}
     function renderInsightsPage(){const el=document.getElementById('behaviorInsights');if(!el)return;const a=state.trades||[],w=a.filter(t=>parseBRLNumber(t.Resultado)>0),l=a.filter(t=>parseBRLNumber(t.Resultado)<0),avg=x=>x.length?x.reduce((s,t)=>s+parseBRLNumber(t.Resultado),0)/x.length:0,em={};a.forEach(t=>{const k=t['Emoção']||'Não informado';em[k]=(em[k]||0)+1});const top=Object.entries(em).sort((x,y)=>y[1]-x[1])[0],cards=[['Amostra analisada',a.length+' trade(s)'],['Taxa de acerto',a.length?(w.length/a.length*100).toFixed(1)+'%':'Sem dados'],['Média dos trades positivos',formatBRL(avg(w))],['Média dos trades negativos',formatBRL(avg(l))],['Emoção mais registrada',top?top[0]+' ('+top[1]+')':'Sem dados'],['Trades com stop marcado',a.filter(t=>String(t.Stop||'').toLowerCase()==='sim').length]];el.innerHTML=cards.map(([k,v])=>'<div class="p-4 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+k+'</div><div class="font-semibold mt-1">'+escapeHtml(v)+'</div></div>').join('')}
     function calculateTradingCosts(){const a=document.getElementById('feeBrokerage'),b=document.getElementById('feeExchange'),c=document.getElementById('feeContracts'),o=document.getElementById('feeResult');if(!a||!b||!c||!o)return;const total=(Math.max(0,Number(a.value)||0)+Math.max(0,Number(b.value)||0))*Math.max(1,Number(c.value)||1);o.innerHTML='<div class="text-xs text-gray-400">Custo estimado informado</div><div class="text-2xl font-bold text-cyanAccent mt-1">'+formatBRL(total)+'</div><p class="text-xs text-gray-500 mt-2">Cálculo: (corretagem + taxas por contrato) × quantidade. Não inclui tributos ou custos não informados.</p>'}
+
+    // ============================================================
+    // IMPORTAÇÃO CSV — Histórico compatível com as 21 colunas WDO
+    // Usa a ação create já existente no Apps Script; não sobrescreve IDs.
+    // ============================================================
+    const CSV_IMPORT_COLUMNS = [
+      {key:"ID",aliases:["id"],required:false},
+      {key:"DATA /Hora",aliases:["datahora","dataehora","datahoraoperacao","data"],required:true},
+      {key:"Ativo",aliases:["ativo","ticker","contrato"],required:true},
+      {key:"Conta",aliases:["conta","contaoperacao"],required:true},
+      {key:"Direcao",aliases:["direcao","direcaooperacao","lado"],required:true},
+      {key:"Contratos",aliases:["contratos","quantidade","qtdcontratos"],required:true},
+      {key:"Pontos",aliases:["pontos","pontuacao"],required:true},
+      {key:"Setup",aliases:["setup","estrategia"],required:false},
+      {key:"Duracao",aliases:["duracao","tempooperacao","tempodeoperacao"],required:false},
+      {key:"Resultado",aliases:["resultado","resultadors","lucroprejuizo","pnl"],required:true},
+      {key:"Ganho Max.",aliases:["ganhomax","ganhomaximo","ganhomaxrs"],required:false},
+      {key:"Perda Max.",aliases:["perdamax","perdamaximo","perdamaxrs"],required:false},
+      {key:"Observações",aliases:["observacoes","observacao","anotacoes","notas"],required:false},
+      {key:"Emoção",aliases:["emocao","estadoemocional"],required:false},
+      {key:"GE",aliases:["ge"],required:false},
+      {key:"Mov Pre",aliases:["movpre","movimentopre","movimentoanterior"],required:false},
+      {key:"Stop",aliases:["stop","stopacionado"],required:false},
+      {key:"Fluxo",aliases:["fluxo"],required:false},
+      {key:"Link Youtube",aliases:["linkyoutube","youtube","linkvideo"],required:false},
+      {key:"Avaliação do Trade",aliases:["avaliacaodotrade","avaliacao","rating"],required:false},
+      {key:"Classificação",aliases:["classificacao","classificacaodotrade","class"],required:false}
+    ];
+    let csvImportState={fileName:"",delimiter:"",validRows:[],skippedRows:[],errorRows:[],busy:false};
+
+    function openCsvImportModal(){
+      const modal=document.getElementById("csvImportModal");
+      if(!modal)return;
+      modal.classList.remove("hidden");modal.classList.add("flex");
+      document.getElementById("csvImportStatus").textContent="Selecione um CSV para analisar os registros antes de importar.";
+    }
+    function closeCsvImportModal(){
+      if(csvImportState.busy)return;
+      const modal=document.getElementById("csvImportModal");
+      if(!modal)return;
+      modal.classList.add("hidden");modal.classList.remove("flex");
+    }
+    function downloadCsvImportTemplate(){
+      const headers=CSV_IMPORT_COLUMNS.map(c=>c.key);
+      const csv="\uFEFF"+headers.map(v=>'"'+v.replace(/"/g,'""')+'"').join(";")+"\r\n";
+      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+      const url=URL.createObjectURL(blob),link=document.createElement("a");
+      link.href=url;link.download="modelo_importacao_diario_wdo.csv";
+      document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+    }
+    function normalizeCsvHeader(value){
+      return String(value??"").replace(/^\uFEFF/,"").trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    }
+    function detectCsvDelimiter(text){
+      const candidates=[",",";","\t"];let best=",",bestCount=-1;
+      for(const delimiter of candidates){
+        let quoted=false,count=0;
+        for(let i=0;i<text.length;i++){
+          const ch=text[i];
+          if(ch==='"'){if(quoted&&text[i+1]==='"'){i++;continue;}quoted=!quoted;}
+          else if(!quoted&&(ch==="\n"||ch==="\r"))break;
+          else if(!quoted&&ch===delimiter)count++;
+        }
+        if(count>bestCount){bestCount=count;best=delimiter;}
+      }
+      return best;
+    }
+    function parseCsvMatrix(text,delimiter){
+      const rows=[];let row=[],cell="",quoted=false;
+      for(let i=0;i<text.length;i++){
+        const ch=text[i];
+        if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}
+        else if(ch===delimiter&&!quoted){row.push(cell);cell="";}
+        else if((ch==="\n"||ch==="\r")&&!quoted){
+          if(ch==="\r"&&text[i+1]==="\n")i++;
+          row.push(cell);cell="";
+          if(row.some(v=>String(v).trim()!==""))rows.push(row);
+          row=[];
+        }else cell+=ch;
+      }
+      row.push(cell);if(row.some(v=>String(v).trim()!==""))rows.push(row);
+      if(quoted)throw new Error("O CSV contém aspas sem fechamento. Exporte novamente o arquivo e tente outra vez.");
+      return rows;
+    }
+    function parseCsvNumber(value,label,rowNumber,options={}){
+      const {required=false,min=null,max=null,integer=false}=options;
+      let raw=String(value??"").trim();
+      if(!raw){if(required)throw new Error(label+" não informado na linha "+rowNumber+".");return 0;}
+      raw=raw.replace(/R\$/gi,"").replace(/\s/g,"").replace(/[^0-9,.-]/g,"");
+      if(raw.includes(",")&&raw.includes(".")){
+        if(raw.lastIndexOf(",")>raw.lastIndexOf("."))raw=raw.replace(/\./g,"").replace(",",".");
+        else raw=raw.replace(/,/g,"");
+      }else if(raw.includes(","))raw=raw.replace(",",".");
+      const number=Number(raw);
+      if(!Number.isFinite(number))throw new Error(label+" inválido na linha "+rowNumber+".");
+      if(min!==null&&number<min)throw new Error(label+" deve ser maior ou igual a "+min+" na linha "+rowNumber+".");
+      if(max!==null&&number>max)throw new Error(label+" deve ser menor ou igual a "+max+" na linha "+rowNumber+".");
+      if(integer&&!Number.isInteger(number))throw new Error(label+" deve ser inteiro na linha "+rowNumber+".");
+      return number;
+    }
+    function parseCsvDateTime(value,rowNumber){
+      const raw=String(value??"").trim();
+      if(!raw)throw new Error("Data/Hora não informada na linha "+rowNumber+".");
+      let m=raw.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+      if(m){
+        const y=+m[1],mo=+m[2],d=+m[3],h=+(m[4]||0),mi=+(m[5]||0),se=+(m[6]||0),check=new Date(Date.UTC(y,mo-1,d,h,mi,se));
+        if(check.getUTCFullYear()!==y||check.getUTCMonth()!==mo-1||check.getUTCDate()!==d||h>23||mi>59||se>59)throw new Error("Data/Hora inválida na linha "+rowNumber+".");
+        return [String(y).padStart(4,"0"),String(mo).padStart(2,"0"),String(d).padStart(2,"0")].join("-")+" "+[h,mi,se].map(n=>String(n).padStart(2,"0")).join(":");
+      }
+      m=raw.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})(?:[ T](\d{1,2}):(\d{2})(?::(\d{2}))?)?/);
+      if(m){
+        const d=+m[1],mo=+m[2],y=+m[3],h=+(m[4]||0),mi=+(m[5]||0),se=+(m[6]||0),check=new Date(Date.UTC(y,mo-1,d,h,mi,se));
+        if(check.getUTCFullYear()!==y||check.getUTCMonth()!==mo-1||check.getUTCDate()!==d||h>23||mi>59||se>59)throw new Error("Data/Hora inválida na linha "+rowNumber+".");
+        return [String(y).padStart(4,"0"),String(mo).padStart(2,"0"),String(d).padStart(2,"0")].join("-")+" "+[h,mi,se].map(n=>String(n).padStart(2,"0")).join(":");
+      }
+      const serial=Number(raw);
+      if(Number.isFinite(serial)&&serial>20000&&serial<80000){
+        const date=new Date(Date.UTC(1899,11,30)+Math.round(serial*86400000));
+        return date.getUTCFullYear()+"-"+String(date.getUTCMonth()+1).padStart(2,"0")+"-"+String(date.getUTCDate()).padStart(2,"0")+" "+String(date.getUTCHours()).padStart(2,"0")+":"+String(date.getUTCMinutes()).padStart(2,"0")+":"+String(date.getUTCSeconds()).padStart(2,"0");
+      }
+      throw new Error("Formato de Data/Hora não reconhecido na linha "+rowNumber+". Use AAAA-MM-DD HH:MM ou DD/MM/AAAA HH:MM.");
+    }
+    function normalizeCsvYesNo(value,label,rowNumber){
+      const raw=String(value??"").trim();if(!raw)return "";
+      const v=normalizeCsvHeader(raw);
+      if(["sim","s","yes","y","true","verdadeiro","1"].includes(v))return "Sim";
+      if(["nao","n","no","false","falso","0"].includes(v))return "Não";
+      throw new Error(label+" deve ser Sim ou Não na linha "+rowNumber+".");
+    }
+    function generateCsvImportId(usedIds){
+      const seed=Date.now()%1000000;
+      for(let offset=0;offset<1000000;offset++){
+        const id="WDO-"+String((seed+offset)%1000000).padStart(6,"0");
+        if(!usedIds.has(id)){usedIds.add(id);return id;}
+      }
+      throw new Error("Não foi possível gerar um ID exclusivo para a importação.");
+    }
+    function buildCsvImportTrade(values,rowNumber,usedIds){
+      const get=key=>String(values[key]??"").trim();
+      const direction=normalizeCsvHeader(get("Direcao"));
+      let normalizedDirection="";
+      if(direction==="compra"||direction==="buy")normalizedDirection="Compra";
+      else if(direction==="venda"||direction==="sell")normalizedDirection="Venda";
+      else throw new Error("Direção deve ser Compra ou Venda na linha "+rowNumber+".");
+      const duration=normalizeTradeDuration(get("Duracao"));
+      if(duration===null)throw new Error("Duração inválida na linha "+rowNumber+". Use MM:SS ou HH:MM:SS.");
+      const contracts=parseCsvNumber(get("Contratos"),"Contratos",rowNumber,{required:true,min:1,integer:true});
+      const points=parseCsvNumber(get("Pontos"),"Pontos",rowNumber,{required:true});
+      const result=parseCsvNumber(get("Resultado"),"Resultado",rowNumber,{required:true});
+      const gain=parseCsvNumber(get("Ganho Max."),"Ganho Máx.",rowNumber,{min:0});
+      const loss=parseCsvNumber(get("Perda Max."),"Perda Máx.",rowNumber,{min:0});
+      const rating=parseCsvNumber(get("Avaliação do Trade"),"Avaliação",rowNumber,{min:0,max:5,integer:true});
+      const dateTime=parseCsvDateTime(get("DATA /Hora"),rowNumber);
+      const suppliedId=get("ID"),id=suppliedId||generateCsvImportId(usedIds);
+      if(suppliedId&&usedIds.has(id))throw new Error("ID repetido no próprio CSV ou já cadastrado: "+id);
+      usedIds.add(id);
+      return {ID:id,"DATA /Hora":dateTime,Ativo:get("Ativo")||"WDOG26",Conta:get("Conta"),Direcao:normalizedDirection,Contratos:contracts,Pontos:points,Setup:get("Setup"),Duracao:duration,Resultado:Number(result.toFixed(2)),"Ganho Max.":formatBRLUnsigned(gain),"Perda Max.":formatBRLUnsigned(loss),"Observações":get("Observações"),"Emoção":get("Emoção"),GE:normalizeCsvYesNo(get("GE"),"GE",rowNumber),"Mov Pre":normalizeCsvYesNo(get("Mov Pre"),"Mov Pré",rowNumber),Stop:normalizeCsvYesNo(get("Stop"),"Stop",rowNumber),Fluxo:get("Fluxo"),"Link Youtube":get("Link Youtube"),"Avaliação":rating};
+    }
+    function parseCsvImportText(text){
+      const clean=String(text??"").replace(/^\uFEFF/,""),delimiter=detectCsvDelimiter(clean),matrix=parseCsvMatrix(clean,delimiter);
+      if(matrix.length<2)throw new Error("O CSV precisa conter o cabeçalho e pelo menos uma linha de operação.");
+      const headers=matrix[0].map(normalizeCsvHeader),indexes={};
+      CSV_IMPORT_COLUMNS.forEach(column=>{
+        const aliases=[normalizeCsvHeader(column.key),...column.aliases.map(normalizeCsvHeader)],index=headers.findIndex(h=>aliases.includes(h));
+        if(index>=0)indexes[column.key]=index;
+        else if(column.required)throw new Error("Coluna obrigatória não encontrada: "+column.key+". Baixe o modelo CSV para conferir os nomes.");
+      });
+      const usedIds=new Set((state.trades||[]).map(t=>String(t.ID??"").trim()).filter(Boolean));
+      const validRows=[],skippedRows=[],errorRows=[];
+      for(let i=1;i<matrix.length;i++){
+        const cells=matrix[i];if(!cells.some(v=>String(v??"").trim()!==""))continue;
+        const values={};Object.entries(indexes).forEach(([key,index])=>values[key]=cells[index]??"");
+        const rowNumber=i+1,suppliedId=String(values.ID??"").trim();
+        if(suppliedId&&usedIds.has(suppliedId)){skippedRows.push({rowNumber,id:suppliedId,reason:"ID já existe no Diário ou está repetido no CSV."});continue;}
+        try{const trade=buildCsvImportTrade(values,rowNumber,usedIds);validRows.push({rowNumber,trade});}
+        catch(error){errorRows.push({rowNumber,id:suppliedId||"—",reason:error.message});}
+      }
+      return {delimiter,validRows,skippedRows,errorRows,total:matrix.length-1};
+    }
+    function renderCsvImportPreview(parsed){
+      const summary=document.getElementById("csvImportSummary");
+      const counts=[["Linhas lidas",parsed.total,"text-white"],["Prontas para importar",parsed.validRows.length,"text-emerald-300"],["IDs duplicados",parsed.skippedRows.length,"text-amber-300"],["Com erro",parsed.errorRows.length,"text-rose-300"]];
+      summary.innerHTML=counts.map(([label,value,color])=>'<div class="rounded-lg border border-borderSubtle bg-bgMain p-3"><div class="text-[11px] text-gray-400">'+label+'</div><div class="mt-1 text-lg font-bold '+color+'">'+value+'</div></div>').join("");
+      summary.classList.remove("hidden");
+      const all=[...parsed.validRows.map(r=>({rowNumber:r.rowNumber,id:r.trade.ID,date:r.trade["DATA /Hora"],asset:r.trade.Ativo,direction:r.trade.Direcao,result:formatBRL(r.trade.Resultado),status:"Pronto",color:"text-emerald-300"})),...parsed.skippedRows.map(r=>({rowNumber:r.rowNumber,id:r.id,date:"—",asset:"—",direction:"—",result:"—",status:"Ignorado: duplicado",color:"text-amber-300"})),...parsed.errorRows.map(r=>({rowNumber:r.rowNumber,id:r.id,date:"—",asset:"—",direction:"—",result:"—",status:"Erro: "+r.reason,color:"text-rose-300"}))].sort((a,b)=>a.rowNumber-b.rowNumber);
+      const preview=all.slice(0,12);
+      document.getElementById("csvImportPreviewBody").innerHTML=preview.map(r=>'<tr><td class="p-2 text-gray-500">'+r.rowNumber+'</td><td class="p-2 font-mono text-gray-300">'+escapeHtml(r.id)+'</td><td class="p-2">'+escapeHtml(r.date)+'</td><td class="p-2">'+escapeHtml(r.asset)+'</td><td class="p-2">'+escapeHtml(r.direction)+'</td><td class="p-2">'+escapeHtml(r.result)+'</td><td class="p-2 '+r.color+'">'+escapeHtml(r.status)+'</td></tr>').join("");
+      document.getElementById("csvImportPreviewMeta").textContent=parsed.total+" linha(s) • separador "+(parsed.delimiter==="\t"?"TAB":parsed.delimiter);
+      const more=document.getElementById("csvImportMoreRows");
+      if(all.length>preview.length){more.textContent="Exibindo "+preview.length+" de "+all.length+" linhas. A importação considera todas as linhas válidas.";more.classList.remove("hidden");}else more.classList.add("hidden");
+      document.getElementById("csvImportPreviewWrap").classList.remove("hidden");
+      const button=document.getElementById("csvImportRunButton");button.disabled=parsed.validRows.length===0;
+      button.textContent=parsed.validRows.length?"Importar "+parsed.validRows.length+" operação(ões)":"Nenhuma operação válida para importar";
+      document.getElementById("csvImportStatus").textContent="Confira a prévia. Nenhum dado foi enviado à planilha ainda.";
+      document.getElementById("csvImportStatus").className="text-xs text-gray-400";
+    }
+    async function handleCsvImportFile(input){
+      const file=input?.files?.[0];
+      csvImportState={fileName:file?.name||"",delimiter:"",validRows:[],skippedRows:[],errorRows:[],busy:false};
+      document.getElementById("csvImportSummary").classList.add("hidden");document.getElementById("csvImportPreviewWrap").classList.add("hidden");document.getElementById("csvImportProgressWrap").classList.add("hidden");
+      document.getElementById("csvImportRunButton").disabled=true;
+      if(!file){document.getElementById("csvImportFileInfo").textContent="Nenhum arquivo selecionado.";return;}
+      if(!/\.csv$/i.test(file.name)&&file.type!=="text/csv"){document.getElementById("csvImportFileInfo").textContent="Formato não suportado. Selecione um arquivo CSV.";return;}
+      document.getElementById("csvImportFileInfo").textContent=file.name+" • "+(file.size/1024).toFixed(1)+" KB";
+      document.getElementById("csvImportStatus").textContent="Lendo e validando o arquivo...";
+      try{
+        const parsed=parseCsvImportText(await file.text());
+        csvImportState={fileName:file.name,delimiter:parsed.delimiter,validRows:parsed.validRows,skippedRows:parsed.skippedRows,errorRows:parsed.errorRows,busy:false};
+        renderCsvImportPreview(parsed);
+      }catch(error){
+        document.getElementById("csvImportStatus").textContent=error.message;
+        document.getElementById("csvImportStatus").className="text-xs text-rose-300";
+      }
+    }
+    async function fetchCsvImportSheetRows(){
+      const url=normalizeScriptUrl(state.config.scriptUrl);if(!url)throw new Error("Configure a URL do Apps Script antes de importar.");
+      const readUrl=new URL(url);readUrl.searchParams.set("_csv_import_check",String(Date.now()));
+      const response=await fetch(readUrl.toString(),{method:"GET"}),json=await response.json();
+      if(!response.ok||!json||json.status!=="success"||!Array.isArray(json.data))throw new Error(json?.message||"Não foi possível conferir os IDs atuais na planilha.");
+      return json.data;
+    }
+    function updateCsvImportProgress(done,total,label){
+      const percent=total?Math.round(done/total*100):100;
+      document.getElementById("csvImportProgressLabel").textContent=label;
+      document.getElementById("csvImportProgressText").textContent=percent+"%";
+      document.getElementById("csvImportProgressBar").style.width=percent+"%";
+    }
+    async function importCsvTrades(){
+      if(csvImportState.busy||!csvImportState.validRows.length)return;
+      const button=document.getElementById("csvImportRunButton"),status=document.getElementById("csvImportStatus"),url=normalizeScriptUrl(state.config.scriptUrl);
+      if(!url){status.textContent="Configure a URL do Apps Script antes de importar.";status.className="text-xs text-rose-300";return;}
+      csvImportState.busy=true;button.disabled=true;button.textContent="Importando...";
+      document.getElementById("csvImportProgressWrap").classList.remove("hidden");
+      status.className="text-xs text-gray-300";
+      let remoteRows;
+      try{remoteRows=await fetchCsvImportSheetRows();}
+      catch(error){csvImportState.busy=false;button.disabled=false;button.textContent="Tentar novamente";status.textContent=error.message;status.className="text-xs text-rose-300";return;}
+      const remoteIds=new Set(remoteRows.map(r=>String(r.ID??"").trim()).filter(Boolean));
+      const pending=[],remoteDuplicates=[];
+      const importUsedIds=new Set([...remoteIds,...(state.trades||[]).map(t=>String(t.ID??"").trim())]);
+      for(const item of csvImportState.validRows){
+        const trade={...item.trade};
+        if(remoteIds.has(trade.ID)){remoteDuplicates.push({rowNumber:item.rowNumber,id:trade.ID});continue;}
+        if(importUsedIds.has(trade.ID)){
+          trade.ID=generateCsvImportId(importUsedIds);
+        }else importUsedIds.add(trade.ID);
+        pending.push({rowNumber:item.rowNumber,trade});
+      }
+      let sent=0;const sendErrors=[];
+      for(let i=0;i<pending.length;i++){
+        const item=pending[i];updateCsvImportProgress(i,pending.length,"Enviando linha "+item.rowNumber+"...");
+        try{
+          await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"create",...item.trade})});
+          sent++;
+        }catch(error){sendErrors.push({id:item.trade.ID,rowNumber:item.rowNumber,reason:error.message});}
+      }
+      updateCsvImportProgress(pending.length,pending.length,"Conferindo gravação no Google Sheets...");
+      let verifiedRows=[];
+      try{
+        for(let attempt=0;attempt<4;attempt++){
+          verifiedRows=await fetchCsvImportSheetRows();
+          const ids=new Set(verifiedRows.map(r=>String(r.ID??"").trim()));
+          if(pending.every(item=>ids.has(item.trade.ID)))break;
+          if(attempt<3)await new Promise(resolve=>setTimeout(resolve,900));
+        }
+      }catch(error){
+        csvImportState.busy=false;button.disabled=false;button.textContent="Verificar novamente";
+        status.textContent="Os envios foram realizados, mas não foi possível confirmar a gravação. Não reenvie o arquivo antes de sincronizar e conferir os IDs. "+error.message;
+        status.className="text-xs text-amber-300";return;
+      }
+      const verifiedIds=new Set(verifiedRows.map(r=>String(r.ID??"").trim()));
+      const imported=pending.filter(item=>verifiedIds.has(item.trade.ID));
+      const notConfirmed=pending.filter(item=>!verifiedIds.has(item.trade.ID));
+      if(imported.length){
+        const existingLocal=new Set((state.trades||[]).map(t=>String(t.ID??"")));
+        imported.forEach(item=>{if(!existingLocal.has(item.trade.ID))state.trades.push(item.trade);});
+        saveTradesLocal();renderAll();
+      }
+      csvImportState.busy=false;
+      const skipped=csvImportState.skippedRows.length+remoteDuplicates.length;
+      const failed=csvImportState.errorRows.length+notConfirmed.length;
+      status.textContent="Importação finalizada: "+imported.length+" adicionada(s), "+skipped+" duplicada(s) ignorada(s), "+failed+" com erro ou não confirmada(s)."+(notConfirmed.length?" IDs não confirmados: "+notConfirmed.slice(0,8).map(x=>x.trade.ID).join(", "):"");
+      status.className=failed?"text-xs text-amber-300":"text-xs text-emerald-300";
+      updateCsvImportProgress(pending.length,pending.length,"Importação concluída");
+      button.disabled=true;button.textContent="Importação concluída";
+      document.getElementById("csvImportSummary").innerHTML=[["Importadas",imported.length,"text-emerald-300"],["Duplicadas",skipped,"text-amber-300"],["Erros",failed,"text-rose-300"],["Enviadas",sent,"text-white"]].map(([label,value,color])=>'<div class="rounded-lg border border-borderSubtle bg-bgMain p-3"><div class="text-[11px] text-gray-400">'+label+'</div><div class="mt-1 text-lg font-bold '+color+'">'+value+'</div></div>').join("");
+      document.getElementById("csvImportSummary").classList.remove("hidden");
+    }
+
     function initApp() {
       renderAll();
       syncFromSheets(false);
@@ -3236,5 +3526,48 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+
+  <!-- IMPORTAÇÃO DE HISTÓRICO CSV -->
+  <div id="csvImportModal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/75 p-3 sm:p-5" role="dialog" aria-modal="true" aria-labelledby="csvImportTitle">
+    <div class="w-full max-w-5xl max-h-[92vh] overflow-hidden rounded-2xl border border-amber-400/50 bg-bgCard shadow-2xl flex flex-col">
+      <div class="flex items-start justify-between gap-3 border-b border-borderSubtle px-5 py-4">
+        <div><h2 id="csvImportTitle" class="text-lg font-bold text-amber-300">⇧ Importar histórico de operações</h2><p class="mt-1 text-xs text-gray-400">Importação CSV compatível com as 21 colunas do Diário WDO.</p></div>
+        <button type="button" onclick="closeCsvImportModal()" aria-label="Fechar importação" class="rounded-lg bg-bgElevated px-3 py-1.5 text-gray-300 hover:text-white">✕</button>
+      </div>
+      <div class="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 custom-scroll">
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div class="rounded-xl border border-borderSubtle bg-bgMain p-4">
+            <div class="mb-2 text-sm font-semibold text-white">1. Selecione seu arquivo</div>
+            <p class="mb-3 text-xs text-gray-400">Escolha um arquivo .CSV exportado da planilha antiga. O separador (vírgula, ponto e vírgula ou tabulação) será identificado automaticamente.</p>
+            <input id="csvImportFile" type="file" accept=".csv,text/csv" class="block w-full text-xs text-gray-300 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-700 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-slate-600" onchange="handleCsvImportFile(this)" />
+            <div id="csvImportFileInfo" class="mt-2 text-xs text-gray-400" aria-live="polite">Nenhum arquivo selecionado.</div>
+          </div>
+          <div class="rounded-xl border border-borderSubtle bg-bgMain p-4">
+            <div class="mb-2 text-sm font-semibold text-white">2. Modelo de planilha</div>
+            <p class="mb-3 text-xs text-gray-400">Baixe o cabeçalho oficial com os nomes das 21 colunas, caso precise organizar um CSV manualmente.</p>
+            <button type="button" onclick="downloadCsvImportTemplate()" class="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700">↓ Baixar modelo CSV</button>
+            <p class="mt-2 text-[11px] text-gray-500">A coluna Classificação é recalculada automaticamente pelo resultado financeiro.</p>
+          </div>
+        </div>
+        <div class="rounded-xl border border-amber-400/25 bg-amber-400/5 p-3 text-xs text-amber-100"><strong>Proteção dos dados:</strong> a importação nunca atualiza nem apaga operações existentes. IDs já cadastrados ou repetidos no próprio arquivo serão ignorados. Se o CSV não trouxer ID, o sistema gerará um novo identificador.</div>
+        <div id="csvImportSummary" class="hidden grid grid-cols-2 gap-2 sm:grid-cols-4"></div>
+        <div id="csvImportPreviewWrap" class="hidden overflow-hidden rounded-xl border border-borderSubtle">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-bgElevated px-3 py-2"><strong class="text-sm text-white">Prévia dos registros</strong><span id="csvImportPreviewMeta" class="text-[11px] text-gray-400"></span></div>
+          <div class="max-h-64 overflow-auto custom-scroll"><table class="w-full min-w-[760px] text-left text-xs"><thead class="sticky top-0 bg-bgMain text-gray-400"><tr><th class="p-2">Linha</th><th class="p-2">ID</th><th class="p-2">Data/Hora</th><th class="p-2">Ativo</th><th class="p-2">Direção</th><th class="p-2">Resultado</th><th class="p-2">Situação</th></tr></thead><tbody id="csvImportPreviewBody" class="divide-y divide-borderSubtle/60"></tbody></table></div>
+          <p id="csvImportMoreRows" class="hidden border-t border-borderSubtle px-3 py-2 text-[11px] text-gray-500"></p>
+        </div>
+        <div id="csvImportProgressWrap" class="hidden space-y-2 rounded-xl border border-borderSubtle bg-bgMain p-3">
+          <div class="flex items-center justify-between gap-2 text-xs"><strong id="csvImportProgressLabel" class="text-white">Importando...</strong><span id="csvImportProgressText" class="text-gray-400 tabular-nums">0%</span></div>
+          <div class="h-2 overflow-hidden rounded-full bg-slate-800"><div id="csvImportProgressBar" class="h-full w-0 rounded-full bg-amber-400 transition-all"></div></div>
+        </div>
+        <div id="csvImportStatus" class="text-xs text-gray-400" role="status" aria-live="polite">Selecione um CSV para analisar os registros antes de importar.</div>
+      </div>
+      <div class="flex flex-wrap items-center justify-end gap-2 border-t border-borderSubtle px-5 py-4">
+        <button type="button" onclick="closeCsvImportModal()" class="min-h-[36px] rounded-lg border border-slate-600 bg-slate-800 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700">Fechar</button>
+        <button type="button" id="csvImportRunButton" onclick="importCsvTrades()" disabled class="min-h-[36px] min-w-[190px] rounded-lg border border-amber-400 bg-amber-400 px-4 py-2 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40">Importar operações válidas</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
