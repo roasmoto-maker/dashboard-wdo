@@ -497,7 +497,7 @@
             <tbody id="fullTradesBody" class="divide-y divide-borderSubtle/60"></tbody>
           </table>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-400">
+        <div id="bulkEditActionBar" class="hidden mt-3 rounded-xl border border-amber-500/50 bg-amber-950/20 p-3 flex flex-wrap items-center justify-between gap-3"><div><div class="text-sm font-black tracking-wide text-amber-300">✦ EDIÇÃO EM MASSA</div><div class="text-xs text-amber-100"><span id="bulkEditSelectedCount">0</span> operações selecionadas</div></div><button type="button" onclick="openBulkEditPanel()" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">Abrir Edição em Massa</button></div><div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-400">
           <span id="diarySelectionCount" role="status" aria-live="polite">0 operações • 0 selecionadas</span>
           <button id="diaryClearSelection" type="button" onclick="toggleDiaryVisible(false)" class="hidden px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">Limpar seleção</button>
         </div>
@@ -583,7 +583,7 @@
   </main>
 
   <!-- MODAL 1: REGISTRAR / EDITAR OPERAÇÃO WDO -->
-<div id="quickEditBackdrop" onclick="closeQuickEditPanel()" aria-hidden="true"></div><aside id="quickEditPanel" aria-label="Ação rápida" aria-hidden="true"><div class="p-4 border-b border-borderSubtle flex items-center justify-between"><div><div class="text-base font-bold text-white">Ação Rápida</div><div id="quickEditTradeId" class="text-xs text-gray-400 mt-1"></div></div><button type="button" onclick="closeQuickEditPanel()" class="px-3 py-2 rounded-lg bg-bgElevated">✕</button></div><div class="p-4 overflow-y-auto flex-1"><div class="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 mb-4 text-xs text-cyan-100">Acompanhe a tabela enquanto confere os dados da operação.</div><div id="quickEditFields"></div><p id="quickEditStatus" class="text-xs text-amber-300 mt-4" aria-live="polite">Edite os campos e salve quando estiver pronto.</p></div><div class="p-4 border-t border-borderSubtle"><button type="button" id="quickEditFullButton" class="w-full mb-2 px-3 py-3 rounded-lg border border-cyan-500/60 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-semibold text-sm">↗ Abrir Edição Completa</button><div class="flex gap-2"><button type="button" onclick="closeQuickEditPanel()" class="flex-1 px-3 py-2 rounded-lg bg-slate-700 text-sm">Fechar</button><button type="button" id="quickEditSaveButton" class="flex-1 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">Salvar alterações</button></div></div></aside>  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs overflow-y-auto custom-scroll p-3 sm:p-6">
+<div id="bulkEditModal" class="hidden fixed inset-0 z-[90] overflow-y-auto bg-black/80 backdrop-blur-sm p-4"><section class="mx-auto my-6 max-w-4xl rounded-2xl border border-amber-500/60 bg-slate-900 shadow-2xl"><header class="border-b border-amber-500/30 p-5"><div class="flex items-center gap-2 text-xl font-black tracking-wide text-amber-300">✦ EDIÇÃO EM MASSA</div><div id="bulkEditCountLabel" class="mt-1 text-sm font-semibold text-amber-100">0 operações selecionadas</div><p class="mt-2 text-xs text-slate-300">Marque somente os campos que deseja alterar. IDs e campos desmarcados serão preservados.</p></header><div id="bulkEditFields" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"></div><div id="bulkEditPreview" class="mx-5 mb-3 rounded-lg border border-amber-800/50 bg-amber-950/40 p-3 text-sm text-amber-100" aria-live="polite"></div><div id="bulkEditStatus" class="px-5 pb-3 text-sm text-amber-200" aria-live="polite"></div><footer class="flex flex-wrap justify-end gap-2 border-t border-slate-700 p-5"><button type="button" onclick="closeBulkEditPanel()" class="rounded-lg bg-slate-700 px-4 py-2 text-white">Cancelar</button><button type="button" onclick="previewBulkEdit()" class="rounded-lg border border-amber-400 px-4 py-2 text-amber-200">Atualizar prévia</button><button id="bulkEditSaveButton" type="button" onclick="saveBulkEdit()" class="rounded-lg bg-amber-400 px-4 py-2 font-bold text-slate-950 hover:bg-amber-300">Aplicar alterações</button></footer></section></div><div id="quickEditBackdrop" onclick="closeQuickEditPanel()" aria-hidden="true"></div><aside id="quickEditPanel" aria-label="Ação rápida" aria-hidden="true"><div class="p-4 border-b border-borderSubtle flex items-center justify-between"><div><div class="text-base font-bold text-white">Ação Rápida</div><div id="quickEditTradeId" class="text-xs text-gray-400 mt-1"></div></div><button type="button" onclick="closeQuickEditPanel()" class="px-3 py-2 rounded-lg bg-bgElevated">✕</button></div><div class="p-4 overflow-y-auto flex-1"><div class="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 mb-4 text-xs text-cyan-100">Acompanhe a tabela enquanto confere os dados da operação.</div><div id="quickEditFields"></div><p id="quickEditStatus" class="text-xs text-amber-300 mt-4" aria-live="polite">Edite os campos e salve quando estiver pronto.</p></div><div class="p-4 border-t border-borderSubtle"><button type="button" id="quickEditFullButton" class="w-full mb-2 px-3 py-3 rounded-lg border border-cyan-500/60 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-semibold text-sm">↗ Abrir Edição Completa</button><div class="flex gap-2"><button type="button" onclick="closeQuickEditPanel()" class="flex-1 px-3 py-2 rounded-lg bg-slate-700 text-sm">Fechar</button><button type="button" id="quickEditSaveButton" class="flex-1 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">Salvar alterações</button></div></div></aside>  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs overflow-y-auto custom-scroll p-3 sm:p-6">
     <div class="max-w-4xl mx-auto bg-bgCard border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden my-4">
       <div class="flex items-center justify-between px-5 py-4 bg-bgElevated/80 border-b border-borderSubtle">
         <div>
@@ -1818,6 +1818,8 @@
       document.getElementById('diarySelectionCount').textContent =
         boxes.length + ' operações • ' + selected + ' selecionadas';
       document.getElementById('diaryClearSelection').classList.toggle('hidden', selected === 0);
+      document.getElementById('bulkEditActionBar').classList.toggle('hidden', selected === 0);
+      document.getElementById('bulkEditSelectedCount').textContent = selected;
     }
 
     function toggleDiaryRow(box) {
@@ -1999,6 +2001,94 @@
         alert("Não foi possível confirmar a alteração: "+err.message);
       }
     }
+    
+    // EDIÇÃO EM MASSA — somente campos explicitamente selecionados.
+    const bulkEditableFields = [
+      ["Ativo","Ativo","text"],["Conta","Conta","text"],["Direção","Direcao","text"],
+      ["Contratos","Contratos","number"],["Pontos","Pontos","number"],["Setup","Setup","text"],
+      ["Duração","Duracao","text"],["Resultado","Resultado","text"],["Ganho Máx.","Ganho Max.","text"],
+      ["Perda Máx.","Perda Max.","text"],["Observações","Observações","text"],["Emoção","Emoção","text"],
+      ["GE","GE","text"],["Mov Pré","Mov Pre","text"],["Stop","Stop","text"],["Fluxo","Fluxo","text"],
+      ["Link YouTube","Link Youtube","url"],["Avaliação","Avaliação","number"]
+    ];
+    function openBulkEditPanel(){
+      const ids=[...diarySelectedIds];
+      const selected=ids.map(id=>state.trades.find(t=>String(t.ID)===String(id))).filter(Boolean);
+      if(!selected.length){alert("Selecione ao menos uma operação.");return}
+      document.getElementById("bulkEditCountLabel").textContent=selected.length+" operações selecionadas";
+      document.getElementById("bulkEditFields").innerHTML=bulkEditableFields.map(([label,key,type])=>
+        '<div class="rounded-lg border border-amber-900/60 bg-slate-950/50 p-2"><label class="flex items-center gap-2 text-sm text-amber-100"><input type="checkbox" data-bulk-enabled="'+escapeHtml(key)+'" onchange="toggleBulkField(this)" class="accent-amber-400"><span class="font-semibold">'+escapeHtml(label)+'</span></label><input type="'+type+'" data-bulk-value="'+escapeHtml(key)+'" disabled class="mt-2 w-full rounded bg-slate-900 border border-slate-700 p-2 text-sm text-white disabled:opacity-40" placeholder="Não alterar"></div>'
+      ).join("");
+      document.getElementById("bulkEditPreview").textContent="Nenhum campo selecionado. Os IDs e os campos não marcados serão preservados.";
+      document.getElementById("bulkEditStatus").textContent="";
+      document.getElementById("bulkEditModal").classList.remove("hidden");
+    }
+    function closeBulkEditPanel(){document.getElementById("bulkEditModal").classList.add("hidden")}
+    function toggleBulkField(box){const input=document.querySelector('[data-bulk-value="'+CSS.escape(box.dataset.bulkEnabled)+'"]');if(input)input.disabled=!box.checked;previewBulkEdit()}
+    function getBulkUpdates(){
+      const updates={};
+      document.querySelectorAll("#bulkEditFields [data-bulk-enabled]:checked").forEach(box=>{
+        const key=box.dataset.bulkEnabled, input=document.querySelector('[data-bulk-value="'+CSS.escape(key)+'"]');
+        if(input)updates[key]=input.value;
+      });
+      return updates;
+    }
+    function previewBulkEdit(){
+      const updates=getBulkUpdates(), keys=Object.keys(updates);
+      const count=diarySelectedIds.size;
+      document.getElementById("bulkEditPreview").textContent=keys.length
+        ? keys.length+" campo(s) serão aplicados a "+count+" operações. Campos não selecionados e IDs permanecerão intactos."
+        : "Nenhum campo selecionado.";
+    }
+    async function saveBulkEdit(){
+      const button=document.getElementById("bulkEditSaveButton"),status=document.getElementById("bulkEditStatus");
+      const ids=[...diarySelectedIds], updates=getBulkUpdates();
+      if(!ids.length||!Object.keys(updates).length){status.textContent="Selecione operações e pelo menos um campo.";return}
+      if(!confirm("Aplicar "+Object.keys(updates).length+" campo(s) em "+ids.length+" operações?"))return;
+      const url=normalizeScriptUrl(state.config.scriptUrl);
+      if(!url){status.textContent="Configure uma URL válida do Apps Script.";return}
+      button.disabled=true;button.textContent="Aplicando...";
+      status.textContent="Enviando atualização e verificando no Google Sheets...";
+      try{
+        await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"bulkUpdate",ids,updates})});
+
+        // A API normaliza duração e devolve a avaliação com o cabeçalho
+        // original da planilha ("Avaliação do Trade"). Comparamos usando
+        // os mesmos formatos e aliases usados pelo sync do Dashboard.
+        const expectedBulkValue = (key,value) => {
+          if(key==="Duracao") return normalizeTradeDuration(value) ?? String(value??"");
+          return String(value??"");
+        };
+        const readBulkValue = (row,key) => {
+          if(key==="Avaliação") return row["Avaliação do Trade"] ?? row["Avaliação"] ?? row.Avaliacao;
+          return row[key];
+        };
+
+        let verified=false;
+        for(let attempt=0;attempt<15;attempt++){
+          await new Promise(resolve=>setTimeout(resolve,1000));
+          const verifyUrl=new URL(url);
+          verifyUrl.searchParams.set("_bulk_verify",String(Date.now()));
+          const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});
+          const json=await response.json();
+          if(response.ok&&json?.status==="success"&&Array.isArray(json.data)){
+            const all=ids.every(id=>{
+              const row=json.data.find(t=>String(t.ID).trim()===String(id).trim());
+              return row&&Object.entries(updates).every(([key,value])=>
+                String(readBulkValue(row,key)??"")===expectedBulkValue(key,value)
+              );
+            });
+            if(all){verified=true;break}
+          }
+        }
+        if(!verified)throw new Error("Não foi possível confirmar todas as alterações pela leitura da planilha. Não repita o envio ainda; sincronize o Dashboard e confira os trades selecionados.");
+        closeBulkEditPanel();
+        await syncFromSheets(false);
+        setSyncBadge("Edição em massa confirmada","ok");
+      }catch(error){status.textContent=error.message;setSyncBadge("Edição em massa não confirmada","warn");alert(error.message)}
+      finally{button.disabled=false;button.textContent="Aplicar alterações"}
+    }
+
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
       const q = diaryFilterNorm(document.getElementById('tradeSearchInput')?.value);
