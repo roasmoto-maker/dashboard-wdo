@@ -2051,20 +2051,40 @@
       status.textContent="Enviando atualização e verificando no Google Sheets...";
       try{
         await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"bulkUpdate",ids,updates})});
+
+        // A API normaliza duração e devolve a avaliação com o cabeçalho
+        // original da planilha ("Avaliação do Trade"). Comparamos usando
+        // os mesmos formatos e aliases usados pelo sync do Dashboard.
+        const expectedBulkValue = (key,value) => {
+          if(key==="Duracao") return normalizeTradeDuration(value) ?? String(value??"");
+          return String(value??"");
+        };
+        const readBulkValue = (row,key) => {
+          if(key==="Avaliação") return row["Avaliação do Trade"] ?? row["Avaliação"] ?? row.Avaliacao;
+          return row[key];
+        };
+
         let verified=false;
-        for(let attempt=0;attempt<10;attempt++){
-          await new Promise(resolve=>setTimeout(resolve,800));
-          const verifyUrl=new URL(url);verifyUrl.searchParams.set("_bulk_verify",String(Date.now()));
+        for(let attempt=0;attempt<15;attempt++){
+          await new Promise(resolve=>setTimeout(resolve,1000));
+          const verifyUrl=new URL(url);
+          verifyUrl.searchParams.set("_bulk_verify",String(Date.now()));
           const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});
           const json=await response.json();
           if(response.ok&&json?.status==="success"&&Array.isArray(json.data)){
-            const all=ids.every(id=>{const row=json.data.find(t=>String(t.ID)===String(id));return row&&Object.entries(updates).every(([key,value])=>String(row[key]??"")===String(value??""))});
+            const all=ids.every(id=>{
+              const row=json.data.find(t=>String(t.ID).trim()===String(id).trim());
+              return row&&Object.entries(updates).every(([key,value])=>
+                String(readBulkValue(row,key)??"")===expectedBulkValue(key,value)
+              );
+            });
             if(all){verified=true;break}
           }
         }
-        if(!verified)throw new Error("A planilha não confirmou todas as operações. Confira os dados antes de repetir.");
-        state.trades=state.trades.map(t=>ids.includes(String(t.ID))?{...t,...updates}:t);
-        saveTradesLocal();closeBulkEditPanel();renderAll();setSyncBadge("Edição em massa confirmada","ok");
+        if(!verified)throw new Error("Não foi possível confirmar todas as alterações pela leitura da planilha. Não repita o envio ainda; sincronize o Dashboard e confira os trades selecionados.");
+        closeBulkEditPanel();
+        await syncFromSheets(false);
+        setSyncBadge("Edição em massa confirmada","ok");
       }catch(error){status.textContent=error.message;setSyncBadge("Edição em massa não confirmada","warn");alert(error.message)}
       finally{button.disabled=false;button.textContent="Aplicar alterações"}
     }
