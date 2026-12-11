@@ -426,7 +426,7 @@
       <div class="bg-bgCard border border-borderSubtle rounded-xl p-4">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-bold text-white">Diário de Operações (20 Colunas)</h2>
+            <h2 class="text-lg font-bold text-white">Diário de Operações (21 Colunas)</h2>
             <p class="text-xs text-gray-400">Edição individual de qualquer operação com atualização automática no Google Sheets</p>
           </div>
           <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
@@ -475,6 +475,7 @@
                 <th data-diary-col="7" class="py-2.5 px-2.5">Setup</th>
                 <th data-diary-col="8" class="py-2.5 px-2.5">Duracao</th>
                 <th data-diary-col="9" class="py-2.5 px-2.5">Resultado</th>
+                <th data-diary-col="20" class="py-2.5 px-2.5">Classificação</th>
                 <th data-diary-col="10" class="py-2.5 px-2.5">Ganho Max.</th>
                 <th data-diary-col="11" class="py-2.5 px-2.5">Perda Max.</th>
                 <th data-diary-col="12" class="py-2.5 px-2.5">Observações</th>
@@ -1274,6 +1275,7 @@
               Setup: row.Setup || '',
               Duracao: normalizeTradeDuration(row.Duracao) ?? String(row.Duracao ?? ''),
               Resultado: parseBRLNumber(row.Resultado),
+              diaryRawResult: row.Resultado,
               'Ganho Max.': formatBRLUnsigned(parseBRLNumber(row['Ganho Max.'] ?? row.GanhoMax ?? 0)),
               'Perda Max.': formatBRLUnsigned(parseBRLNumber(row['Perda Max.'] ?? row.PerdaMax ?? 0)),
               'Observações': row['Observações'] || row.Observacoes || '',
@@ -1597,14 +1599,17 @@
     }
 
     // Preferências de apresentação do Diário, independentes dos dados.
-    const diaryColumnNames = ["ID","Data / Hora","Ativo","Conta","Direção","Contratos","Pontos","Setup","Duração","Resultado","Ganho Max.","Perda Max.","Observações","Emoção","GE","Mov Pre","Stop","Fluxo","Link Youtube","Avaliação do Trade"];
-    const diaryDefaultColumns = () => ({order: diaryColumnNames.map((_,i)=>i), hidden: [], pinned: [0]});
+    const diaryColumnNames = ["ID","Data / Hora","Ativo","Conta","Direção","Contratos","Pontos","Setup","Duração","Resultado","Ganho Max.","Perda Max.","Observações","Emoção","GE","Mov Pre","Stop","Fluxo","Link Youtube","Avaliação do Trade","Classificação"];
+    const diaryDefaultColumns = () => ({order: [0,1,2,3,4,5,6,7,8,9,20,10,11,12,13,14,15,16,17,18,19], hidden: [], pinned: [0]});
     const diaryColumnsKey = 'wdo.diary.columns.v1';
     function loadDiaryColumns() {
       try {
         const p = JSON.parse(localStorage.getItem(diaryColumnsKey));
-        const valid = a => Array.isArray(a) && a.every(i=>Number.isInteger(i)&&i>=0&&i<20) && new Set(a).size===a.length;
-        if (p && valid(p.order) && p.order.length===20 && valid(p.hidden) && p.hidden.length<20 && valid(p.pinned)) return p;
+        const valid = a => Array.isArray(a) && a.every(i=>Number.isInteger(i)&&i>=0&&i<diaryColumnNames.length) && new Set(a).size===a.length;
+        if (p && valid(p.order) && valid(p.hidden) && p.hidden.length<diaryColumnNames.length && valid(p.pinned)) {
+          if(p.order.length===20 && !p.order.includes(20) && !p.hidden.includes(20) && !p.pinned.includes(20)) p.order.splice(p.order.indexOf(9)+1,0,20);
+          if(p.order.length===diaryColumnNames.length) return p;
+        }
       } catch (_) {}
       return diaryDefaultColumns();
     }
@@ -1620,6 +1625,10 @@
       if (x.includes(',')) x = x.lastIndexOf(',') > x.lastIndexOf('.') ? x.replace(/\./g,'').replace(',','.') : x.replace(/,/g,'');
       else if (/^[+-]?\d{1,3}(\.\d{3})+$/.test(x)) x=x.replace(/\./g,'');
       return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x) && Number.isFinite(Number(x)) ? Number(x) : null;
+    }
+    function diaryClassification(t) {
+      const n=diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,"diaryRawResult")?t.diaryRawResult:t.Resultado);
+      return n===null?"":n>0?"GAIN":n<0?"LOSS":"EMPATE";
     }
     function diaryFilterSeconds(v) {
       const n=normalizeTradeDuration(v);
@@ -1699,10 +1708,10 @@
     }
     function renderDiaryColumnsPanel() {
       const p = diaryColumns;
-      document.getElementById('diaryColumnsCount').textContent = (20-p.hidden.length)+'/20 visíveis';
+      document.getElementById('diaryColumnsCount').textContent = (diaryColumnNames.length-p.hidden.length)+'/'+diaryColumnNames.length+' visíveis';
       document.getElementById('diaryColumnsList').innerHTML = p.order.map((id,i)=>{
         const visible = !p.hidden.includes(id), pinned = p.pinned.includes(id);
-        return '<div class="flex items-center gap-2 p-1.5 rounded bg-bgCard text-xs"><label class="flex flex-1 items-center gap-2"><input type="checkbox" class="accent-cyan-500" '+(visible?'checked':'')+' onchange="changeDiaryColumn('+id+',\'visible\')" />'+diaryColumnNames[id]+'</label><button type="button" aria-label="Fixar '+diaryColumnNames[id]+'" aria-pressed="'+pinned+'" title="Fixar coluna" class="px-1 '+(pinned?'text-cyanAccent':'text-gray-400')+'" onclick="changeDiaryColumn('+id+',\'pin\')">📌</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para cima" class="px-1 disabled:opacity-30" '+(i===0?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'up\')">↑</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para baixo" class="px-1 disabled:opacity-30" '+(i===19?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'down\')">↓</button></div>';
+        return '<div class="flex items-center gap-2 p-1.5 rounded bg-bgCard text-xs"><label class="flex flex-1 items-center gap-2"><input type="checkbox" class="accent-cyan-500" '+(visible?'checked':'')+' onchange="changeDiaryColumn('+id+',\'visible\')" />'+diaryColumnNames[id]+'</label><button type="button" aria-label="Fixar '+diaryColumnNames[id]+'" aria-pressed="'+pinned+'" title="Fixar coluna" class="px-1 '+(pinned?'text-cyanAccent':'text-gray-400')+'" onclick="changeDiaryColumn('+id+',\'pin\')">📌</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para cima" class="px-1 disabled:opacity-30" '+(i===0?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'up\')">↑</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para baixo" class="px-1 disabled:opacity-30" '+(i===p.order.length-1?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'down\')">↓</button></div>';
       }).join('');
     }
     function saveDiaryColumns() {
@@ -1717,19 +1726,19 @@
       const p = diaryColumns;
       if (action==='visible') {
         if (p.hidden.includes(id)) p.hidden=p.hidden.filter(x=>x!==id);
-        else if (p.hidden.length<19) p.hidden.push(id);
+        else if (p.hidden.length<diaryColumnNames.length-1) p.hidden.push(id);
       } else if (action==='pin') {
         p.pinned=p.pinned.includes(id)?p.pinned.filter(x=>x!==id):[...p.pinned,id];
       } else {
         const i=p.order.indexOf(id), next=i+(action==='up'?-1:1);
-        if(next>=0&&next<20) [p.order[i],p.order[next]]=[p.order[next],p.order[i]];
+        if(next>=0&&next<p.order.length) [p.order[i],p.order[next]]=[p.order[next],p.order[i]];
       }
       saveDiaryColumns();
     }
     function diaryPreset(mode) {
       if(mode==='reset') diaryColumns=diaryDefaultColumns();
       else if(mode==='all') diaryColumns.hidden=[];
-      else if(mode==='compact') diaryColumns.hidden=diaryColumnNames.map((_,i)=>i).filter(i=>![0,1,2,4,7,9].includes(i));
+      else if(mode==='compact') diaryColumns.hidden=diaryColumnNames.map((_,i)=>i).filter(i=>![0,1,2,4,7,9,20].includes(i));
       saveDiaryColumns();
     }
     function applyDiaryColumns() {
@@ -1838,7 +1847,7 @@
       }
 
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="22" class="py-6 text-center text-gray-400">Nenhum registro encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="23" class="py-6 text-center text-gray-400">Nenhum registro encontrado.</td></tr>`;
         applyDiaryColumns();
         updateDiarySelection();
         return;
@@ -1846,6 +1855,8 @@
 
       tbody.innerHTML = list.map(t => {
         const resVal = parseBRLNumber(t.Resultado);
+        const classification = diaryClassification(t);
+        const classColor = classification==="GAIN"?"bg-green-900 text-green-300":classification==="LOSS"?"bg-rose-950 text-rose-300":classification==="EMPATE"?"bg-amber-950 text-amber-300":"text-gray-400";
         const resColor = resVal >= 0 ? 'text-emeraldGain font-bold' : 'text-roseLoss font-bold';
         return `
           <tr class="hover:bg-bgElevated/40">
@@ -1860,6 +1871,7 @@
             <td data-diary-col="7" class="py-2 px-2.5">${escapeHtml(t.Setup)}</td>
             <td data-diary-col="8" class="py-2 px-2.5">${escapeHtml(normalizeTradeDuration(t.Duracao) ?? t.Duracao)}</td>
             <td data-diary-col="9" class="py-2 px-2.5 ${resColor}">${formatBRL(resVal)}</td>
+            <td data-diary-col="20" class="py-2 px-2.5"><span class="rounded px-2 py-1 font-semibold ${classColor}">${classification||"—"}</span></td>
             <td data-diary-col="10" class="py-2 px-2.5 text-emerald-400">${escapeHtml(t['Ganho Max.'])}</td>
             <td data-diary-col="11" class="py-2 px-2.5 text-rose-400">${escapeHtml(t['Perda Max.'])}</td>
             <td data-diary-col="12" class="py-2 px-2.5 max-w-xs truncate" title="${escapeHtml(t['Observações'])}">${escapeHtml(t['Observações'])}</td>
