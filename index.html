@@ -432,6 +432,7 @@
           <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
             <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar nas 21 colunas..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
             <button type="button" onclick="resetDiarySort()" title="Restaurar ordem original" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-gray-200 hover:text-cyan-300">↺ Restaurar ordem</button>
+            <button type="button" id="diaryInlineToggle" aria-pressed="false" aria-controls="diaryScroll" onclick="toggleDiaryInlineMode()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-500 bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 focus-visible:outline focus-visible:outline-cyan-400">✎ Edição direta: OFF</button>
             <button type="button" id="diaryFiltersButton" aria-expanded="false" aria-controls="diaryFiltersPanel" onclick="toggleDiaryFilters()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-cyan-500 bg-cyan-900 text-cyan-100 text-sm font-semibold hover:bg-cyan-800"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Filtros avançados <span id="diaryFiltersBadge" class="rounded bg-slate-800 px-1.5 text-xs">0</span></button>
             <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent">Colunas</button>
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
@@ -461,6 +462,7 @@
           <p id="diaryColumnsStatus" role="status" class="text-xs text-gray-400 mt-2">Preferências aplicadas neste navegador.</p>
           <button type="button" onclick="toggleDiaryColumns()" class="mt-2 px-3 py-1.5 rounded bg-cyan-500 text-slate-950 text-xs font-semibold">Concluir</button>
         </div>
+        <p id="diaryInlineHint" hidden role="status" class="mb-2 rounded-lg border border-cyan-800 bg-slate-900 px-3 py-2 text-xs text-cyan-200">Modo de edição direta: as células com lápis serão editáveis nas próximas etapas. Nenhuma gravação disponível nesta versão.</p>
         <div id="diaryScroll" class="overflow-auto custom-scroll rounded-lg border border-borderSubtle" style="max-height: 65vh" tabindex="0" aria-label="Tabela do Diário de Operações">
           <table class="w-full text-left border-separate border-spacing-0 text-xs whitespace-nowrap">
             <thead class="sticky top-0 z-20 bg-bgCard">
@@ -1878,6 +1880,26 @@
         if(icon){icon.textContent=active?(diarySort.direction===1?"↑":"↓"):"↕";icon.className=active?"text-cyan-300":"text-gray-500";}
       });
     }
+    const diaryInlineColumns = new Set([2,3,4,7,12,13,14,15,16,17,18,19]);
+    let diaryInlineMode = false;
+    function toggleDiaryInlineMode() {
+      diaryInlineMode = !diaryInlineMode;
+      const button = document.getElementById("diaryInlineToggle");
+      button.setAttribute("aria-pressed",String(diaryInlineMode));
+      button.textContent = "✎ Edição direta: " + (diaryInlineMode?"ON":"OFF");
+      button.classList.toggle("bg-cyan-900",diaryInlineMode);
+      button.classList.toggle("border-cyan-400",diaryInlineMode);
+      button.classList.toggle("text-cyan-100",diaryInlineMode);
+      button.classList.toggle("bg-slate-800",!diaryInlineMode);
+      button.classList.toggle("border-slate-500",!diaryInlineMode);
+      button.classList.toggle("text-slate-200",!diaryInlineMode);
+      document.getElementById("diaryInlineHint").hidden = !diaryInlineMode;
+      renderTradesTable();
+    }
+    function diaryInlineMarker(id) {
+      return diaryInlineMode && diaryInlineColumns.has(id)
+        ? '<span aria-label="Edição futura" title="Editor disponível em etapa posterior" class="ml-1 text-cyan-300 text-xs">✎</span>' : '';
+    }
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
       const q = diaryFilterNorm(document.getElementById('tradeSearchInput')?.value);
@@ -1914,25 +1936,25 @@
             <td class="py-2 px-2.5"><input type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operação ${escapeHtml(t.ID)}" data-diary-id="${escapeHtml(t.ID)}" ${diarySelectedIds.has(String(t.ID)) ? 'checked' : ''} onchange="toggleDiaryRow(this)" /></td>
             <td data-diary-col="0" class="py-2 px-2.5 font-mono text-gray-400">${escapeHtml(t.ID)}</td>
             <td data-diary-col="1" class="py-2 px-2.5">${escapeHtml(formatTradeDateTime(t['DATA /Hora']))}</td>
-            <td data-diary-col="2" class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}</td>
-            <td data-diary-col="3" class="py-2 px-2.5">${escapeHtml(t.Conta)}</td>
-            <td data-diary-col="4" class="py-2 px-2.5">${escapeHtml(t.Direcao)}</td>
+            <td data-diary-col="2" class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}${diaryInlineMarker(2)}</td>
+            <td data-diary-col="3" class="py-2 px-2.5">${escapeHtml(t.Conta)}${diaryInlineMarker(3)}</td>
+            <td data-diary-col="4" class="py-2 px-2.5">${escapeHtml(t.Direcao)}${diaryInlineMarker(4)}</td>
             <td data-diary-col="5" class="py-2 px-2.5">${escapeHtml(t.Contratos)}</td>
             <td data-diary-col="6" class="py-2 px-2.5">${escapeHtml(t.Pontos)}</td>
-            <td data-diary-col="7" class="py-2 px-2.5">${escapeHtml(t.Setup)}</td>
+            <td data-diary-col="7" class="py-2 px-2.5">${escapeHtml(t.Setup)}${diaryInlineMarker(7)}</td>
             <td data-diary-col="8" class="py-2 px-2.5">${escapeHtml(normalizeTradeDuration(t.Duracao) ?? t.Duracao)}</td>
             <td data-diary-col="9" class="py-2 px-2.5 ${resColor}">${formatBRL(resVal)}</td>
             <td data-diary-col="20" class="py-2 px-2.5"><span class="rounded px-2 py-1 font-semibold ${classColor}">${classification||"—"}</span></td>
             <td data-diary-col="10" class="py-2 px-2.5 text-emerald-400">${escapeHtml(t['Ganho Max.'])}</td>
             <td data-diary-col="11" class="py-2 px-2.5 text-rose-400">${escapeHtml(t['Perda Max.'])}</td>
-            <td data-diary-col="12" class="py-2 px-2.5 max-w-xs truncate" title="${escapeHtml(t['Observações'])}">${escapeHtml(t['Observações'])}</td>
-            <td data-diary-col="13" class="py-2 px-2.5">${escapeHtml(t['Emoção'])}</td>
-            <td data-diary-col="14" class="py-2 px-2.5">${escapeHtml(t.GE)}</td>
-            <td data-diary-col="15" class="py-2 px-2.5">${escapeHtml(t['Mov Pre'])}</td>
-            <td data-diary-col="16" class="py-2 px-2.5">${escapeHtml(t.Stop)}</td>
-            <td data-diary-col="17" class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}</td>
-            <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}</td>
-            <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span></td>
+            <td data-diary-col="12" class="py-2 px-2.5 max-w-xs truncate" title="${escapeHtml(t['Observações'])}">${escapeHtml(t['Observações'])}${diaryInlineMarker(12)}</td>
+            <td data-diary-col="13" class="py-2 px-2.5">${escapeHtml(t['Emoção'])}${diaryInlineMarker(13)}</td>
+            <td data-diary-col="14" class="py-2 px-2.5">${escapeHtml(t.GE)}${diaryInlineMarker(14)}</td>
+            <td data-diary-col="15" class="py-2 px-2.5">${escapeHtml(t['Mov Pre'])}${diaryInlineMarker(15)}</td>
+            <td data-diary-col="16" class="py-2 px-2.5">${escapeHtml(t.Stop)}${diaryInlineMarker(16)}</td>
+            <td data-diary-col="17" class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}${diaryInlineMarker(17)}</td>
+            <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}${diaryInlineMarker(18)}</td>
+            <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span>${diaryInlineMarker(19)}</td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
               <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button>
               <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-rose-950 text-rose-400">✕</button>
