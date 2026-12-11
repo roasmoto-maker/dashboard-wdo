@@ -178,7 +178,12 @@
     }
       #tradeDetails[open] .trade-details-closed, #tradeDetails:not([open]) .trade-details-open { display: none; }
       #tradeFieldsGrid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px; }
-    #tradeFieldsGrid > div { min-width:0; grid-column:auto !important; }
+    #tradeFieldsGrid > div { min-width:0; max-width:100%; grid-column:auto !important; }
+    #youtubeFieldCell { position:relative; }
+    #youtubeFieldCell > .flex { width:100%; min-width:0; }
+    #fLinkYoutube { width:0; min-width:0; flex:1 1 0%; }
+    #youtubePasteStatus { position:absolute; top:100%; left:0; z-index:5; width:100%; box-sizing:border-box; overflow-wrap:anywhere; background:#182234; border-radius:4px; padding:4px 6px; pointer-events:none; }
+    #youtubePasteStatus:empty { display:none; }
     #tradeFieldsGrid input, #tradeFieldsGrid select { min-width:0; }
     #tradeFieldsGrid .relative.flex-1 { min-width:0; }
     #tradeFieldsGrid input[type=number].w-20 { width:clamp(40px,30%,80px); }
@@ -661,7 +666,7 @@
           </div>
 
           <!-- Link Youtube com botão de colagem direta da área de transferência -->
-          <div class="min-w-0">
+          <div id="youtubeFieldCell" class="min-w-0">
             <label class="block text-xs font-semibold text-gray-300 mb-1">Link Youtube</label>
             <div class="flex items-stretch gap-1.5">
               <input id="fLinkYoutube" type="url" placeholder="Cole o link do YouTube aqui" title="Use o botão Colar para inserir o link copiado" class="min-w-0 flex-1 bg-bgElevated border border-cyan-500/40 rounded-lg px-3 py-2 text-xs text-white placeholder:text-gray-500 focus:outline-none focus:border-cyanAccent focus:ring-1 focus:ring-cyanAccent/40" />
@@ -1861,10 +1866,12 @@
           status = document.createElement('p');
           status.id = 'youtubePasteStatus';
           status.className = 'mt-1 text-[11px]';
-          input.parentElement.parentElement.insertAdjacentElement('afterend', status);
+          input.parentElement.parentElement.appendChild(status);
         }
         status.className = 'mt-1 text-[11px] ' + (isError ? 'text-amber-300' : 'text-emerald-400');
         status.textContent = message;
+        clearTimeout(status._hideTimer);
+        status._hideTimer = setTimeout(() => { status.textContent = ''; }, isError ? 12000 : 2500);
       };
 
       if (!window.isSecureContext || !navigator.clipboard) {
