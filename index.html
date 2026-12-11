@@ -1587,7 +1587,7 @@
         return `
           <tr class="hover:bg-bgElevated/40">
             <td class="py-2 px-2.5 font-mono text-gray-400">${escapeHtml(t.ID)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t['DATA /Hora'])}</td>
+            <td class="py-2 px-2.5">${escapeHtml(formatTradeDateTime(t['DATA /Hora']))}</td>
             <td class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}</td>
             <td class="py-2 px-2.5">${escapeHtml(t.Conta)}</td>
             <td class="py-2 px-2.5">${escapeHtml(t.Direcao)}</td>
@@ -1974,20 +1974,28 @@
     }
 
     // Modal Trade Abrir / Fechar / Salvar / Excluir
+    function tradeDateParts(rawStr) {
+      const raw = String(rawStr ?? '').trim();
+      if (!raw) return null;
+      const local = raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/);
+      if (local) return {year:local[1], month:local[2], day:local[3], hour:local[4], minute:local[5]};
+      if (!/(Z|[+-]\d{2}:?\d{2})$/i.test(raw)) return null;
+      const d = new Date(raw);
+      if (Number.isNaN(d.getTime())) return null;
+      return Object.fromEntries(new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'America/Sao_Paulo', year:'numeric', month:'2-digit',
+        day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+      }).formatToParts(d).map(p => [p.type, p.value]));
+    }
+
+    function formatTradeDateTime(rawStr) {
+      const p = tradeDateParts(rawStr);
+      return p ? p.day + '/' + p.month + '/' + p.year + ' ' + p.hour + ':' + p.minute : String(rawStr ?? '');
+    }
+
     function toDatetimeLocalValue(rawStr) {
-      const now = new Date();
-      if (!rawStr) {
-        const pad = n => String(n).padStart(2, '0');
-        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      }
-      const normalized = String(rawStr).trim().replace(' ', 'T');
-      const d = new Date(normalized);
-      if (isNaN(d.getTime())) {
-        const pad = n => String(n).padStart(2, '0');
-        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`;
-      }
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const p = tradeDateParts(rawStr || new Date().toISOString());
+      return p ? p.year + '-' + p.month + '-' + p.day + 'T' + p.hour + ':' + p.minute : '';
     }
 
     function openTradeModal(tradeId = null) {
