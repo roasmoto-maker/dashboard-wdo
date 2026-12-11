@@ -177,6 +177,14 @@
       accent-color: #00D4FF;
     }
       #tradeDetails[open] .trade-details-closed, #tradeDetails:not([open]) .trade-details-open { display: none; }
+      #tradeFieldsGrid { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:12px; }
+    #tradeFieldsGrid > div { min-width:0; grid-column:auto !important; }
+    #tradeFieldsGrid input, #tradeFieldsGrid select { min-width:0; }
+    #tradeFieldsGrid .relative.flex-1 { min-width:0; }
+    #tradeFieldsGrid input[type=number].w-20 { width:clamp(40px,30%,80px); }
+    #tradeFieldsGrid #tradeRatingStars { gap:0; }
+    #tradeFieldsGrid .trade-rating-star { font-size:clamp(12px,2vw,20px); }
+    @media(max-width:480px) { #tradeFieldsGrid { grid-template-columns:repeat(1,minmax(0,1fr)) !important; } }
   </style>
 </head>
 <body class="bg-bgMain text-gray-100 min-h-screen flex flex-col">
@@ -558,7 +566,7 @@
           </summary>
           <div class="p-3 space-y-3.5">
         <!-- Campos Principais -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div id="tradeFieldsGrid" class="gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">DATA /Hora</label>
             <input id="fDataHora" type="datetime-local" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
@@ -676,7 +684,7 @@
             </div>
           </div>
 
-<div class="col-span-full grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1">
+
             <div>
             <label class="block text-xs font-semibold text-gray-300 mb-0.5">Resultado (R$)</label>
             <div class="flex items-center gap-1">
@@ -725,11 +733,7 @@
             </div>
             <div id="prevPerdaMax" class="text-[11px] text-rose-400/90 mt-0">R$ 100,00</div>
           </div>
-</div>
         </div>
-
-
-
           </div>
         </details>
 
