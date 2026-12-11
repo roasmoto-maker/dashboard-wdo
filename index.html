@@ -2107,8 +2107,13 @@
         let verified = false;
         for (let attempt=0; attempt<4; attempt++) {
           if (attempt) await new Promise(resolve => setTimeout(resolve, 800));
-          const res = await fetch(url, {cache:'no-store'});
-          const json = await res.json();
+          const verifyUrl = new URL(url);
+          verifyUrl.searchParams.set('_verify', String(Date.now()));
+          let res, json;
+          try {
+            res = await fetch(verifyUrl.toString(), {method:'GET'});
+            json = await res.json();
+          } catch (readError) { continue; }
           if (res.ok && json.status === 'success' && Array.isArray(json.data) && !json.data.some(row => String(row.ID) === String(id))) { verified = true; break; }
         }
         if (!verified) throw new Error('Exclusão não confirmada');
