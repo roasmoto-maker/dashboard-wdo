@@ -429,19 +429,20 @@
             <h2 class="text-lg font-bold text-white">Diário de Operações (20 Colunas)</h2>
             <p class="text-xs text-gray-400">Edição individual de qualquer operação com atualização automática no Google Sheets</p>
           </div>
-          <div class="flex items-center gap-2">
-            <input id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar setup, emoção, obs..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
+          <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
+            <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar setup, emoção, obs..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
               + Novo Trade
             </button>
           </div>
         </div>
 
-        <div class="overflow-x-auto custom-scroll">
-          <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
-            <thead>
+        <div class="overflow-auto custom-scroll rounded-lg border border-borderSubtle" style="max-height: 65vh" tabindex="0" aria-label="Tabela do Diário de Operações">
+          <table class="w-full text-left border-separate border-spacing-0 text-xs whitespace-nowrap">
+            <thead class="sticky top-0 z-20 bg-bgCard">
               <tr class="border-b border-borderSubtle text-gray-400 uppercase bg-bgMain/50">
-                <th class="py-2.5 px-2.5">ID</th>
+                <th scope="col" class="py-2.5 px-2.5"><input id="diarySelectAll" type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operações visíveis" onchange="toggleDiaryVisible(this.checked)" /></th>
+                <th scope="col" class="py-2.5 px-2.5">ID</th>
                 <th class="py-2.5 px-2.5">DATA /Hora</th>
                 <th class="py-2.5 px-2.5">Ativo</th>
                 <th class="py-2.5 px-2.5">Conta</th>
@@ -461,11 +462,15 @@
                 <th class="py-2.5 px-2.5">Fluxo</th>
                 <th class="py-2.5 px-2.5">Link Youtube</th>
                 <th class="py-2.5 px-2.5">Avaliação</th>
-                <th class="py-2.5 px-2.5 text-right sticky right-0 bg-bgCard">Ações</th>
+                <th class="py-2.5 px-2.5 text-right sticky right-0 z-30 bg-bgCard">Ações</th>
               </tr>
             </thead>
             <tbody id="fullTradesBody" class="divide-y divide-borderSubtle/60"></tbody>
           </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-400">
+          <span id="diarySelectionCount" role="status" aria-live="polite">0 operações • 0 selecionadas</span>
+          <button id="diaryClearSelection" type="button" onclick="toggleDiaryVisible(false)" class="hidden px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">Limpar seleção</button>
         </div>
       </div>
     </section>
@@ -1568,6 +1573,36 @@
       }).join('');
     }
 
+    // Seleção local ao Diário: não altera operações nem a planilha.
+    const diarySelectedIds = new Set();
+
+    function updateDiarySelection() {
+      const boxes = Array.from(document.querySelectorAll('#fullTradesBody input[data-diary-id]'));
+      const selected = boxes.filter(box => box.checked).length;
+      const all = document.getElementById('diarySelectAll');
+      all.checked = boxes.length > 0 && selected === boxes.length;
+      all.indeterminate = selected > 0 && selected < boxes.length;
+      all.disabled = boxes.length === 0;
+      document.getElementById('diarySelectionCount').textContent =
+        boxes.length + ' operações • ' + selected + ' selecionadas';
+      document.getElementById('diaryClearSelection').classList.toggle('hidden', selected === 0);
+    }
+
+    function toggleDiaryRow(box) {
+      if (box.checked) diarySelectedIds.add(box.dataset.diaryId);
+      else diarySelectedIds.delete(box.dataset.diaryId);
+      updateDiarySelection();
+    }
+
+    function toggleDiaryVisible(checked) {
+      document.querySelectorAll('#fullTradesBody input[data-diary-id]').forEach(box => {
+        box.checked = checked;
+        if (checked) diarySelectedIds.add(box.dataset.diaryId);
+        else diarySelectedIds.delete(box.dataset.diaryId);
+      });
+      updateDiarySelection();
+    }
+
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
       const q = (document.getElementById('tradeSearchInput')?.value || '').toLowerCase().trim();
@@ -1576,8 +1611,15 @@
         return Object.values(t).some(v => String(v || '').toLowerCase().includes(q));
       });
 
+      // Limita a seleção aos registros atualmente visíveis.
+      const visibleIds = new Set(list.map(t => String(t.ID)));
+      for (const id of diarySelectedIds) {
+        if (!visibleIds.has(id)) diarySelectedIds.delete(id);
+      }
+
       if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="20" class="py-6 text-center text-gray-400">Nenhum registro encontrado.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="22" class="py-6 text-center text-gray-400">Nenhum registro encontrado.</td></tr>`;
+        updateDiarySelection();
         return;
       }
 
@@ -1586,6 +1628,7 @@
         const resColor = resVal >= 0 ? 'text-emeraldGain font-bold' : 'text-roseLoss font-bold';
         return `
           <tr class="hover:bg-bgElevated/40">
+            <td class="py-2 px-2.5"><input type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operação ${escapeHtml(t.ID)}" data-diary-id="${escapeHtml(t.ID)}" ${diarySelectedIds.has(String(t.ID)) ? 'checked' : ''} onchange="toggleDiaryRow(this)" /></td>
             <td class="py-2 px-2.5 font-mono text-gray-400">${escapeHtml(t.ID)}</td>
             <td class="py-2 px-2.5">${escapeHtml(formatTradeDateTime(t['DATA /Hora']))}</td>
             <td class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}</td>
@@ -1613,6 +1656,7 @@
           </tr>
         `;
       }).join('');
+      updateDiarySelection();
     }
 
     // FERRAMENTA DE ESTRATÉGIAS — EDIÇÃO INDIVIDUAL
