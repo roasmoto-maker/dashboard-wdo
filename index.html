@@ -2088,7 +2088,8 @@
       }catch(error){status.textContent=error.message;setSyncBadge("Edição em massa não confirmada","warn");alert(error.message)}
       finally{button.disabled=false;button.textContent="Aplicar alterações"}
     }
-\n    function renderTradesTable() {
+
+    function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
       const q = diaryFilterNorm(document.getElementById('tradeSearchInput')?.value);
       diaryFilterOptions();
