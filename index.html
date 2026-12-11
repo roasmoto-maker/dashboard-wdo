@@ -430,7 +430,7 @@
             <p class="text-xs text-gray-400">Edição individual de qualquer operação com atualização automática no Google Sheets</p>
           </div>
           <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
-            <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar setup, emoção, obs..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
+            <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar nas 21 colunas..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
             <button type="button" id="diaryFiltersButton" aria-expanded="false" aria-controls="diaryFiltersPanel" onclick="toggleDiaryFilters()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-cyan-500 bg-cyan-900 text-cyan-100 text-sm font-semibold hover:bg-cyan-800"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Filtros avançados <span id="diaryFiltersBadge" class="rounded bg-slate-800 px-1.5 text-xs">0</span></button>
             <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent">Colunas</button>
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
@@ -1830,15 +1830,26 @@
       updateDiarySelection();
     }
 
+    const diaryDataKeys=["ID","DATA /Hora","Ativo","Conta","Direcao","Contratos","Pontos","Setup","Duracao","Resultado","Ganho Max.","Perda Max.","Observações","Emoção","GE","Mov Pre","Stop","Fluxo","Link Youtube","Avaliação"];
+    function diarySearchMatch(t,q) {
+      if(!q) return true;
+      const values=diaryDataKeys.map(k=>t[k]);
+      values.push(diaryClassification(t),formatTradeDateTime(t["DATA /Hora"]),normalizeTradeDuration(t.Duracao));
+      for(const k of ["Resultado","Ganho Max.","Perda Max."]) {
+        const n=diaryFilterNumber(t[k]);
+        if(n!==null) values.push(formatBRL(n),String(n).replace(".",","));
+      }
+      if(t["Avaliação"]!=null) values.push(String(t["Avaliação"])+"/5");
+      return values.some(v=>diaryFilterNorm(v).includes(q));
+    }
     function renderTradesTable() {
       const tbody = document.getElementById('fullTradesBody');
-      const q = (document.getElementById('tradeSearchInput')?.value || '').toLowerCase().trim();
+      const q = diaryFilterNorm(document.getElementById('tradeSearchInput')?.value);
       diaryFilterOptions();
       const {f,valid}=readDiaryFilters();
       const list = [...getFilteredTrades()].reverse().filter(t => {
         if (!valid || !diaryFilterMatch(t,f)) return false;
-        if (!q) return true;
-        return Object.values(t).some(v => String(v || '').toLowerCase().includes(q));
+        return diarySearchMatch(t,q);
       });
 
       // Limita a seleção aos registros atualmente visíveis.
