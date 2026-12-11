@@ -176,6 +176,7 @@
       margin-top: 0.28rem;
       accent-color: #00D4FF;
     }
+      #tradeDetails[open] .trade-details-closed, #tradeDetails:not([open]) .trade-details-open { display: none; }
   </style>
 </head>
 <body class="bg-bgMain text-gray-100 min-h-screen flex flex-col">
@@ -257,7 +258,7 @@
     </div>
     <div class="text-xs text-gray-400 border-t border-borderSubtle pt-3 space-y-1">
       <div>Planilha: <strong class="text-gray-200">Diario_WDO_Scalper</strong></div>
-      <div>Aba: <strong class="text-gray-200">Trades</strong> (19 colunas A–S)</div>
+      <div>Aba: <strong class="text-gray-200">Trades</strong> (20 colunas A–T)</div>
     </div>
   </aside>
 
@@ -539,8 +540,8 @@
     <div class="max-w-4xl mx-auto bg-bgCard border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden my-4">
       <div class="flex items-center justify-between px-5 py-4 bg-bgElevated/80 border-b border-borderSubtle">
         <div>
-          <h3 id="tradeModalTitle" class="text-lg font-bold text-white">Registrar Operação WDO</h3>
-          <p class="text-xs text-gray-400">Sincronização direta com a planilha <span class="text-cyanAccent">Diario_WDO_Scalper</span> • 19 colunas</p>
+          <h3 id="tradeModalTitle" class="text-lg font-bold text-white">Registrar Operação</h3>
+          <p class="text-xs text-gray-400">Sincronização direta com a planilha <span class="text-cyanAccent">Diario_WDO_Scalper</span> • 20 colunas</p>
         </div>
         <button onclick="closeTradeModal()" class="text-gray-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-gray-700/50 text-lg leading-none">✕</button>
       </div>
@@ -548,16 +549,16 @@
       <form id="tradeForm" onsubmit="handleTradeSubmit(event)" class="p-4 sm:p-5 space-y-3.5">
         <input type="hidden" id="tradeEditId" />
 
-        <details id="tradeDetails" class="border border-borderSubtle rounded-xl overflow-hidden">
+        <details id="tradeDetails" open class="border border-borderSubtle rounded-xl overflow-hidden">
           <summary class="cursor-pointer select-none list-none flex items-center justify-between gap-3 px-3 py-2.5 bg-cyan-950/50 border border-cyan-500/50 rounded-lg text-xs font-semibold text-cyan-100 hover:bg-cyan-900/60 transition-colors">
             <span class="flex items-center gap-2"><span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-cyan-400/20 text-cyan-300">i</span>Dados da operação</span>
             <span class="inline-flex items-center gap-2 rounded-md bg-cyan-400/15 border border-cyan-400/40 px-2.5 py-1.5 text-cyan-200 font-semibold shadow-sm">
-              Clique para expandir <span class="text-base leading-none">↓</span>
+              <span class="trade-details-closed">Clique para expandir ↓</span><span class="trade-details-open">Clique para recolher ↑</span>
             </span>
           </summary>
           <div class="p-3 space-y-3.5">
         <!-- Campos Principais -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-semibold text-gray-300 mb-1">DATA /Hora</label>
             <input id="fDataHora" type="datetime-local" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
@@ -1218,7 +1219,7 @@
               Stop: row.Stop || 'Não',
               Fluxo: row.Fluxo || 'FX',
               'Link Youtube': row['Link Youtube'] || row.LinkYoutube || '',
-              'Avaliação': Number(row['Avaliação'] ?? row.Avaliacao ?? state.trades.find(t => String(t.ID) === String(row.ID))?.['Avaliação'] ?? 0) || 0
+              'Avaliação': Number(row['Avaliação do Trade'] ?? row['Avaliação'] ?? row.Avaliacao ?? state.trades.find(t => String(t.ID) === String(row.ID))?.['Avaliação'] ?? 0) || 0
             }));
             saveTradesLocal();
           }
@@ -1956,12 +1957,12 @@
       const title = document.getElementById('tradeModalTitle');
       const editor = document.getElementById('fObservacoesEditor');
       const tradeDetails = document.getElementById('tradeDetails');
-      if (tradeDetails) tradeDetails.open = false;
+      if (tradeDetails) tradeDetails.open = true;
 
       if (tradeId) {
         const tr = state.trades.find(x => String(x.ID) === String(tradeId));
         if (tr) {
-          title.textContent = `Editar Operação WDO • ${tr.ID}`;
+          title.textContent = `Editar Operação • ${tr.ID}`;
           document.getElementById('tradeEditId').value = tr.ID;
           document.getElementById('fDataHora').value = toDatetimeLocalValue(tr['DATA /Hora']);
           document.getElementById('fAtivo').value = tr.Ativo || 'WDOG26';
@@ -1990,7 +1991,7 @@
         }
       }
 
-      title.textContent = 'Registrar Operação WDO';
+      title.textContent = 'Registrar Operação';
       document.getElementById('tradeEditId').value = '';
       document.getElementById('fDataHora').value = toDatetimeLocalValue('');
       document.getElementById('fAtivo').value = 'WDOG26';
