@@ -431,37 +431,44 @@
           </div>
           <div class="flex flex-wrap items-center gap-2" role="search" aria-label="Ferramentas do Diário">
             <input aria-label="Pesquisar operações" id="tradeSearchInput" oninput="renderTradesTable()" type="text" placeholder="Buscar setup, emoção, obs..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-1.5 text-xs text-gray-200 focus:outline-none focus:border-cyanAccent" />
+            <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent">Colunas</button>
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
               + Novo Trade
             </button>
           </div>
         </div>
 
-        <div class="overflow-auto custom-scroll rounded-lg border border-borderSubtle" style="max-height: 65vh" tabindex="0" aria-label="Tabela do Diário de Operações">
+        <div id="diaryColumnsPanel" class="hidden mb-3 p-3 rounded-lg border border-borderSubtle bg-bgElevated">
+          <div class="flex flex-wrap items-center gap-2 mb-3 text-xs"><strong class="text-white">Gerenciar colunas</strong><span id="diaryColumnsCount" class="text-gray-400"></span><button type="button" onclick="diaryPreset('all')" class="px-2 py-1 border border-borderSubtle rounded">Exibir todas</button><button type="button" onclick="diaryPreset('compact')" class="px-2 py-1 border border-borderSubtle rounded">Compacta</button><button type="button" onclick="diaryPreset('reset')" class="px-2 py-1 border border-borderSubtle rounded">Restaurar padrão</button></div>
+          <div id="diaryColumnsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 max-h-72 overflow-auto custom-scroll"></div>
+          <p id="diaryColumnsStatus" role="status" class="text-xs text-gray-400 mt-2">Preferências aplicadas neste navegador.</p>
+          <button type="button" onclick="toggleDiaryColumns()" class="mt-2 px-3 py-1.5 rounded bg-cyan-500 text-slate-950 text-xs font-semibold">Concluir</button>
+        </div>
+        <div id="diaryScroll" class="overflow-auto custom-scroll rounded-lg border border-borderSubtle" style="max-height: 65vh" tabindex="0" aria-label="Tabela do Diário de Operações">
           <table class="w-full text-left border-separate border-spacing-0 text-xs whitespace-nowrap">
             <thead class="sticky top-0 z-20 bg-bgCard">
               <tr class="border-b border-borderSubtle text-gray-400 uppercase bg-bgMain/50">
                 <th scope="col" class="py-2.5 px-2.5"><input id="diarySelectAll" type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operações visíveis" onchange="toggleDiaryVisible(this.checked)" /></th>
-                <th scope="col" class="py-2.5 px-2.5">ID</th>
-                <th class="py-2.5 px-2.5">DATA /Hora</th>
-                <th class="py-2.5 px-2.5">Ativo</th>
-                <th class="py-2.5 px-2.5">Conta</th>
-                <th class="py-2.5 px-2.5">Direcao</th>
-                <th class="py-2.5 px-2.5">Contratos</th>
-                <th class="py-2.5 px-2.5">Pontos</th>
-                <th class="py-2.5 px-2.5">Setup</th>
-                <th class="py-2.5 px-2.5">Duracao</th>
-                <th class="py-2.5 px-2.5">Resultado</th>
-                <th class="py-2.5 px-2.5">Ganho Max.</th>
-                <th class="py-2.5 px-2.5">Perda Max.</th>
-                <th class="py-2.5 px-2.5">Observações</th>
-                <th class="py-2.5 px-2.5">Emoção</th>
-                <th class="py-2.5 px-2.5">GE</th>
-                <th class="py-2.5 px-2.5">Mov Pre</th>
-                <th class="py-2.5 px-2.5">Stop</th>
-                <th class="py-2.5 px-2.5">Fluxo</th>
-                <th class="py-2.5 px-2.5">Link Youtube</th>
-                <th class="py-2.5 px-2.5">Avaliação</th>
+                <th data-diary-col="0" scope="col" class="py-2.5 px-2.5">ID</th>
+                <th data-diary-col="1" class="py-2.5 px-2.5">DATA /Hora</th>
+                <th data-diary-col="2" class="py-2.5 px-2.5">Ativo</th>
+                <th data-diary-col="3" class="py-2.5 px-2.5">Conta</th>
+                <th data-diary-col="4" class="py-2.5 px-2.5">Direcao</th>
+                <th data-diary-col="5" class="py-2.5 px-2.5">Contratos</th>
+                <th data-diary-col="6" class="py-2.5 px-2.5">Pontos</th>
+                <th data-diary-col="7" class="py-2.5 px-2.5">Setup</th>
+                <th data-diary-col="8" class="py-2.5 px-2.5">Duracao</th>
+                <th data-diary-col="9" class="py-2.5 px-2.5">Resultado</th>
+                <th data-diary-col="10" class="py-2.5 px-2.5">Ganho Max.</th>
+                <th data-diary-col="11" class="py-2.5 px-2.5">Perda Max.</th>
+                <th data-diary-col="12" class="py-2.5 px-2.5">Observações</th>
+                <th data-diary-col="13" class="py-2.5 px-2.5">Emoção</th>
+                <th data-diary-col="14" class="py-2.5 px-2.5">GE</th>
+                <th data-diary-col="15" class="py-2.5 px-2.5">Mov Pre</th>
+                <th data-diary-col="16" class="py-2.5 px-2.5">Stop</th>
+                <th data-diary-col="17" class="py-2.5 px-2.5">Fluxo</th>
+                <th data-diary-col="18" class="py-2.5 px-2.5">Link Youtube</th>
+                <th data-diary-col="19" class="py-2.5 px-2.5">Avaliação</th>
                 <th class="py-2.5 px-2.5 text-right sticky right-0 z-30 bg-bgCard">Ações</th>
               </tr>
             </thead>
@@ -1573,6 +1580,118 @@
       }).join('');
     }
 
+    // Preferências de apresentação do Diário, independentes dos dados.
+    const diaryColumnNames = ["ID","Data / Hora","Ativo","Conta","Direção","Contratos","Pontos","Setup","Duração","Resultado","Ganho Max.","Perda Max.","Observações","Emoção","GE","Mov Pre","Stop","Fluxo","Link Youtube","Avaliação do Trade"];
+    const diaryDefaultColumns = () => ({order: diaryColumnNames.map((_,i)=>i), hidden: [], pinned: [0]});
+    const diaryColumnsKey = 'wdo.diary.columns.v1';
+    function loadDiaryColumns() {
+      try {
+        const p = JSON.parse(localStorage.getItem(diaryColumnsKey));
+        const valid = a => Array.isArray(a) && a.every(i=>Number.isInteger(i)&&i>=0&&i<20) && new Set(a).size===a.length;
+        if (p && valid(p.order) && p.order.length===20 && valid(p.hidden) && p.hidden.length<20 && valid(p.pinned)) return p;
+      } catch (_) {}
+      return diaryDefaultColumns();
+    }
+    let diaryColumns = loadDiaryColumns();
+    function toggleDiaryColumns() {
+      const panel = document.getElementById('diaryColumnsPanel');
+      const open = panel.classList.toggle('hidden') === false;
+      document.getElementById('diaryColumnsButton').setAttribute('aria-expanded', String(open));
+      if (open) renderDiaryColumnsPanel();
+    }
+    function renderDiaryColumnsPanel() {
+      const p = diaryColumns;
+      document.getElementById('diaryColumnsCount').textContent = (20-p.hidden.length)+'/20 visíveis';
+      document.getElementById('diaryColumnsList').innerHTML = p.order.map((id,i)=>{
+        const visible = !p.hidden.includes(id), pinned = p.pinned.includes(id);
+        return '<div class="flex items-center gap-2 p-1.5 rounded bg-bgCard text-xs"><label class="flex flex-1 items-center gap-2"><input type="checkbox" class="accent-cyan-500" '+(visible?'checked':'')+' onchange="changeDiaryColumn('+id+',\'visible\')" />'+diaryColumnNames[id]+'</label><button type="button" aria-label="Fixar '+diaryColumnNames[id]+'" aria-pressed="'+pinned+'" title="Fixar coluna" class="px-1 '+(pinned?'text-cyanAccent':'text-gray-400')+'" onclick="changeDiaryColumn('+id+',\'pin\')">📌</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para cima" class="px-1 disabled:opacity-30" '+(i===0?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'up\')">↑</button><button type="button" aria-label="Mover '+diaryColumnNames[id]+' para baixo" class="px-1 disabled:opacity-30" '+(i===19?'disabled':'')+' onclick="changeDiaryColumn('+id+',\'down\')">↓</button></div>';
+      }).join('');
+    }
+    function saveDiaryColumns() {
+      let message = 'Preferências salvas neste navegador.';
+      try { localStorage.setItem(diaryColumnsKey,JSON.stringify(diaryColumns)); }
+      catch (_) { message = 'Preferências aplicadas, mas o navegador não permitiu salvá-las.'; }
+      document.getElementById('diaryColumnsStatus').textContent = message;
+      renderDiaryColumnsPanel();
+      applyDiaryColumns();
+    }
+    function changeDiaryColumn(id, action) {
+      const p = diaryColumns;
+      if (action==='visible') {
+        if (p.hidden.includes(id)) p.hidden=p.hidden.filter(x=>x!==id);
+        else if (p.hidden.length<19) p.hidden.push(id);
+      } else if (action==='pin') {
+        p.pinned=p.pinned.includes(id)?p.pinned.filter(x=>x!==id):[...p.pinned,id];
+      } else {
+        const i=p.order.indexOf(id), next=i+(action==='up'?-1:1);
+        if(next>=0&&next<20) [p.order[i],p.order[next]]=[p.order[next],p.order[i]];
+      }
+      saveDiaryColumns();
+    }
+    function diaryPreset(mode) {
+      if(mode==='reset') diaryColumns=diaryDefaultColumns();
+      else if(mode==='all') diaryColumns.hidden=[];
+      else if(mode==='compact') diaryColumns.hidden=diaryColumnNames.map((_,i)=>i).filter(i=>![0,1,2,4,7,9].includes(i));
+      saveDiaryColumns();
+    }
+    function applyDiaryColumns() {
+      const root=document.getElementById('view-trades');
+      const p=diaryColumns;
+      const visible=p.order.filter(id=>!p.hidden.includes(id));
+      const pinned=visible.filter(id=>p.pinned.includes(id));
+      const order=[...pinned,...visible.filter(id=>!p.pinned.includes(id)),...p.order.filter(id=>p.hidden.includes(id))];
+      root.querySelectorAll('table tr').forEach(row=>{
+        const cells=new Map(Array.from(row.querySelectorAll('[data-diary-col]')).map(c=>[Number(c.dataset.diaryCol),c]));
+        if(!cells.size) { if(row.cells.length===1) row.cells[0].colSpan=visible.length+2; return; }
+        const actions=row.lastElementChild;
+        order.forEach(id=>{
+          const c=cells.get(id);
+          c.style.display=p.hidden.includes(id)?'none':'';
+          c.style.position=''; c.style.left=''; c.style.zIndex='';
+          c.classList.remove('bg-bgCard');
+          row.insertBefore(c,actions);
+        });
+      });
+      updateDiaryPinnedOffsets();
+    }
+    function updateDiaryPinnedOffsets() {
+      const root=document.getElementById('view-trades');
+      const head=root.querySelector('thead tr');
+      const scroll=document.getElementById('diaryScroll');
+      if(!head||!scroll.clientWidth) return;
+      let left=head.firstElementChild.getBoundingClientRect().width;
+      const limit=scroll.clientWidth-head.lastElementChild.getBoundingClientRect().width-80;
+      let overflow=false;
+      Array.from(head.querySelectorAll('[data-diary-col]')).forEach(th=>{
+        const id=Number(th.dataset.diaryCol);
+        const cells=root.querySelectorAll('[data-diary-col="'+id+'"]');
+        const width=th.getBoundingClientRect().width;
+        const requested=diaryColumns.pinned.includes(id)&&!diaryColumns.hidden.includes(id);
+        const pin=requested&&left+width<=limit;
+        if(requested&&!pin) overflow=true;
+        cells.forEach(c=>{
+          c.style.position=pin?'sticky':'';
+          c.style.left=pin?left+'px':'';
+          c.style.zIndex=pin?'10':'';
+          c.classList.toggle('bg-bgCard',pin);
+        });
+        if(pin) left+=width;
+      });
+      const status=document.getElementById('diaryColumnsStatus');
+      if(overflow) status.textContent='Algumas fixações foram suspensas por falta de espaço na tela.';
+      else if(status.textContent.startsWith('Algumas')) status.textContent='Preferências aplicadas neste navegador.';
+      root.querySelectorAll('table tr').forEach(row=>{
+        if(row.cells.length<2)return;
+        const cell=row.firstElementChild;
+        cell.style.position='sticky';cell.style.left='0';cell.style.zIndex='11';cell.classList.add('bg-bgCard');
+      });
+    }
+    if(typeof ResizeObserver!=='undefined') {
+      const diaryResizeObserver=new ResizeObserver(updateDiaryPinnedOffsets);
+      diaryResizeObserver.observe(document.getElementById('diaryScroll'));
+    }
+    window.addEventListener('resize',updateDiaryPinnedOffsets);
+
     // Seleção local ao Diário: não altera operações nem a planilha.
     const diarySelectedIds = new Set();
 
@@ -1619,6 +1738,7 @@
 
       if (!list.length) {
         tbody.innerHTML = `<tr><td colspan="22" class="py-6 text-center text-gray-400">Nenhum registro encontrado.</td></tr>`;
+        applyDiaryColumns();
         updateDiarySelection();
         return;
       }
@@ -1629,26 +1749,26 @@
         return `
           <tr class="hover:bg-bgElevated/40">
             <td class="py-2 px-2.5"><input type="checkbox" class="accent-cyan-500 cursor-pointer" aria-label="Selecionar operação ${escapeHtml(t.ID)}" data-diary-id="${escapeHtml(t.ID)}" ${diarySelectedIds.has(String(t.ID)) ? 'checked' : ''} onchange="toggleDiaryRow(this)" /></td>
-            <td class="py-2 px-2.5 font-mono text-gray-400">${escapeHtml(t.ID)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(formatTradeDateTime(t['DATA /Hora']))}</td>
-            <td class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Conta)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Direcao)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Contratos)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Pontos)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Setup)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(normalizeTradeDuration(t.Duracao) ?? t.Duracao)}</td>
-            <td class="py-2 px-2.5 ${resColor}">${formatBRL(resVal)}</td>
-            <td class="py-2 px-2.5 text-emerald-400">${escapeHtml(t['Ganho Max.'])}</td>
-            <td class="py-2 px-2.5 text-rose-400">${escapeHtml(t['Perda Max.'])}</td>
-            <td class="py-2 px-2.5 max-w-xs truncate" title="${escapeHtml(t['Observações'])}">${escapeHtml(t['Observações'])}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t['Emoção'])}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.GE)}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t['Mov Pre'])}</td>
-            <td class="py-2 px-2.5">${escapeHtml(t.Stop)}</td>
-            <td class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}</td>
-            <td class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}</td>
-            <td class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span></td>
+            <td data-diary-col="0" class="py-2 px-2.5 font-mono text-gray-400">${escapeHtml(t.ID)}</td>
+            <td data-diary-col="1" class="py-2 px-2.5">${escapeHtml(formatTradeDateTime(t['DATA /Hora']))}</td>
+            <td data-diary-col="2" class="py-2 px-2.5 font-semibold">${escapeHtml(t.Ativo)}</td>
+            <td data-diary-col="3" class="py-2 px-2.5">${escapeHtml(t.Conta)}</td>
+            <td data-diary-col="4" class="py-2 px-2.5">${escapeHtml(t.Direcao)}</td>
+            <td data-diary-col="5" class="py-2 px-2.5">${escapeHtml(t.Contratos)}</td>
+            <td data-diary-col="6" class="py-2 px-2.5">${escapeHtml(t.Pontos)}</td>
+            <td data-diary-col="7" class="py-2 px-2.5">${escapeHtml(t.Setup)}</td>
+            <td data-diary-col="8" class="py-2 px-2.5">${escapeHtml(normalizeTradeDuration(t.Duracao) ?? t.Duracao)}</td>
+            <td data-diary-col="9" class="py-2 px-2.5 ${resColor}">${formatBRL(resVal)}</td>
+            <td data-diary-col="10" class="py-2 px-2.5 text-emerald-400">${escapeHtml(t['Ganho Max.'])}</td>
+            <td data-diary-col="11" class="py-2 px-2.5 text-rose-400">${escapeHtml(t['Perda Max.'])}</td>
+            <td data-diary-col="12" class="py-2 px-2.5 max-w-xs truncate" title="${escapeHtml(t['Observações'])}">${escapeHtml(t['Observações'])}</td>
+            <td data-diary-col="13" class="py-2 px-2.5">${escapeHtml(t['Emoção'])}</td>
+            <td data-diary-col="14" class="py-2 px-2.5">${escapeHtml(t.GE)}</td>
+            <td data-diary-col="15" class="py-2 px-2.5">${escapeHtml(t['Mov Pre'])}</td>
+            <td data-diary-col="16" class="py-2 px-2.5">${escapeHtml(t.Stop)}</td>
+            <td data-diary-col="17" class="py-2 px-2.5 font-semibold text-cyanAccent">${escapeHtml(t.Fluxo)}</td>
+            <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}</td>
+            <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span></td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
               <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button>
               <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-rose-950 text-rose-400">✕</button>
@@ -1656,6 +1776,7 @@
           </tr>
         `;
       }).join('');
+      applyDiaryColumns();
       updateDiarySelection();
     }
 
