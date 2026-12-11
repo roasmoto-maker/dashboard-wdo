@@ -436,7 +436,9 @@
             <button type="button" onclick="resetDiarySort()" title="Restaurar ordem original" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-gray-200 hover:text-cyan-300">↺ Restaurar ordem</button>
             <button type="button" id="diaryInlineToggle" aria-pressed="false" aria-controls="diaryScroll" onclick="toggleDiaryInlineMode()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-500 bg-slate-800 text-slate-200 text-xs font-semibold hover:bg-slate-700 focus-visible:outline focus-visible:outline-cyan-400">✎ Edição direta: OFF</button>
             <button type="button" id="diaryFiltersButton" aria-expanded="false" aria-controls="diaryFiltersPanel" onclick="toggleDiaryFilters()" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-cyan-500 bg-cyan-900 text-cyan-100 text-sm font-semibold hover:bg-cyan-800"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg>Filtros avançados <span id="diaryFiltersBadge" class="rounded bg-slate-800 px-1.5 text-xs">0</span></button>
-            <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent">Colunas</button>
+            <button type="button" id="diaryColumnsButton" aria-expanded="false" aria-controls="diaryColumnsPanel" onclick="toggleDiaryColumns()" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-bgElevated border border-borderSubtle text-xs text-cyanAccent hover:border-slate-500 transition">Colunas</button>
+            <button type="button" id="diaryQuickActionButton" onclick="openQuickEditForSelection()" disabled title="Selecione exatamente uma operação" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-cyan-900/70 bg-slate-800/80 text-xs font-semibold text-cyan-200 hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40 transition">⚡ Ação rápida</button>
+            <button type="button" id="diaryBulkActionButton" onclick="openBulkEditPanel()" disabled title="Selecione uma ou mais operações" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-400/70 bg-amber-400 text-xs font-bold text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-40 transition">✦ Edição em massa <span id="bulkEditToolbarCount" class="rounded bg-amber-950/15 px-1.5 py-0.5 text-[10px]">0</span></button>
             <button onclick="openTradeModal()" class="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs transition">
               + Novo Trade
             </button>
@@ -497,7 +499,7 @@
             <tbody id="fullTradesBody" class="divide-y divide-borderSubtle/60"></tbody>
           </table>
         </div>
-        <div id="bulkEditActionBar" class="hidden mt-3 rounded-xl border border-amber-500/50 bg-amber-950/20 p-3 flex flex-wrap items-center justify-between gap-3"><div><div class="text-sm font-black tracking-wide text-amber-300">✦ EDIÇÃO EM MASSA</div><div class="text-xs text-amber-100"><span id="bulkEditSelectedCount">0</span> operações selecionadas</div></div><button type="button" onclick="openBulkEditPanel()" class="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm">Abrir Edição em Massa</button></div><div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-400">
+        <div class="flex flex-wrap items-center justify-between gap-2 mt-3 text-xs text-gray-400">
           <span id="diarySelectionCount" role="status" aria-live="polite">0 operações • 0 selecionadas</span>
           <button id="diaryClearSelection" type="button" onclick="toggleDiaryVisible(false)" class="hidden px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">Limpar seleção</button>
         </div>
@@ -1810,7 +1812,8 @@
 
     function updateDiarySelection() {
       const boxes = Array.from(document.querySelectorAll('#fullTradesBody input[data-diary-id]'));
-      const selected = boxes.filter(box => box.checked).length;
+      const selectedIds = boxes.filter(box => box.checked).map(box => box.dataset.diaryId);
+      const selected = selectedIds.length;
       const all = document.getElementById('diarySelectAll');
       all.checked = boxes.length > 0 && selected === boxes.length;
       all.indeterminate = selected > 0 && selected < boxes.length;
@@ -1818,8 +1821,32 @@
       document.getElementById('diarySelectionCount').textContent =
         boxes.length + ' operações • ' + selected + ' selecionadas';
       document.getElementById('diaryClearSelection').classList.toggle('hidden', selected === 0);
-      document.getElementById('bulkEditActionBar').classList.toggle('hidden', selected === 0);
-      document.getElementById('bulkEditSelectedCount').textContent = selected;
+
+      const quickButton = document.getElementById('diaryQuickActionButton');
+      if (quickButton) {
+        quickButton.disabled = selected !== 1;
+        quickButton.title = selected === 1
+          ? 'Abrir Ação Rápida para a operação selecionada'
+          : 'Selecione exatamente uma operação para usar Ação Rápida';
+      }
+      const bulkButton = document.getElementById('diaryBulkActionButton');
+      if (bulkButton) {
+        bulkButton.disabled = selected === 0;
+        bulkButton.title = selected > 0
+          ? 'Editar em massa as ' + selected + ' operações selecionadas'
+          : 'Selecione uma ou mais operações';
+      }
+      const bulkCount = document.getElementById('bulkEditToolbarCount');
+      if (bulkCount) bulkCount.textContent = selected;
+    }
+
+    function openQuickEditForSelection() {
+      const selected = Array.from(document.querySelectorAll('#fullTradesBody input[data-diary-id]:checked'));
+      if (selected.length !== 1) {
+        alert('Selecione exatamente uma operação para abrir a Ação Rápida.');
+        return;
+      }
+      openQuickEditPanel(selected[0].dataset.diaryId);
     }
 
     function toggleDiaryRow(box) {
@@ -2304,8 +2331,8 @@
             <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}${diaryInlineMarker(18)}</td>
             <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span>${diaryInlineMarker(19)}</td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1">
-              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-gray-700 text-cyanAccent">✎ Editar</button><button onclick="openQuickEditPanel('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-cyan-950 hover:bg-cyan-900 text-cyan-300">⚡ Ação rápida</button>
-              <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded bg-bgElevated hover:bg-rose-950 text-rose-400">✕</button>
+              <button onclick="openTradeModal('${escapeHtml(t.ID)}')" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">✎ Editar</button>
+              <button onclick="deleteTradeById('${escapeHtml(t.ID)}')" aria-label="Excluir operação ${escapeHtml(t.ID)}" title="Excluir operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-rose-950 text-rose-400 text-xs">✕</button>
             </td>
           </tr>
         `;
