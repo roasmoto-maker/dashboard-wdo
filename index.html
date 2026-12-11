@@ -230,14 +230,20 @@
 
     <!-- Quick Navigation Tabs -->
     <nav id="topTabs" class="max-w-7xl mx-auto mt-3 pt-2 border-t border-borderSubtle/70 flex items-center gap-1.5 overflow-x-auto custom-scroll pb-1">
-      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-      <button data-tab="trades" onclick="switchTab('trades')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-      <button data-tab="strategies" onclick="switchTab('strategies')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-      <button data-tab="risk" onclick="switchTab('risk')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-      <button data-tab="accounts" onclick="switchTab('accounts')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-      <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition"></button>
-    </nav>
-  </header>
+      <button data-tab="overview" onclick="switchTab('overview')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Visão Geral</button>
+      <button data-tab="trades" onclick="switchTab('trades')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Operações</button>
+      <button data-tab="analysis" onclick="switchTab('analysis')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Análises</button>
+      <button data-tab="history" onclick="switchTab('history')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Histórico Diário</button>
+      <button data-tab="documents" onclick="switchTab('documents')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Documentos</button>
+      <button data-tab="routine" onclick="switchTab('routine')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Rotina do Trader</button>
+      <button data-tab="strategies" onclick="switchTab('strategies')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Estratégias</button>
+      <button data-tab="accounts" onclick="switchTab('accounts')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Contas</button>
+      <button data-tab="insights" onclick="switchTab('insights')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Insights</button>
+      <button data-tab="news" onclick="switchTab('news')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Notícias</button>
+      <button data-tab="finance" onclick="switchTab('finance')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Financeiro</button>
+      <button data-tab="risk" onclick="switchTab('risk')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Risco & Meta</button>
+      <button data-tab="settings" onclick="switchTab('settings')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition">Google Sheets URL</button>
+    </nav>  </header>
 
   <!-- Slide-out Drawer -->
   <div id="navDrawerBackdrop" onclick="toggleNavDrawer(false)" class="fixed inset-0 bg-black/70 z-40 hidden"></div>
@@ -517,6 +523,14 @@
         </div>
       </div>
     </section>
+    <section id="view-analysis" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Análises Avançadas</h2><p class="text-xs text-gray-400 mb-4">Desempenho por setup, direção e comportamento operacional.</p><div id="analysisSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Setup</th><th class="p-2">Trades</th><th class="p-2">Acertos</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisTable"></tbody></table></div></div></section>
+    <section id="view-history" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Histórico Diário</h2><p class="text-xs text-gray-400 mb-4">Resultado consolidado por pregão.</p><div id="dailyHistory" class="space-y-2"></div></div></section>
+    <section id="view-documents" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><div class="flex flex-wrap justify-between gap-3 items-center mb-3"><div><h2 class="text-lg font-bold text-white">Documentos & Plano de Trade</h2><p class="text-xs text-gray-400">Editor pessoal para regras, plano e anotações. Salvamento neste navegador.</p></div><button onclick="saveTradingDocument()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs">Salvar documento</button></div><div class="flex flex-wrap gap-2 mb-3"><button onclick="document.execCommand('bold')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Negrito</button><button onclick="document.execCommand('insertUnorderedList')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Lista</button><button onclick="document.execCommand('formatBlock',false,'h2')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Título</button></div><div id="tradingDocumentEditor" contenteditable="true" class="rich-editor bg-bgMain border border-borderSubtle rounded-xl p-4 text-sm" data-placeholder="Escreva aqui seu plano de trade, regras de entrada, gerenciamento de risco e observações..."></div><p id="documentSaveStatus" class="text-xs text-gray-500 mt-2">Documento salvo localmente neste navegador.</p></div></section>
+    <section id="view-routine" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Rotina do Trader</h2><p class="text-xs text-gray-400 mb-4">Checklist pré-mercado, durante o pregão e pós-mercado. As marcações ficam salvas neste navegador.</p><div id="routineChecklist" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div><div class="mt-4 flex justify-end"><button onclick="resetRoutineChecklist()" class="px-3 py-2 bg-bgElevated rounded-lg text-xs">Limpar checklist</button></div></div></section>
+    <section id="view-insights" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Insights Comportamentais</h2><p class="text-xs text-gray-400 mb-4">Leitura automática dos registros disponíveis. Os indicadores dependem do preenchimento dos trades.</p><div id="behaviorInsights" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div></div></section>
+    <section id="view-news" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Notícias & Calendário Econômico</h2><p class="text-xs text-gray-400 mb-4">Acessos rápidos a fontes oficiais e calendários. Consulte os horários e eventos diretamente nas fontes.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-3"><a target="_blank" rel="noopener" href="https://www.bcb.gov.br/" class="p-4 rounded-xl bg-bgMain border border-borderSubtle hover:border-cyanAccent"><strong>Banco Central do Brasil</strong><p class="text-xs text-gray-400 mt-1">Comunicados, decisões e indicadores.</p></a><a target="_blank" rel="noopener" href="https://www.b3.com.br/" class="p-4 rounded-xl bg-bgMain border border-borderSubtle hover:border-cyanAccent"><strong>B3</strong><p class="text-xs text-gray-400 mt-1">Avisos, calendário e informações de mercado.</p></a><a target="_blank" rel="noopener" href="https://www.ibge.gov.br/" class="p-4 rounded-xl bg-bgMain border border-borderSubtle hover:border-cyanAccent"><strong>IBGE</strong><p class="text-xs text-gray-400 mt-1">IPCA, inflação e indicadores econômicos.</p></a><a target="_blank" rel="noopener" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" class="p-4 rounded-xl bg-bgMain border border-borderSubtle hover:border-cyanAccent"><strong>Federal Reserve — FOMC</strong><p class="text-xs text-gray-400 mt-1">Calendário e decisões de política monetária.</p></a></div></div></section>
+    <section id="view-finance" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Financeiro & Custos B3</h2><p class="text-xs text-gray-400 mb-4">Estimativa de custos por operação. Informe os valores aplicáveis à sua corretora/mesa; confira a tabela vigente antes de usar.</p><div class="grid grid-cols-1 sm:grid-cols-3 gap-3"><label class="text-xs text-gray-300">Corretagem por contrato (R$)<input id="feeBrokerage" type="number" min="0" step="0.01" value="0" oninput="calculateTradingCosts()" class="block mt-1 w-full bg-bgMain border border-borderSubtle rounded-lg p-2"></label><label class="text-xs text-gray-300">Taxas/emolumentos por contrato (R$)<input id="feeExchange" type="number" min="0" step="0.01" value="0" oninput="calculateTradingCosts()" class="block mt-1 w-full bg-bgMain border border-borderSubtle rounded-lg p-2"></label><label class="text-xs text-gray-300">Contratos negociados<input id="feeContracts" type="number" min="1" step="1" value="1" oninput="calculateTradingCosts()" class="block mt-1 w-full bg-bgMain border border-borderSubtle rounded-lg p-2"></label></div><div id="feeResult" class="mt-4 p-4 rounded-xl bg-bgMain border border-borderSubtle text-sm"></div></div></section>
+
 
   </main>
 
@@ -1255,10 +1269,17 @@
 
     const NAV_ITEMS = [
       { id: 'overview', label: 'Visão Geral' },
-      { id: 'trades', label: 'Operações (19 Colunas)' },
+      { id: 'trades', label: 'Operações' },
+      { id: 'analysis', label: 'Análises' },
+      { id: 'history', label: 'Histórico Diário' },
+      { id: 'documents', label: 'Documentos' },
+      { id: 'routine', label: 'Rotina do Trader' },
       { id: 'strategies', label: 'Estratégias' },
-      { id: 'risk', label: 'Risco & Meta' },
       { id: 'accounts', label: 'Contas' },
+      { id: 'insights', label: 'Insights' },
+      { id: 'news', label: 'Notícias' },
+      { id: 'finance', label: 'Financeiro' },
+      { id: 'risk', label: 'Risco & Meta' },
       { id: 'settings', label: 'Google Sheets URL' }
     ];
 
@@ -1318,6 +1339,7 @@
       renderTradesTable();
       renderStrategiesGrid();
       renderRiskAndAccountsTabs();
+      renderRecoveredPages();
       const urlInput = document.getElementById('settingsScriptUrl');
       if (urlInput && document.activeElement !== urlInput) {
         urlInput.value = state.config.scriptUrl || '';
@@ -2257,6 +2279,27 @@
       }
     });
 
+
+    const ROUTINE_GROUPS = {
+      'Pré-mercado': ['Conferir agenda econômica e eventos de alto impacto','Marcar suportes, resistências, ajuste e VWAP','Definir limite de perda e meta do dia','Verificar plataforma, conexão e ambiente de trabalho'],
+      'Durante o pregão': ['Operar somente setups planejados','Respeitar stop e limite diário','Registrar emoção e qualidade da execução','Evitar operar por impulso ou recuperar prejuízo'],
+      'Pós-mercado': ['Registrar e revisar todos os trades','Analisar erros e acertos sem julgamento','Salvar prints e links das operações','Preparar pontos de atenção para o próximo pregão']
+    };
+    function renderRecoveredPages(){renderAnalysisPage();renderHistoryPage();renderRoutinePage();renderInsightsPage();renderDocumentPage();calculateTradingCosts()}
+    function renderAnalysisPage(){
+      const list=state.trades||[],n=list.length,wins=list.filter(t=>Number(t.Resultado)>0).length,pnl=list.reduce((a,t)=>a+parseBRLNumber(t.Resultado),0),box=document.getElementById('analysisSummary');
+      if(box)box.innerHTML=[['Operações',n],['Taxa de acerto',n?(wins/n*100).toFixed(1)+'%':'—'],['Resultado acumulado',formatBRL(pnl)]].map(([k,v])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+k+'</div><div class="text-lg font-bold mt-1">'+v+'</div></div>').join('');
+      const groups={};list.forEach(t=>{const k=t.Setup||'Sem setup';(groups[k]??=[]).push(t)});const body=document.getElementById('analysisTable');
+      if(body)body.innerHTML=Object.entries(groups).map(([k,a])=>{const sum=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0),w=a.filter(t=>parseBRLNumber(t.Resultado)>0).length;return '<tr class="border-b border-borderSubtle"><td class="p-2">'+escapeHtml(k)+'</td><td class="p-2">'+a.length+'</td><td class="p-2">'+(w/a.length*100).toFixed(1)+'%</td><td class="p-2 '+(sum>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(sum)+'</td><td class="p-2">'+formatBRL(sum/a.length)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="p-3 text-gray-500">Ainda não há operações registradas.</td></tr>';
+    }
+    function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
+    function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
+    function saveTradingDocument(){const el=document.getElementById('tradingDocumentEditor');if(!el)return;localStorage.setItem('wdo_trading_document',el.innerHTML);document.getElementById('documentSaveStatus').textContent='Salvo em '+new Date().toLocaleString('pt-BR')+' neste navegador.'}
+    function renderRoutinePage(){const el=document.getElementById('routineChecklist');if(!el)return;let saved={};try{saved=JSON.parse(localStorage.getItem('wdo_routine_checklist')||'{}')}catch{}el.innerHTML=Object.entries(ROUTINE_GROUPS).map(([g,items])=>'<div class="p-4 rounded-xl bg-bgMain border border-borderSubtle"><h3 class="font-semibold text-cyanAccent mb-3">'+g+'</h3>'+items.map((item,i)=>{const k=g+'-'+i;return '<label class="flex gap-2 items-start text-sm mb-3"><input type="checkbox" '+(saved[k]?'checked':'')+' onchange="setRoutineItem(\''+k+'\',this.checked)" class="mt-1 accent-cyan-400"><span>'+item+'</span></label>'}).join('')+'</div>').join('')}
+    function setRoutineItem(k,v){let x={};try{x=JSON.parse(localStorage.getItem('wdo_routine_checklist')||'{}')}catch{}x[k]=v;localStorage.setItem('wdo_routine_checklist',JSON.stringify(x))}
+    function resetRoutineChecklist(){localStorage.removeItem('wdo_routine_checklist');renderRoutinePage()}
+    function renderInsightsPage(){const el=document.getElementById('behaviorInsights');if(!el)return;const a=state.trades||[],w=a.filter(t=>parseBRLNumber(t.Resultado)>0),l=a.filter(t=>parseBRLNumber(t.Resultado)<0),avg=x=>x.length?x.reduce((s,t)=>s+parseBRLNumber(t.Resultado),0)/x.length:0,em={};a.forEach(t=>{const k=t['Emoção']||'Não informado';em[k]=(em[k]||0)+1});const top=Object.entries(em).sort((x,y)=>y[1]-x[1])[0],cards=[['Amostra analisada',a.length+' trade(s)'],['Taxa de acerto',a.length?(w.length/a.length*100).toFixed(1)+'%':'Sem dados'],['Média dos trades positivos',formatBRL(avg(w))],['Média dos trades negativos',formatBRL(avg(l))],['Emoção mais registrada',top?top[0]+' ('+top[1]+')':'Sem dados'],['Trades com stop marcado',a.filter(t=>String(t.Stop||'').toLowerCase()==='sim').length]];el.innerHTML=cards.map(([k,v])=>'<div class="p-4 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+k+'</div><div class="font-semibold mt-1">'+escapeHtml(v)+'</div></div>').join('')}
+    function calculateTradingCosts(){const a=document.getElementById('feeBrokerage'),b=document.getElementById('feeExchange'),c=document.getElementById('feeContracts'),o=document.getElementById('feeResult');if(!a||!b||!c||!o)return;const total=(Math.max(0,Number(a.value)||0)+Math.max(0,Number(b.value)||0))*Math.max(1,Number(c.value)||1);o.innerHTML='<div class="text-xs text-gray-400">Custo estimado informado</div><div class="text-2xl font-bold text-cyanAccent mt-1">'+formatBRL(total)+'</div><p class="text-xs text-gray-500 mt-2">Cálculo: (corretagem + taxas por contrato) × quantidade. Não inclui tributos ou custos não informados.</p>'}
     function initApp() {
       renderAll();
       syncFromSheets(false);
