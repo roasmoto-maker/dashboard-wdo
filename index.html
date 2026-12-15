@@ -518,7 +518,7 @@
     <section id="view-strategies" class="tab-view hidden space-y-4">
       <div id="strategyListView" class="bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">Estratégias</h2><p class="text-xs text-gray-400">Gerencie seus setups e acompanhe o desempenho na conta e período selecionados.</p></div><div class="flex gap-2"><button onclick="document.getElementById('strategyFilters').classList.toggle('hidden')" class="px-3 py-2 rounded-lg border border-borderSubtle bg-bgElevated text-xs">Filtros</button><button onclick="openStrategyEditorModal(null)" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">+ Nova Estratégia</button></div></div>
-        <div class="flex flex-wrap items-center gap-2 text-xs"><button id="strategyConnectButton" onclick="syncStrategyCatalog()" class="px-3 py-2 rounded-lg border border-borderSubtle text-cyanAccent">Conectar / Sincronizar estratégias</button><button onclick="exportStrategyBackup()" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Backup local (JSON)</button><span id="strategyRemoteStatus" class="text-amber-300">Catálogo ainda não conectado. Imagens permanecem locais.</span></div>
+        <div class="flex flex-wrap items-center gap-2 text-xs"><button id="strategyConnectButton" onclick="syncStrategyCatalog()" class="px-3 py-2 rounded-lg border border-borderSubtle text-cyanAccent">Conectar / Sincronizar estratégias</button><button onclick="exportStrategyBackup()" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Backup local (JSON)</button><button id="strategyDisconnectButton" type="button" onclick="disconnectStrategyCatalog()" class="hidden px-3 py-2 rounded-lg border border-borderSubtle text-xs text-gray-400">Desconectar</button><span id="strategyRemoteStatus" role="status" aria-live="polite" class="text-amber-300">Catálogo ainda não conectado. Imagens permanecem locais.</span></div>
         <div id="strategyListPerformanceFilters"></div>
         <div id="strategySummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
         <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select><select id="strategySort" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select></div>
@@ -2629,7 +2629,8 @@
       const pane=(k,v)=>'<div class="bg-bgMain border border-borderSubtle rounded-xl p-4 space-y-2"><h3 class="font-semibold text-sm">'+k+'</h3>'+v+'</div>';
       const empty='<p class="text-xs text-gray-400">Nenhum registro cadastrado.</p>';
       const history=rows.map(t=>'<tr class="border-t border-borderSubtle">'+[t.ID,formatTradeDateTime(t['DATA /Hora']),t.Conta,t.Direcao,t.Duracao,diaryClassification(t),strategyMoney(diaryFilterNumber(t.diaryRawResult??t.Resultado))].map(v=>'<td class="p-2">'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');
-      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
+      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<p id="strategyDetailRemoteStatus" role="status" class="text-xs text-amber-300"></p>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
+      strategyRefreshConnectionUI();
     }
     function openStrategyEditorModal(id,copy=null){
       const s=id?state.config.strategies.find(x=>x.id===id):copy;if(id&&!s)return;strategyEditorSession++;strategyImagesPending=false;strategyEl('strategySaveButton').disabled=false;
@@ -2882,7 +2883,8 @@
     async function addStrategyImages(files){if(strategyImagesPending)return;const list=[...files],session=strategyEditorSession;if(list.length+strategyDraftImages.length>3){alert('Limite provisório de 3 imagens.');return}strategyImagesPending=true;strategyEl('strategySaveButton').disabled=true;try{const data=[];for(const file of list)data.push(await compressStrategyImage(file));if(session===strategyEditorSession){strategyDraftImages.push(...data);renderStrategyImages()}}catch(e){if(session===strategyEditorSession)alert(e.message)}finally{if(session===strategyEditorSession){strategyImagesPending=false;strategyEl('strategySaveButton').disabled=false}}}
     async function saveIndividualStrategy(e){e.preventDefault();if(strategyImagesPending||strategyRemoteBusy)return;const id=strategyEl('stratId').value,name=strategyEl('stratName').value.trim(),status=strategyEl('stratStatus').value,error=validateStrategyName(name,id,state.config.strategies);if(error){alert(error);return}if(!strategyStatuses.includes(status)){alert('Status inválido.');return}let groups,videos;try{groups=cleanStrategyGroups(strategyDraftGroups);videos=strategyDraftVideos.map(v=>v.trim()).filter(Boolean).map(v=>{const url=strategyVideoUrl(v);if(!url)throw Error('Informe um link válido do YouTube.');return url})}catch(e){alert(e.message);return}const old=id?state.config.strategies.find(x=>x.id===id):null,now=new Date().toISOString(),updated={...old,id:id||('strat-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))),name,status,window:strategyEl('stratWindow').value.trim(),description:strategyEl('stratDescription').value.trim(),ruleGroups:groups,rules:groups.map(g=>g.title+': '+g.rules.join('; ')).join('\n'),images:[...strategyDraftImages],videos,createdAt:old?.createdAt||now,updatedAt:now};strategyEl('strategySaveButton').disabled=true;try{if(old&&strategyCatalogSame([old],[{...updated,createdAt:old.createdAt,updatedAt:old.updatedAt}])){try{const images=updated.images,next={...state.config,strategies:state.config.strategies.map(s=>s.id===id?{...s,images}:s)};writeVerifiedStrategyImages(next,id,images)}catch(error){alert('Não foi possível confirmar as imagens locais: '+error.message);return}closeStrategyModal();renderAll();alert('Imagens salvas e conferidas neste navegador. Nenhum dado do catálogo foi alterado.');return}if(!await persistStrategyDraft(id?state.config.strategies.map(s=>s.id===id?updated:s):[...state.config.strategies,updated]))return;closeStrategyModal();renderAll()}finally{strategyEl('strategySaveButton').disabled=false}}
     let strategyRemoteRevision=null,strategyRemoteToken='',strategyRemoteUrl='',strategyRemoteBusy=false;
-    const strategyTokenStorage='wdo.strategy.token.session.v1';
+    const strategyTokenStorage='wdo.strategy.token.session.v2',strategyLegacyTokenStorage='wdo.strategy.token.session.v1';
+    let strategyAutoPromise=null,strategyConnectionMessage='Catálogo ainda não conectado. Imagens permanecem locais.';
     function strategyCatalogPayload(items){
       return items.map(s=>{
         const ruleGroups=cleanStrategyGroups(strategyRulesOf(s));
@@ -2895,12 +2897,73 @@
       const map=new Map(local.map(s=>[s.id,s]));
       return remote.map(s=>({...s,images:(map.get(s.id)?.images||[]).filter(strategyValidImage).slice(0,3)}));
     }
-    function strategyRemoteMessage(message){strategyEl('strategyRemoteStatus').textContent=message}
-    function strategySetBusy(value){strategyRemoteBusy=value;strategyEl('strategyConnectButton').disabled=value}
+    function strategyTrustedUrl(url){return /^https:\/\/script\.google\.com\/(?:a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(url)}
+    function strategySessionToken(url){
+      if(!strategyTrustedUrl(url))return '';
+      if(strategyRemoteToken&&strategyRemoteUrl===url)return strategyRemoteToken;
+      try{
+        const raw=sessionStorage.getItem(strategyTokenStorage);
+        if(raw){const saved=JSON.parse(raw);return saved.url===url&&typeof saved.token==='string'?saved.token:''}
+        const old=sessionStorage.getItem(strategyLegacyTokenStorage);
+        if(old&&url===DEFAULT_SCRIPT_URL)return old;
+      }catch(e){}
+      return '';
+    }
+    function rememberStrategySession(url,token){
+      if(!strategyTrustedUrl(url)||!token)return;
+      strategyRemoteToken=token;strategyRemoteUrl=url;
+      try{sessionStorage.setItem(strategyTokenStorage,JSON.stringify({url,token}));sessionStorage.removeItem(strategyLegacyTokenStorage)}catch(e){}
+    }
+    function forgetStrategySession(){
+      strategyRemoteToken='';strategyRemoteRevision=null;strategyRemoteUrl='';
+      try{sessionStorage.removeItem(strategyTokenStorage);sessionStorage.removeItem(strategyLegacyTokenStorage)}catch(e){}
+    }
+    function strategyConnectionConfirmed(){return !!(strategyRemoteRevision&&strategyRemoteToken&&strategyRemoteUrl===normalizeScriptUrl(state.config.scriptUrl))}
+    function strategyRefreshConnectionUI(){
+      const connected=strategyConnectionConfirmed(),color=!strategyRemoteBusy&&connected?'text-emerald-400':'text-amber-300';
+      for(const id of ['strategyRemoteStatus','strategyDetailRemoteStatus']){
+        const el=strategyEl(id);if(!el)continue;el.textContent=strategyConnectionMessage;el.classList.remove('text-amber-300','text-emerald-400');el.classList.add(color);
+      }
+      const connect=strategyEl('strategyConnectButton'),disconnect=strategyEl('strategyDisconnectButton');
+      if(connect){connect.disabled=strategyRemoteBusy;connect.textContent=connected?'Sincronizar estratégias':'Conectar / Sincronizar estratégias'}
+      if(disconnect){disconnect.disabled=strategyRemoteBusy;disconnect.classList.toggle('hidden',!strategySessionToken(normalizeScriptUrl(state.config.scriptUrl)))}
+    }
+    function strategyRemoteMessage(message){strategyConnectionMessage=message;strategyRefreshConnectionUI()}
+    function strategySetBusy(value){strategyRemoteBusy=value;strategyRefreshConnectionUI()}
+    function disconnectStrategyCatalog(){
+      if(strategyRemoteBusy)return;
+      forgetStrategySession();strategyRemoteMessage('Catálogo desconectado. Cadastro e imagens locais preservados.');
+    }
+    function strategyConnectionError(e){
+      strategyRemoteRevision=null;if(e?.code==='STRATEGY_AUTH')forgetStrategySession();
+    }
+    async function autoConnectStrategyCatalog(){
+      if(strategyAutoPromise)return strategyAutoPromise;
+      if(strategyRemoteBusy||strategyConnectionConfirmed())return false;
+      const url=normalizeScriptUrl(state.config.scriptUrl),token=strategySessionToken(url);
+      if(!token){strategyRemoteMessage('Catálogo não conectado. Conecte uma vez nesta sessão. Imagens permanecem locais.');return false}
+      strategySetBusy(true);strategyRemoteMessage('Reconectando automaticamente ao catálogo...');
+      strategyAutoPromise=(async()=>{
+        try{
+          const baseline=strategyCatalogPayload(state.config.strategies),remote=await readRemoteStrategyCatalog(url,token);
+          if(normalizeScriptUrl(state.config.scriptUrl)!==url){strategyRemoteMessage('URL alterada. Conecte o catálogo novamente.');return false}
+          rememberStrategySession(url,token);
+          if(!remote.items.length||!strategyCatalogSame(remote.items,baseline)||!strategyCatalogSame(state.config.strategies,baseline)){
+            strategyRemoteRevision=null;strategyRemoteMessage('Catálogo divergente ou vazio. Sincronize manualmente para confirmar. Nenhum dado alterado.');return false;
+          }
+          strategyRemoteRevision=remote.revision;strategyRemoteMessage('Catálogo reconectado automaticamente · Google Sheets · imagens locais');return true;
+        }catch(e){
+          strategyConnectionError(e);strategyRemoteMessage(e?.code==='STRATEGY_AUTH'?'Token inválido ou alterado. Conecte com o token atual.':'Reconexão indisponível. Tente Sincronizar estratégias. Cadastro local preservado.');return false;
+        }finally{strategySetBusy(false)}
+      })();
+      try{return await strategyAutoPromise}finally{strategyAutoPromise=null}
+    }
     async function readRemoteStrategyCatalog(url,token,deleteCheckId){
+      if(!strategyTrustedUrl(url))throw Error('Informe a URL HTTPS /exec do Google Apps Script.');
       const u=new URL(url);u.searchParams.set('action','strategyList');u.searchParams.set('token',token);u.searchParams.set('_strategy',String(Date.now()));if(deleteCheckId)u.searchParams.set('deleteCheckId',deleteCheckId);
       let response;try{response=await fetch(u.toString(),{method:'GET',cache:'no-store',referrerPolicy:'no-referrer'})}catch(e){throw Error('Falha de comunicação com o catálogo.')}
       let json;try{json=await response.json()}catch(e){throw Error('Resposta inválida do Apps Script.')}
+      if(json?.status==='error'&&String(json.message||'').includes('Acesso ao catálogo de estratégias não autorizado.')){const error=Error('Token inválido ou alterado. Conecte com o token atual.');error.code='STRATEGY_AUTH';throw error}
       if(!response.ok||json?.status!=='success'||!Array.isArray(json.data)||typeof json.revision!=='string')throw Error(json?.status==='error'?'Acesso ou leitura do catálogo não confirmado. Confira token e implantação.':'A implantação ainda não oferece o catálogo de Estratégias v1.5.');
       return {items:json.data,revision:json.revision,deleteSupported:json.strategyDeleteSupported===true,deleteAllStatuses:json.strategyDeleteAllStatuses===true,deleteEligibility:json.deleteEligibility};
     }
@@ -2921,54 +2984,56 @@
       throw Error('Não foi possível confirmar a gravação. Não repita o envio; sincronize o catálogo.');
     }
     async function syncStrategyCatalog(){
+      if(strategyAutoPromise)await strategyAutoPromise;
       if(strategyRemoteBusy)return;
       const url=normalizeScriptUrl(state.config.scriptUrl);
-      if(!url){alert('Configure a URL do Apps Script.');return}
-      let token=strategyRemoteToken;
-      if(!token){try{token=sessionStorage.getItem(strategyTokenStorage)||''}catch(e){}}
-      if(!token){token=prompt('Cole o token WDO_STRATEGY_TOKEN das Propriedades do script. Não compartilhe esse token.');if(!token)return;token=token.trim()}
+      if(!strategyTrustedUrl(url)){alert('Configure a URL HTTPS /exec do Apps Script.');return}
+      let token=strategySessionToken(url);
+      if(!token){token=prompt('Cole o token WDO_STRATEGY_TOKEN das Propriedades do script. Não compartilhe esse token.');if(!token||!token.trim())return;token=token.trim()}
       strategySetBusy(true);strategyRemoteMessage('Lendo catálogo no Google Sheets...');strategyRemoteRevision=null;
       try{
         let remote=await readRemoteStrategyCatalog(url,token);
+        if(normalizeScriptUrl(state.config.scriptUrl)!==url)throw Error('A URL mudou. Conecte novamente.');
+        rememberStrategySession(url,token);
         if(!remote.items.length){
           if(!confirm('A aba de estratégias está vazia. Migrar as '+state.config.strategies.length+' estratégias deste navegador para o Google Sheets? As imagens continuarão locais.')){strategyRemoteMessage('Migração cancelada. Nenhum dado enviado.');return}
           remote=await postStrategyCatalog(url,token,remote.revision,state.config.strategies);
         }else if(!strategyCatalogSame(remote.items,state.config.strategies)){
           if(!confirm('O catálogo do Google Sheets difere do cadastro local. Usar o catálogo do servidor? Os metadados locais serão substituídos; imagens serão preservadas para IDs correspondentes. Cancele e exporte um backup local se necessário.')){strategyRemoteMessage('Sincronização cancelada. Cadastro local preservado.');return}
         }
-        strategyRemoteRevision=remote.revision;strategyRemoteToken=token;strategyRemoteUrl=url;
-        try{sessionStorage.setItem(strategyTokenStorage,token)}catch(e){}
+        strategyRemoteRevision=remote.revision;rememberStrategySession(url,token);
         if(storeStrategyCache(remote.items,state.config.strategies))strategyRemoteMessage('Catálogo sincronizado com Google Sheets · imagens locais');
         renderAll();
-      }catch(e){strategyRemoteRevision=null;strategyRemoteToken='';try{sessionStorage.removeItem(strategyTokenStorage)}catch(_){}strategyRemoteMessage('Catálogo não conectado.');alert(e.message)}
+      }catch(e){strategyConnectionError(e);strategyRemoteMessage('Catálogo não conectado.');alert(e.message)}
       finally{strategySetBusy(false)}
     }
     // Reconecta sem substituir o formulário em edição nem migrar catálogos automaticamente.
     async function reconnectStrategyForSave(url,baseline){
-      let token=strategyRemoteToken;
-      if(!token){try{token=sessionStorage.getItem(strategyTokenStorage)||''}catch(e){}}
+      if(!strategyTrustedUrl(url))throw Error('Informe a URL HTTPS /exec do Google Apps Script.');
+      let token=strategySessionToken(url);
       if(!token){
         const entered=prompt('Para salvar a estratégia, cole o valor de WDO_STRATEGY_TOKEN. Não compartilhe esse token.');
-        if(!entered||!entered.trim())throw Error('Conexão cancelada. O formulário permanece aberto.');
+        if(!entered||!entered.trim())throw Error('Conexão cancelada. Nenhuma alteração foi enviada.');
         token=entered.trim();
       }
       let remote;
       try{remote=await readRemoteStrategyCatalog(url,token)}
-      catch(e){strategyRemoteToken='';try{sessionStorage.removeItem(strategyTokenStorage)}catch(_){}throw Error('Não foi possível reconectar. Confira o token e tente salvar novamente. O formulário permanece aberto.')}
+      catch(e){strategyConnectionError(e);throw e}
+      if(normalizeScriptUrl(state.config.scriptUrl)===url)rememberStrategySession(url,token);
       if(!remote.items.length)throw Error('O catálogo remoto está vazio. Exporte suas imagens e faça a sincronização inicial antes de salvar. Nenhuma migração automática foi realizada.');
       if(!strategyCatalogSame(remote.items,baseline))throw Error('O catálogo remoto mudou desde a última leitura. Não será sobrescrito. Preserve as imagens em PNG e sincronize o catálogo antes de editar novamente.');
       if(normalizeScriptUrl(state.config.scriptUrl)!==url||!strategyCatalogSame(state.config.strategies,baseline))throw Error('A configuração local mudou durante a conexão. Nenhum dado enviado.');
-      strategyRemoteRevision=remote.revision;strategyRemoteToken=token;strategyRemoteUrl=url;
-      try{sessionStorage.setItem(strategyTokenStorage,token)}catch(e){}
+      strategyRemoteRevision=remote.revision;rememberStrategySession(url,token);
       return remote;
     }
     async function persistStrategyDraft(strategies){
-      if(strategyRemoteBusy)return false;
+      if(strategyAutoPromise)await strategyAutoPromise;
+      if(strategyRemoteBusy){alert('Outra ação do catálogo está em andamento. Nenhuma alteração enviada.');return false}
       const url=normalizeScriptUrl(state.config.scriptUrl);
       if(!url){alert('Configure a URL do Apps Script. O formulário permanece aberto.');return false}
       const baseline=strategyCatalogPayload(state.config.strategies);
       const needsReconnect=!strategyRemoteRevision||!strategyRemoteToken||strategyRemoteUrl!==url;
-      if(strategyRemoteUrl&&strategyRemoteUrl!==url){strategyRemoteToken='';strategyRemoteRevision=null;try{sessionStorage.removeItem(strategyTokenStorage)}catch(e){}}
+      if(strategyRemoteUrl&&strategyRemoteUrl!==url)forgetStrategySession();
       strategySetBusy(true);strategyRemoteMessage(needsReconnect?'Reconectando catálogo para salvar...':'Gravando e verificando o catálogo...');
       let attemptedWrite=false;
       try{
@@ -2981,7 +3046,7 @@
         if(!storeStrategyCache(after.items,strategies))return false;
         strategyRemoteMessage('Catálogo confirmado no Google Sheets · imagens locais');
         return true;
-      }catch(e){strategyRemoteRevision=null;strategyRemoteMessage(attemptedWrite?'Alteração não confirmada. Sincronize antes de repetir.':'Gravação não enviada. Edição preservada.');alert(e.message);return false}
+      }catch(e){strategyConnectionError(e);strategyRemoteMessage(attemptedWrite?'Alteração não confirmada. Sincronize antes de repetir.':'Gravação não enviada. Edição preservada.');alert(e.message);return false}
       finally{strategySetBusy(false)}
     }
 
@@ -2989,14 +3054,15 @@
       return '<button type="button" class="px-3 py-2 rounded-lg bg-rose-950/40 hover:bg-rose-950 border border-rose-500/40 text-rose-400 text-xs font-semibold transition" data-strategy-id="'+escapeHtml(id)+'" onclick="deleteIndividualStrategy(this.dataset.strategyId)">Excluir</button>';
     }
     async function deleteIndividualStrategy(id){
-      if(strategyRemoteBusy)return;
+      if(strategyAutoPromise)await strategyAutoPromise;
+      if(strategyRemoteBusy){alert('Outra ação do catálogo está em andamento.');return}
       const target=state.config.strategies.find(s=>s.id===id);
       if(!target){alert('Estratégia não encontrada.');return}
       if(state.config.strategies.length<=1){alert('Mantenha pelo menos uma estratégia no catálogo.');return}
       const url=normalizeScriptUrl(state.config.scriptUrl);
       if(!url){alert('Configure a URL do Apps Script.');return}
       const baseline=strategyCatalogPayload(state.config.strategies);
-      if(strategyRemoteUrl&&strategyRemoteUrl!==url){strategyRemoteToken='';strategyRemoteRevision=null;try{sessionStorage.removeItem(strategyTokenStorage)}catch(e){}}
+      if(strategyRemoteUrl&&strategyRemoteUrl!==url)forgetStrategySession();
       let attempted=false;
       strategySetBusy(true);strategyRemoteMessage('Verificando exclusão e vínculos no histórico...');
       try{
@@ -3028,7 +3094,7 @@
         renderAll();
         if(cached){strategyRemoteMessage('Exclusão confirmada no Google Sheets · Trades preservada');alert('Estratégia excluída e conferida no Google Sheets. Nenhuma operação foi alterada.')}
         else{strategyRemoteMessage('Exclusão confirmada no Sheets; cache local não confirmado.');alert('Estratégia excluída do Google Sheets, mas o cache local não foi confirmado. Sincronize antes de continuar.')}
-      }catch(e){if(attempted)strategyRemoteRevision=null;strategyRemoteMessage(attempted?'Exclusão não confirmada. Sincronize antes de repetir.':'Exclusão não enviada. Catálogo preservado.');alert(e.message)}
+      }catch(e){strategyConnectionError(e);strategyRemoteMessage(attempted?'Exclusão não confirmada. Sincronize antes de repetir.':'Exclusão não enviada. Catálogo preservado.');alert(e.message)}
       finally{strategySetBusy(false)}
     }
 
@@ -3126,7 +3192,10 @@
     }
 
     function saveScriptUrl() {
-      state.config.scriptUrl = normalizeScriptUrl(document.getElementById('settingsScriptUrl').value);
+      if(strategyRemoteBusy){alert('Conclua a ação de Estratégias antes de alterar a URL.');return}
+      const next=normalizeScriptUrl(document.getElementById('settingsScriptUrl').value);
+      if(next!==normalizeScriptUrl(state.config.scriptUrl)){forgetStrategySession();strategyRemoteMessage('URL alterada. Conecte o catálogo novamente.')}
+      state.config.scriptUrl = next;
       saveConfig();
       syncFromSheets(true);
     }
@@ -4123,6 +4192,7 @@
     function initApp() {
       renderAll();
       syncFromSheets(false);
+      autoConnectStrategyCatalog();
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
