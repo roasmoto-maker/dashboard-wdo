@@ -1260,7 +1260,7 @@
       const url = normalizeScriptUrl(state.config.scriptUrl);
       if (!url) {
         setSyncBadge('Sem URL Sheets', 'warn');
-        return;
+        return false;
       }
       const icon = document.getElementById('syncIcon');
       if (icon) icon.classList.add('animate-spin');
@@ -1302,6 +1302,7 @@
           setSyncBadge('Sheets Conectado', 'ok');
           renderAll();
           if (showToast) alert('Sincronização concluída: ' + json.data.length + ' operação(ões) na planilha.');
+          return true;
         } else {
           throw new Error(json?.message || 'Resposta inválida do Apps Script');
         }
@@ -1309,6 +1310,7 @@
         console.warn('Sync GET falhou, usando cache local:', err);
         setSyncBadge('Falha no Sync', 'warn');
         if (showToast) alert('Falha ao sincronizar: ' + err.message + '. Confira a URL e a implantação do Apps Script em Configurações.');
+        return false;
       } finally {
         if (icon) icon.classList.remove('animate-spin');
       }
@@ -2247,8 +2249,75 @@
         preview.textContent=error.message;
       }
     }
+    // Compara os valores recebidos do servidor, sem usar os valores padrão do cache local.
+    const bulkFieldAliases = {
+      "Avaliação":["Avaliação do Trade","Avaliação","Avaliacao"],
+      "Observações":["Observações","Observacoes"],
+      "Emoção":["Emoção","Emocao"],
+      "Mov Pre":["Mov Pre","MovPre","Mov Pré"],
+      "Link Youtube":["Link Youtube","LinkYoutube"],
+      "Ganho Max.":["Ganho Max.","GanhoMax"],
+      "Perda Max.":["Perda Max.","PerdaMax"],
+      "Duracao":["Duracao","Duração"],
+      "Direcao":["Direcao","Direção"]
+    };
+    function bulkAliases(key){return bulkFieldAliases[key] || [key]}
+    function bulkRowsById(rows,ids){
+      const map=new Map();
+      for(const id of ids){
+        const matches=rows.filter(row=>String(row.ID??"").trim()===String(id).trim());
+        if(matches.length!==1)throw new Error("ID ausente ou duplicado na planilha: "+id);
+        map.set(id,matches[0]);
+      }
+      return map;
+    }
+    function bulkValueMatches(key,actual,expected){
+      if(key==="Duracao"){
+        const normalized=normalizeTradeDuration(actual);
+        return normalized!==null && normalized===normalizeTradeDuration(expected);
+      }
+      if(["Contratos","Pontos","Resultado","Ganho Max.","Perda Max.","Avaliação"].includes(key)){
+        const a=diaryFilterNumber(actual),b=diaryFilterNumber(expected);
+        return a!==null && b!==null && Math.abs(a-b)<1e-9;
+      }
+      return String(actual??"")===String(expected??"");
+    }
+    function inspectBulkRows(before,after,ids,updates){
+      const changedKeys=new Set(Object.keys(updates).flatMap(bulkAliases));
+      const changesResult=Object.prototype.hasOwnProperty.call(updates,"Resultado");
+      const isClassification=key=>diaryFilterNorm(key)==="classificacao";
+      const unexpected=[];
+      let requestedMatch=true;
+      for(const id of ids){
+        const oldRow=before.get(id),newRow=after.get(id);
+        for(const [key,value] of Object.entries(updates)){
+          const aliases=bulkAliases(key).filter(k=>Object.prototype.hasOwnProperty.call(newRow,k));
+          if(!aliases.length || !aliases.every(k=>bulkValueMatches(key,newRow[k],value)))requestedMatch=false;
+        }
+        for(const key of new Set([...Object.keys(oldRow),...Object.keys(newRow)])){
+          if(changedKeys.has(key))continue;
+          if(changesResult && isClassification(key)){
+            const result=diaryFilterNumber(updates.Resultado);
+            const expected=result>0?"GAIN":result<0?"LOSS":"EMPATE";
+            if(String(newRow[key]??"").trim().toUpperCase()!==expected)requestedMatch=false;
+            continue;
+          }
+          if(JSON.stringify(oldRow[key])!==JSON.stringify(newRow[key]))unexpected.push(id+" / "+key);
+        }
+      }
+      return {requestedMatch,unexpected};
+    }
+    async function readBulkSheetRows(url){
+      const verifyUrl=new URL(url);
+      verifyUrl.searchParams.set("_bulk_verify",String(Date.now()));
+      const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});
+      const json=await response.json();
+      if(!response.ok||json?.status!=="success"||!Array.isArray(json.data))throw new Error("Não foi possível ler a planilha para verificar a edição em massa.");
+      return json.data;
+    }
     async function saveBulkEdit(){
       const button=document.getElementById("bulkEditSaveButton"),status=document.getElementById("bulkEditStatus");
+      if(button.disabled)return;
       const ids=[...bulkEditTargetIds];
       let updates;
       try { updates=getBulkUpdates(); }
@@ -2260,38 +2329,42 @@
       button.disabled=true;button.textContent="Aplicando...";
       document.getElementById("bulkEditCancelButton").disabled=true;
       document.getElementById("bulkEditPreviewButton").disabled=true;
-      status.textContent="Enviando atualização e verificando no Google Sheets...";
+      let sent=false,verified=false;
       try{
+        status.textContent="Conferindo os registros originais no Google Sheets...";
+        if(new Set(ids.map(id=>String(id).trim())).size!==ids.length)throw new Error("IDs repetidos na seleção.");
+        const before=bulkRowsById(await readBulkSheetRows(url),ids);
+        status.textContent="Enviando atualização e verificando no Google Sheets...";
+        sent=true;
         await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"bulkUpdate",ids,updates})});
-        const expectedBulkValue = (key,value) => {
-          if(key==="Duracao") return normalizeTradeDuration(value) ?? String(value??"");
-          return String(value??"");
-        };
-        const readBulkValue = (row,key) => {
-          if(key==="Avaliação") return row["Avaliação do Trade"] ?? row["Avaliação"] ?? row.Avaliacao;
-          return row[key];
-        };
-        let verified=false;
+        let lastUnexpected=[];
         for(let attempt=0;attempt<15;attempt++){
           await new Promise(resolve=>setTimeout(resolve,1000));
-          const verifyUrl=new URL(url);
-          verifyUrl.searchParams.set("_bulk_verify",String(Date.now()));
-          const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});
-          const json=await response.json();
-          if(response.ok&&json?.status==="success"&&Array.isArray(json.data)){
-            const all=ids.every(id=>{
-              const row=json.data.find(t=>String(t.ID).trim()===String(id).trim());
-              return row&&Object.entries(updates).every(([key,value])=>String(readBulkValue(row,key)??"")===expectedBulkValue(key,value));
-            });
-            if(all){verified=true;break}
-          }
+          try{
+            const after=bulkRowsById(await readBulkSheetRows(url),ids);
+            const check=inspectBulkRows(before,after,ids,updates);
+            lastUnexpected=check.unexpected;
+            if(check.requestedMatch && !check.unexpected.length){verified=true;break}
+          }catch(readError){console.warn("Falha na leitura de confirmação:",readError)}
         }
-        if(!verified)throw new Error("Não foi possível confirmar todas as alterações pela leitura da planilha. Não repita o envio ainda; sincronize o Dashboard e confira os trades selecionados.");
+        if(!verified){
+          const detail=lastUnexpected.length?" Divergências em campos não selecionados: "+lastUnexpected.slice(0,6).join(", ")+".":"";
+          throw new Error("Não foi possível confirmar todas as alterações e a preservação dos campos."+detail+" Não repita o envio; sincronize e confira os trades selecionados.");
+        }
         closeBulkEditPanel();
-        await syncFromSheets(false);
-        setSyncBadge("Edição em massa confirmada","ok");
-      }catch(error){status.textContent=error.message;setSyncBadge("Edição em massa não confirmada","warn");alert(error.message)}
-      finally{
+        const synced=await syncFromSheets(false);
+        if(synced){
+          setSyncBadge("Edição em massa confirmada","ok");
+        }else{
+          setSyncBadge("Gravação confirmada; falha no Sync","warn");
+          alert("A gravação foi confirmada na planilha, mas o Dashboard não conseguiu sincronizar. Não repita a edição; use o botão de sincronização.");
+        }
+      }catch(error){
+        const message=verified?"Gravação confirmada; falha ao atualizar o Dashboard. Sincronize sem repetir a edição.":sent?error.message:"Gravação não enviada: "+error.message;
+        status.textContent=message;
+        setSyncBadge(verified?"Gravação confirmada; falha no Sync":sent?"Edição em massa não confirmada":"Edição em massa não enviada","warn");
+        alert(message);
+      }finally{
         button.disabled=false;button.textContent="Aplicar alterações";
         document.getElementById("bulkEditCancelButton").disabled=false;
         document.getElementById("bulkEditPreviewButton").disabled=false;
