@@ -222,13 +222,20 @@
           <option value="Simulador B3">Simulador B3</option>
         </select>
 
-        <select id="filterPeriod" onchange="renderAll()" class="styled-select bg-bgElevated border border-borderSubtle text-sm rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-cyanAccent">
+        <select id="filterPeriod" onchange="setDashboardPeriod(this.value)" class="styled-select bg-bgElevated border border-borderSubtle text-sm rounded-lg px-3 py-2 text-gray-200 focus:outline-none focus:border-cyanAccent">
           <option value="30">Últimos 30 dias</option>
           <option value="7">Últimos 7 dias</option>
           <option value="90">Últimos 90 dias</option>
           <option value="ALL">Todo o período</option>
+          <option value="CUSTOM">Período personalizado</option>
         </select>
 
+        <div id="dashboardCalendarPanel" class="hidden flex-wrap items-end gap-2 border border-borderSubtle rounded-lg p-2" aria-label="Período personalizado do Dashboard">
+          <label class="text-xs text-gray-400">Data inicial<input id="dashboardDateStart" type="date" class="block bg-bgElevated border border-borderSubtle text-gray-200 rounded-lg p-2 text-xs [color-scheme:dark]" oninput="setDashboardDateDraft('start',this.value)"></label>
+          <label class="text-xs text-gray-400">Data final<input id="dashboardDateEnd" type="date" class="block bg-bgElevated border border-borderSubtle text-gray-200 rounded-lg p-2 text-xs [color-scheme:dark]" oninput="setDashboardDateDraft('end',this.value)"></label>
+          <button type="button" onclick="applyDashboardDateRange()" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs">Aplicar período</button>
+          <span id="dashboardCalendarStatus" class="text-[11px] text-gray-400" role="status"></span>
+        </div>
         <button onclick="syncFromSheets(true)" title="Sincronizar com Google Sheets" class="px-3 py-2 rounded-lg bg-bgElevated hover:bg-gray-700/60 border border-borderSubtle text-sm font-medium text-gray-200 flex items-center gap-1.5 transition">
           <svg id="syncIcon" class="w-4 h-4 text-cyanAccent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -1415,14 +1422,71 @@
       renderAll();
     }
 
+    // Intervalo inclusivo por dia de negociação no fuso do diário (São Paulo).
+    let dashboardDateRange=null,dashboardDateDraft={start:'',end:''},dashboardCalendarOpen=false,dashboardLastPeriod='30';
+    function dashboardValidDate(value){
+      if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+      const d=new Date(value+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+    }
+    function dashboardDateRangeValid(start,end){return dashboardValidDate(start)&&dashboardValidDate(end)&&start<=end}
+    function dashboardTradeDay(raw){
+      const p=tradeDateParts(raw);if(!p)return null;
+      const day=p.year+'-'+p.month+'-'+p.day;return dashboardValidDate(day)?day:null;
+    }
+    function dashboardTradeInRange(raw,range){
+      if(!range||!dashboardDateRangeValid(range.start,range.end))return false;
+      const day=dashboardTradeDay(raw);return !!day&&day>=range.start&&day<=range.end;
+    }
+    function dashboardDateLabel(day){return day.slice(8,10)+'/'+day.slice(5,7)+'/'+day.slice(0,4)}
+    function dashboardCalendarMessage(){
+      const period=document.getElementById('filterPeriod')?.value;
+      const applied=period==='CUSTOM'&&dashboardDateRange;
+      const changed=!applied||dashboardDateDraft.start!==applied.start||dashboardDateDraft.end!==applied.end;
+      return applied?'Aplicado: '+dashboardDateLabel(applied.start)+' a '+dashboardDateLabel(applied.end)+(changed?' · Alterações ainda não aplicadas.':''):'Escolha as duas datas e clique em Aplicar período.';
+    }
+    function refreshDashboardCalendar(){
+      const panel=document.getElementById('dashboardCalendarPanel'),period=document.getElementById('filterPeriod');
+      if(panel){const visible=dashboardCalendarOpen||period?.value==='CUSTOM';panel.classList.toggle('hidden',!visible);panel.classList.toggle('flex',visible)}
+      for(const [id,value] of [['dashboardDateStart',dashboardDateDraft.start],['dashboardDateEnd',dashboardDateDraft.end],['strategyDetailDateStart',dashboardDateDraft.start],['strategyDetailDateEnd',dashboardDateDraft.end]]){
+        const input=document.getElementById(id);if(input&&input.value!==value)input.value=value;
+      }
+      for(const id of ['dashboardCalendarStatus','strategyDetailCalendarStatus']){const el=document.getElementById(id);if(el)el.textContent=dashboardCalendarMessage()}
+    }
+    function setDashboardDateDraft(which,value){
+      if(which!=='start'&&which!=='end')return;
+      dashboardDateDraft={...dashboardDateDraft,[which]:value};refreshDashboardCalendar();
+    }
+    function clearDashboardDateRange(){
+      dashboardDateRange=null;dashboardDateDraft={start:'',end:''};dashboardCalendarOpen=false;
+    }
+    function setDashboardPeriod(value){
+      const period=document.getElementById('filterPeriod');if(!period||!['7','30','90','ALL','CUSTOM'].includes(value))return;
+      if(value==='CUSTOM'&&!dashboardDateRange){
+        dashboardCalendarOpen=true;period.value=dashboardLastPeriod;
+        const detail=document.getElementById('strategyDetailPeriod');if(detail)detail.value=dashboardLastPeriod;
+        refreshDashboardCalendar();
+        (detail&&state.activeTab==='strategies'?document.getElementById('strategyDetailDateStart'):document.getElementById('dashboardDateStart'))?.focus({preventScroll:true});
+        return;
+      }
+      period.value=value;dashboardLastPeriod=value;
+      if(value!=='CUSTOM')clearDashboardDateRange();else dashboardCalendarOpen=true;
+      renderAll();
+    }
+    function applyDashboardDateRange(){
+      const {start,end}=dashboardDateDraft;
+      if(!dashboardDateRangeValid(start,end)){alert('Selecione uma data inicial e uma data final válidas. A data inicial deve ser igual ou anterior à final. O filtro anterior foi preservado.');return false}
+      dashboardDateRange={start,end};setDashboardPeriod('CUSTOM');return true;
+    }
+
     function getFilteredTrades() {
       const acc = document.getElementById('filterAccount')?.value || 'ALL';
       const period = document.getElementById('filterPeriod')?.value || 'ALL';
       const now = new Date();
-      const cutoff = period !== 'ALL' ? new Date(now.getTime() - Number(period) * 86400000) : null;
+      const cutoff = ['7','30','90'].includes(period) ? new Date(now.getTime() - Number(period) * 86400000) : null;
 
       return state.trades.filter(t => {
         if (acc !== 'ALL' && (t.Conta || '') !== acc) return false;
+        if(period==='CUSTOM')return dashboardTradeInRange(t['DATA /Hora'],dashboardDateRange);
         if (cutoff) {
           const dt = new Date(String(t['DATA /Hora'] || '').replace(' ', 'T'));
           if (!isNaN(dt.getTime()) && dt < cutoff) return false;
@@ -1434,6 +1498,7 @@
     function renderAll() {
       renderNavMenu();
       populateSelectOptions();
+      refreshDashboardCalendar();
       renderKPIs();
       renderWidgets();
       renderEquityChart();
@@ -2528,14 +2593,19 @@
       if(!select)return '';
       return Array.from(select.options,o=>'<option value="'+escapeHtml(o.value)+'"'+(o.value===select.value?' selected':'')+'>'+escapeHtml(o.textContent)+'</option>').join('');
     }
+    function strategyDetailCalendarHTML(){
+      const cls='w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-200 [color-scheme:dark] focus:outline-none focus:border-cyanAccent';
+      return '<div class="border-t border-borderSubtle pt-3 space-y-2"><h4 class="text-xs font-semibold text-gray-300">Período personalizado</h4><div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[145px]"><label for="strategyDetailDateStart" class="block text-xs text-gray-400 mb-1">Data inicial</label><input type="date" id="strategyDetailDateStart" value="'+escapeHtml(dashboardDateDraft.start)+'" class="'+cls+'" oninput="setDashboardDateDraft(\'start\',this.value)"></div><div class="flex-1 min-w-[145px]"><label for="strategyDetailDateEnd" class="block text-xs text-gray-400 mb-1">Data final</label><input type="date" id="strategyDetailDateEnd" value="'+escapeHtml(dashboardDateDraft.end)+'" class="'+cls+'" oninput="setDashboardDateDraft(\'end\',this.value)"></div><button type="button" onclick="applyDashboardDateRange()" class="px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold">Aplicar período</button></div><p id="strategyDetailCalendarStatus" class="text-[11px] text-gray-400" role="status">'+escapeHtml(dashboardCalendarMessage())+'</p></div>';
+    }
     function strategyDetailFiltersHTML(count){
       const cls='styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-cyanAccent';
-      return '<section class="bg-bgMain border border-borderSubtle rounded-xl p-3 space-y-3" aria-label="Filtros de desempenho da estratégia"><div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-semibold">Filtros de desempenho</h3><p class="text-[11px] text-gray-400">Sincronizados com os filtros gerais do Dashboard.</p></div><span class="text-xs text-cyanAccent">'+count+' operação(ões) no filtro</span></div><div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[160px]"><label for="strategyDetailAccount" class="block text-xs text-gray-400 mb-1">Conta</label><select id="strategyDetailAccount" class="'+cls+'" onchange="setStrategyDetailFilters(\'account\',this.value)">'+strategyDetailFilterOptions('filterAccount')+'</select></div><div class="flex-1 min-w-[160px]"><label for="strategyDetailPeriod" class="block text-xs text-gray-400 mb-1">Período</label><select id="strategyDetailPeriod" class="'+cls+'" onchange="setStrategyDetailFilters(\'period\',this.value)">'+strategyDetailFilterOptions('filterPeriod')+'</select></div><button type="button" class="px-3 py-2 rounded-lg bg-bgElevated border border-borderSubtle text-sm text-cyanAccent hover:bg-gray-700" onclick="setStrategyDetailFilters(\'reset\')">Limpar filtros</button></div></section>';
+      return '<section class="bg-bgMain border border-borderSubtle rounded-xl p-3 space-y-3" aria-label="Filtros de desempenho da estratégia"><div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-semibold">Filtros de desempenho</h3><p class="text-[11px] text-gray-400">Sincronizados com os filtros gerais do Dashboard.</p></div><span class="text-xs text-cyanAccent">'+count+' operação(ões) no filtro</span></div><div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[160px]"><label for="strategyDetailAccount" class="block text-xs text-gray-400 mb-1">Conta</label><select id="strategyDetailAccount" class="'+cls+'" onchange="setStrategyDetailFilters(\'account\',this.value)">'+strategyDetailFilterOptions('filterAccount')+'</select></div><div class="flex-1 min-w-[160px]"><label for="strategyDetailPeriod" class="block text-xs text-gray-400 mb-1">Período</label><select id="strategyDetailPeriod" class="'+cls+'" onchange="setStrategyDetailFilters(\'period\',this.value)">'+strategyDetailFilterOptions('filterPeriod')+'</select></div><button type="button" class="px-3 py-2 rounded-lg bg-bgElevated border border-borderSubtle text-sm text-cyanAccent hover:bg-gray-700" onclick="setStrategyDetailFilters(\'reset\')">Limpar filtros</button></div>'+strategyDetailCalendarHTML()+'</section>';
     }
     function setStrategyDetailFilters(kind,value){
       const account=strategyEl('filterAccount'),period=strategyEl('filterPeriod');
       if(!account||!period)return;
-      if(kind==='reset'){account.value='ALL';period.value='ALL'}
+      if(kind==='reset'){account.value='ALL';setDashboardPeriod('ALL');return}
+      if(kind==='period'){setDashboardPeriod(value);return}
       else {
         const select=kind==='account'?account:kind==='period'?period:null;
         if(!select||!Array.from(select.options).some(o=>o.value===value))return;
@@ -3475,7 +3545,8 @@
       if (accountFilter && accountFilter.value !== 'ALL' && accountFilter.value !== tradeObj.Conta) accountFilter.value = 'ALL';
       if (periodFilter && periodFilter.value !== 'ALL') {
         const tradeDate = new Date(formattedDate.replace(' ', 'T'));
-        if (tradeDate.getTime() < Date.now() - Number(periodFilter.value) * 86400000) periodFilter.value = 'ALL';
+        const outside=periodFilter.value==='CUSTOM'?!dashboardTradeInRange(formattedDate,dashboardDateRange):tradeDate.getTime() < Date.now() - Number(periodFilter.value) * 86400000;
+        if(outside){periodFilter.value='ALL';dashboardLastPeriod='ALL';clearDashboardDateRange()}
       }
       if (search) search.value = '';
       saveTradesLocal();
