@@ -522,7 +522,7 @@
         <div id="strategyListPerformanceFilters"></div>
         <div id="strategySummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
         <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select><select id="strategySort" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select></div>
-        <p id="strategyUnregistered" class="text-xs text-amber-300"></p>
+        <div class="flex flex-wrap items-center justify-between gap-2"><p id="strategyUnregistered" class="text-xs text-amber-300"></p><button id="strategyImportOpen" type="button" onclick="openStrategyImport()" class="px-3 py-2 rounded-lg border border-cyan-500/50 bg-bgElevated text-cyanAccent text-xs font-semibold">↓ Importar setups do diário</button></div>
         <div class="flex flex-wrap justify-between items-center gap-2"><label class="flex items-center gap-2 text-xs"><input id="strategySelectAll" type="checkbox" class="accent-cyan-500" onchange="toggleAllStrategies(this.checked)"> Selecionar todas visíveis <span id="strategySelectedCount"></span></label><div class="flex flex-wrap gap-2"><select id="strategyMassAction" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg p-2 text-xs"><option value="">Ações em massa</option><option value="Ativa">Ativar</option><option value="Em Teste">Em teste</option><option value="Pausada">Pausar</option><option value="Arquivada">Arquivar</option></select><button onclick="applyStrategyMassAction()" class="px-3 py-2 rounded-lg border border-amber-500/50 text-amber-300 text-xs">Aplicar</button><button onclick="setStrategyView('cards')" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Cards</button><button onclick="setStrategyView('table')" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Tabela</button></div></div>
         <div id="strategiesGrid"></div>
       </div><div id="strategyDetailView" class="hidden bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4"></div>
@@ -980,6 +980,18 @@
   </div>
 
   <!-- MODAL 2: EDIÇÃO INDIVIDUAL DE ESTRATÉGIA -->
+  <dialog id="strategyImportDialog" aria-labelledby="strategyImportTitle" class="bg-bgCard text-gray-200 border border-borderSubtle rounded-2xl p-0" style="width:min(94vw,780px);max-height:90vh;margin:auto;overflow:auto">
+    <div class="p-4 sm:p-5 space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-borderSubtle pb-3"><div><h3 id="strategyImportTitle" class="text-base font-bold">Importar setups do diário</h3><p class="text-xs text-gray-400 mt-1">Todo o histórico do Google Sheets · todas as contas e datas</p></div><button type="button" onclick="closeStrategyImport()" aria-label="Fechar" class="px-2 py-1 rounded bg-bgElevated">✕</button></div>
+      <p class="text-xs text-gray-400">Selecione os setups que deseja cadastrar. Entrarão como Em Teste, com o nome original e sem regras, imagens ou descrição. Nenhuma operação será modificada.</p>
+      <div id="strategyImportStatus" role="status" aria-live="polite" class="text-xs text-cyanAccent"></div>
+      <div class="flex items-center justify-between gap-2"><label class="flex items-center gap-2 text-xs"><input type="checkbox" id="strategyImportAll" onchange="toggleStrategyImportAll(this.checked)" class="accent-cyan-500"> Selecionar todos elegíveis</label><span id="strategyImportCount" class="text-xs text-gray-400"></span></div>
+      <div id="strategyImportRows" class="overflow-x-auto max-h-[46vh] overflow-y-auto"></div>
+      <div class="flex flex-wrap justify-end gap-2 border-t border-borderSubtle pt-3"><button type="button" id="strategyImportRefresh" onclick="refreshStrategyImport()" class="px-3 py-2 rounded-lg bg-bgElevated border border-borderSubtle text-xs">Atualizar prévia</button><button type="button" id="strategyImportCancel" onclick="closeStrategyImport()" class="px-3 py-2 rounded-lg bg-bgElevated border border-borderSubtle text-xs">Cancelar</button><button type="button" id="strategyImportApply" onclick="applyStrategyImport()" disabled class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs disabled:opacity-40">Importar selecionados</button></div>
+    </div>
+  </dialog>
+  <style>#strategyImportDialog::backdrop{background:rgba(0,0,0,.75)}</style>
+
   <div id="strategyModal" class="fixed inset-0 z-[90] hidden bg-black/80 overflow-y-auto p-4">
     <div class="bg-bgCard border border-borderSubtle rounded-2xl w-full max-w-2xl mx-auto my-6 p-5 space-y-4">
       <div class="flex justify-between items-center border-b border-borderSubtle pb-3"><div><h3 id="strategyModalTitle" class="text-base font-bold">Nova Estratégia</h3><p class="text-xs text-gray-400">Crie regras para validar seus trades.</p></div><button onclick="closeStrategyModal()">✕</button></div>
@@ -2563,6 +2575,96 @@
     const strategyEl=id=>document.getElementById(id);
     function strategyAction(label,fn,id){return '<button type="button" class="'+strategyBtn+'" data-strategy-id="'+escapeHtml(id)+'" onclick="'+fn+'(this.dataset.strategyId)">'+escapeHtml(label)+'</button>'}
     function strategyStatus(s){return '<span class="text-[11px] '+(s.status==='Ativa'?'text-emeraldGain':s.status==='Em Teste'?'text-amber-300':'text-gray-400')+'">'+escapeHtml(s.status||'Ativa')+'</span>'}
+    // Importa somente nomes existentes em Trades, sem alterar nenhuma operação.
+    let strategyImportCandidates=[],strategyImportSelection=new Set(),strategyImportBusy=false,strategyImportUrl='',strategyImportNeedsRefresh=false;
+    function collectStrategyImportCandidates(trades,strategies){
+      const exact=new Set(strategies.map(s=>String(s.name??'').trim())),known=new Set(strategies.map(s=>strategyNameKey(s.name))),byName=new Map(),variants=new Map();
+      for(const t of trades){
+        const name=String(t.Setup??'').trim(),key=strategyNameKey(name);
+        if(!name||!key)continue;
+        if(!variants.has(key))variants.set(key,new Set());variants.get(key).add(name);
+        if(exact.has(name))continue;
+        if(!byName.has(name))byName.set(name,[]);
+        byName.get(name).push(t);
+      }
+      return [...byName].map(([name,rows])=>{
+        const key=strategyNameKey(name);
+        const reason=name.length>160?'Nome excede 160 caracteres.':known.has(key)?'Nome semelhante a um cadastro existente.':variants.get(key).size>1?'Há grafias diferentes deste setup no diário. Revise os nomes antes de importar.':'';
+        return {name,count:rows.length,accounts:[...new Set(rows.map(t=>String(t.Conta??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')),reason};
+      }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+    }
+    async function readStrategyImportTrades(url){
+      if(!strategyTrustedUrl(url))throw Error('Configure a URL HTTPS /exec do Google Apps Script.');
+      const u=new URL(url);u.searchParams.set('_strategyImport',String(Date.now()));
+      const response=await fetch(u.toString(),{method:'GET',cache:'no-store',referrerPolicy:'no-referrer'}),json=await response.json();
+      if(!response.ok||json?.status!=='success'||!Array.isArray(json.data))throw Error('Não foi possível confirmar o histórico no Google Sheets. Nenhum setup foi importado.');
+      if(normalizeScriptUrl(state.config.scriptUrl)!==url)throw Error('A URL mudou. Atualize a prévia.');
+      return json.data;
+    }
+    function strategyImportEligible(){return strategyImportCandidates.filter(c=>!c.reason)}
+    function renderStrategyImport(){
+      const eligible=strategyImportEligible(),selected=eligible.filter(c=>strategyImportSelection.has(c.name));
+      const rows=strategyEl('strategyImportRows'),all=strategyEl('strategyImportAll');
+      rows.innerHTML=strategyImportCandidates.length?'<table class="w-full text-left text-xs"><thead class="text-gray-400"><tr><th class="p-2">Selecionar</th><th class="p-2">Setup</th><th class="p-2">Trades</th><th class="p-2">Contas</th><th class="p-2">Situação</th></tr></thead><tbody>'+strategyImportCandidates.map(c=>'<tr class="border-t border-borderSubtle"><td class="p-2"><input type="checkbox" aria-label="Selecionar '+escapeHtml(c.name)+'" data-setup="'+escapeHtml(c.name)+'" onchange="toggleStrategyImportOne(this.dataset.setup,this.checked)" class="accent-cyan-500" '+(strategyImportSelection.has(c.name)&&!c.reason?'checked ':'')+(c.reason||strategyImportBusy||strategyImportNeedsRefresh?'disabled':'')+'></td><td class="p-2 break-words">'+escapeHtml(c.name)+'</td><td class="p-2">'+c.count+'</td><td class="p-2">'+escapeHtml(c.accounts.join(', ')||'—')+'</td><td class="p-2 '+(c.reason?'text-amber-300':'text-emeraldGain')+'">'+escapeHtml(c.reason||'Em Teste')+'</td></tr>').join('')+'</tbody></table>':'<p class="text-xs text-gray-400 py-3">Nenhum setup novo encontrado na prévia.</p>';
+      all.checked=eligible.length>0&&selected.length===eligible.length;all.indeterminate=selected.length>0&&selected.length<eligible.length;all.disabled=strategyImportBusy||strategyImportNeedsRefresh||!eligible.length;
+      strategyEl('strategyImportCount').textContent=selected.length+' de '+eligible.length+' elegível(is) selecionado(s)';
+      strategyEl('strategyImportApply').disabled=strategyImportBusy||strategyImportNeedsRefresh||!selected.length;
+      strategyEl('strategyImportRefresh').disabled=strategyImportBusy;strategyEl('strategyImportCancel').disabled=strategyImportBusy;
+    }
+    function toggleStrategyImportOne(name,checked){
+      if(strategyImportBusy||strategyImportNeedsRefresh||!strategyImportEligible().some(c=>c.name===name))return;
+      if(checked)strategyImportSelection.add(name);else strategyImportSelection.delete(name);renderStrategyImport();
+    }
+    function toggleStrategyImportAll(checked){if(strategyImportBusy||strategyImportNeedsRefresh)return;strategyImportSelection=new Set(checked?strategyImportEligible().map(c=>c.name):[]);renderStrategyImport()}
+    function strategyImportStatus(message){strategyEl('strategyImportStatus').textContent=message}
+    function closeStrategyImport(){if(strategyImportBusy)return;strategyEl('strategyImportDialog').close()}
+    async function openStrategyImport(){
+      if(strategyImportBusy||strategyImportNeedsRefresh&&strategyEl('strategyImportDialog').open)return;
+      const dlg=strategyEl('strategyImportDialog');if(dlg.open)return;
+      strategyImportCandidates=[];strategyImportSelection.clear();strategyImportNeedsRefresh=true;dlg.showModal();await refreshStrategyImport();
+    }
+    async function refreshStrategyImport(){
+      if(strategyImportBusy)return;
+      strategyImportBusy=true;strategyImportNeedsRefresh=true;strategyImportCandidates=[];strategyImportSelection.clear();
+      renderStrategyImport();strategyImportStatus('Consultando todo o histórico no Google Sheets...');
+      try{
+        const url=normalizeScriptUrl(state.config.scriptUrl),trades=await readStrategyImportTrades(url);
+        strategyImportCandidates=collectStrategyImportCandidates(trades,state.config.strategies);strategyImportUrl=url;strategyImportNeedsRefresh=false;
+        strategyImportStatus(strategyImportCandidates.length?'Prévia confirmada. Marque os setups que deseja cadastrar.':'Todos os setups do histórico já estão cadastrados (ou não há setups preenchidos).');
+      }catch(e){strategyImportStatus('Falha na leitura: '+e.message)}
+      finally{strategyImportBusy=false;renderStrategyImport()}
+    }
+    function buildStrategyImportItems(names,candidates,strategies,now,idFactory){
+      const items=[],seen=new Set(strategies.map(s=>s.id));
+      for(const name of names){
+        if(!candidates.some(c=>c.name===name&&!c.reason))throw Error('A prévia mudou. Atualize antes de importar.');
+        const error=validateStrategyName(name,null,[...strategies,...items]);if(error)throw Error(error+' '+name);
+        const id=idFactory();if(seen.has(id))throw Error('Não foi possível gerar um ID único.');seen.add(id);
+        items.push({id,name,status:'Em Teste',window:'',description:'',ruleGroups:[],rules:'',images:[],videos:[],createdAt:now,updatedAt:now});
+      }
+      return items;
+    }
+    async function applyStrategyImport(){
+      if(strategyImportBusy||strategyImportNeedsRefresh)return;
+      const names=[...strategyImportSelection];if(!names.length)return;
+      if(!confirm('Cadastrar '+names.length+' setup(s) como Em Teste? Nenhuma operação será alterada.'))return;
+      strategyImportBusy=true;renderStrategyImport();strategyImportStatus('Conferindo o histórico e o catálogo antes da gravação...');
+      try{
+        if(strategyAutoPromise)await strategyAutoPromise;
+        if(strategyRemoteBusy)throw Error('Outra ação do catálogo está em andamento.');
+        const url=normalizeScriptUrl(state.config.scriptUrl);
+        if(url!==strategyImportUrl)throw Error('A URL mudou. Atualize a prévia.');
+        const trades=await readStrategyImportTrades(url);
+        const candidates=collectStrategyImportCandidates(trades,state.config.strategies);
+        const now=new Date().toISOString(),items=buildStrategyImportItems(names,candidates,state.config.strategies,now,()=> 'strat-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2)));
+        if(!await persistStrategyDraft([...state.config.strategies,...items])){
+          strategyImportNeedsRefresh=true;strategyImportStatus('Importação não confirmada. Sincronize o catálogo antes de repetir; depois atualize a prévia.');return;
+        }
+        strategyImportSelection.clear();strategyImportCandidates=collectStrategyImportCandidates(trades,state.config.strategies);renderAll();strategyImportStatus(items.length+' estratégia(s) importada(s) e confirmada(s) no Google Sheets. Nenhuma operação foi alterada.');
+      }catch(e){strategyImportNeedsRefresh=true;strategyImportStatus(e.message)}
+      finally{strategyImportBusy=false;renderStrategyImport()}
+    }
+
     function strategyEntries(){const rows=getFilteredTrades();return state.config.strategies.map(s=>({s,rows:rows.filter(t=>String(t.Setup??'').trim()===String(s.name).trim())})).map(e=>({...e,m:strategyMetrics(e.rows)}))}
     function strategyCard(k,v,cls=''){return '<div class="bg-bgMain border border-borderSubtle rounded-lg p-3"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><strong class="block mt-1 '+cls+'">'+escapeHtml(v)+'</strong></div>'}
     function renderStrategiesGrid(){
@@ -4220,6 +4322,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('DOMContentLoaded',()=>strategyEl('strategyImportDialog')?.addEventListener('cancel',e=>{if(strategyImportBusy)e.preventDefault()}));
     window.addEventListener('online',()=>autoConnectStrategyCatalog(true));
     window.addEventListener('pageshow',event=>{if(event.persisted)autoConnectStrategyCatalog(true)});
   </script>
