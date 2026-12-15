@@ -1421,6 +1421,7 @@
       if (target) target.classList.remove('hidden');
       renderNavMenu();
       renderAll();
+      if(tabId==='strategies')autoConnectStrategyCatalog();
     }
 
     // Intervalo inclusivo por dia de negociação no fuso do diário (São Paulo).
@@ -2629,7 +2630,7 @@
       const pane=(k,v)=>'<div class="bg-bgMain border border-borderSubtle rounded-xl p-4 space-y-2"><h3 class="font-semibold text-sm">'+k+'</h3>'+v+'</div>';
       const empty='<p class="text-xs text-gray-400">Nenhum registro cadastrado.</p>';
       const history=rows.map(t=>'<tr class="border-t border-borderSubtle">'+[t.ID,formatTradeDateTime(t['DATA /Hora']),t.Conta,t.Direcao,t.Duracao,diaryClassification(t),strategyMoney(diaryFilterNumber(t.diaryRawResult??t.Resultado))].map(v=>'<td class="p-2">'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');
-      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<p id="strategyDetailRemoteStatus" role="status" class="text-xs text-amber-300"></p>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
+      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="strategyDetailConnectButton" onclick="syncStrategyCatalog()" class="'+strategyBtn+'">Conectar / Sincronizar estratégias</button><button type="button" id="strategyDetailDisconnectButton" onclick="disconnectStrategyCatalog()" class="hidden '+strategyBtn+'">Desconectar</button><span id="strategyDetailRemoteStatus" role="status" aria-live="polite" class="text-xs text-amber-300"></span></div>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
       strategyRefreshConnectionUI();
     }
     function openStrategyEditorModal(id,copy=null){
@@ -2884,7 +2885,7 @@
     async function saveIndividualStrategy(e){e.preventDefault();if(strategyImagesPending||strategyRemoteBusy)return;const id=strategyEl('stratId').value,name=strategyEl('stratName').value.trim(),status=strategyEl('stratStatus').value,error=validateStrategyName(name,id,state.config.strategies);if(error){alert(error);return}if(!strategyStatuses.includes(status)){alert('Status inválido.');return}let groups,videos;try{groups=cleanStrategyGroups(strategyDraftGroups);videos=strategyDraftVideos.map(v=>v.trim()).filter(Boolean).map(v=>{const url=strategyVideoUrl(v);if(!url)throw Error('Informe um link válido do YouTube.');return url})}catch(e){alert(e.message);return}const old=id?state.config.strategies.find(x=>x.id===id):null,now=new Date().toISOString(),updated={...old,id:id||('strat-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))),name,status,window:strategyEl('stratWindow').value.trim(),description:strategyEl('stratDescription').value.trim(),ruleGroups:groups,rules:groups.map(g=>g.title+': '+g.rules.join('; ')).join('\n'),images:[...strategyDraftImages],videos,createdAt:old?.createdAt||now,updatedAt:now};strategyEl('strategySaveButton').disabled=true;try{if(old&&strategyCatalogSame([old],[{...updated,createdAt:old.createdAt,updatedAt:old.updatedAt}])){try{const images=updated.images,next={...state.config,strategies:state.config.strategies.map(s=>s.id===id?{...s,images}:s)};writeVerifiedStrategyImages(next,id,images)}catch(error){alert('Não foi possível confirmar as imagens locais: '+error.message);return}closeStrategyModal();renderAll();alert('Imagens salvas e conferidas neste navegador. Nenhum dado do catálogo foi alterado.');return}if(!await persistStrategyDraft(id?state.config.strategies.map(s=>s.id===id?updated:s):[...state.config.strategies,updated]))return;closeStrategyModal();renderAll()}finally{strategyEl('strategySaveButton').disabled=false}}
     let strategyRemoteRevision=null,strategyRemoteToken='',strategyRemoteUrl='',strategyRemoteBusy=false;
     const strategyTokenStorage='wdo.strategy.token.session.v2',strategyLegacyTokenStorage='wdo.strategy.token.session.v1';
-    let strategyAutoPromise=null,strategyConnectionMessage='Catálogo ainda não conectado. Imagens permanecem locais.';
+    let strategyAutoPromise=null,strategyAutoLastAttempt=null,strategyConnectionMessage='Catálogo ainda não conectado. Imagens permanecem locais.';
     function strategyCatalogPayload(items){
       return items.map(s=>{
         const ruleGroups=cleanStrategyGroups(strategyRulesOf(s));
@@ -2924,9 +2925,13 @@
       for(const id of ['strategyRemoteStatus','strategyDetailRemoteStatus']){
         const el=strategyEl(id);if(!el)continue;el.textContent=strategyConnectionMessage;el.classList.remove('text-amber-300','text-emerald-400');el.classList.add(color);
       }
-      const connect=strategyEl('strategyConnectButton'),disconnect=strategyEl('strategyDisconnectButton');
-      if(connect){connect.disabled=strategyRemoteBusy;connect.textContent=connected?'Sincronizar estratégias':'Conectar / Sincronizar estratégias'}
-      if(disconnect){disconnect.disabled=strategyRemoteBusy;disconnect.classList.toggle('hidden',!strategySessionToken(normalizeScriptUrl(state.config.scriptUrl)))}
+      const hasToken=!!strategySessionToken(normalizeScriptUrl(state.config.scriptUrl));
+      for(const id of ['strategyConnectButton','strategyDetailConnectButton']){
+        const connect=strategyEl(id);if(connect){connect.disabled=strategyRemoteBusy;connect.textContent=connected?'Sincronizar estratégias':'Conectar / Sincronizar estratégias'}
+      }
+      for(const id of ['strategyDisconnectButton','strategyDetailDisconnectButton']){
+        const disconnect=strategyEl(id);if(disconnect){disconnect.disabled=strategyRemoteBusy;disconnect.classList.toggle('hidden',!hasToken)}
+      }
     }
     function strategyRemoteMessage(message){strategyConnectionMessage=message;strategyRefreshConnectionUI()}
     function strategySetBusy(value){strategyRemoteBusy=value;strategyRefreshConnectionUI()}
@@ -2937,11 +2942,13 @@
     function strategyConnectionError(e){
       strategyRemoteRevision=null;if(e?.code==='STRATEGY_AUTH')forgetStrategySession();
     }
-    async function autoConnectStrategyCatalog(){
+    async function autoConnectStrategyCatalog(force=false){
       if(strategyAutoPromise)return strategyAutoPromise;
       if(strategyRemoteBusy||strategyConnectionConfirmed())return false;
       const url=normalizeScriptUrl(state.config.scriptUrl),token=strategySessionToken(url);
       if(!token){strategyRemoteMessage('Catálogo não conectado. Conecte uma vez nesta sessão. Imagens permanecem locais.');return false}
+      if(!force&&strategyAutoLastAttempt!==null&&Date.now()-strategyAutoLastAttempt<10000)return false;
+      strategyAutoLastAttempt=Date.now();
       strategySetBusy(true);strategyRemoteMessage('Reconectando automaticamente ao catálogo...');
       strategyAutoPromise=(async()=>{
         try{
@@ -3026,6 +3033,26 @@
       strategyRemoteRevision=remote.revision;rememberStrategySession(url,token);
       return remote;
     }
+    // Renova uma credencial rejeitada, antes de qualquer gravação.
+    async function readStrategyForMutation(url,baseline,needsReconnect,deleteCheckId){
+      if(!strategyTrustedUrl(url))throw Error('Informe a URL HTTPS /exec do Google Apps Script.');
+      let before;
+      try{
+        before=needsReconnect?await reconnectStrategyForSave(url,baseline):await readRemoteStrategyCatalog(url,strategyRemoteToken);
+      }catch(e){
+        if(e?.code!=='STRATEGY_AUTH')throw e;
+        forgetStrategySession();
+        before=await reconnectStrategyForSave(url,baseline);
+      }
+      if(before.revision!==strategyRemoteRevision||!strategyCatalogSame(before.items,baseline))throw Error('Catálogo alterado em outra sessão. Nenhum dado enviado. Sincronize antes de editar novamente.');
+      if(normalizeScriptUrl(state.config.scriptUrl)!==url||!strategyCatalogSame(state.config.strategies,baseline))throw Error('A configuração local mudou. Nenhum dado enviado.');
+      if(deleteCheckId){
+        const checked=await readRemoteStrategyCatalog(url,strategyRemoteToken,deleteCheckId);
+        if(checked.revision!==before.revision||!strategyCatalogSame(checked.items,baseline))throw Error('O catálogo mudou. Nenhuma exclusão enviada. Sincronize antes de excluir.');
+        return checked;
+      }
+      return before;
+    }
     async function persistStrategyDraft(strategies){
       if(strategyAutoPromise)await strategyAutoPromise;
       if(strategyRemoteBusy){alert('Outra ação do catálogo está em andamento. Nenhuma alteração enviada.');return false}
@@ -3037,9 +3064,7 @@
       strategySetBusy(true);strategyRemoteMessage(needsReconnect?'Reconectando catálogo para salvar...':'Gravando e verificando o catálogo...');
       let attemptedWrite=false;
       try{
-        const before=needsReconnect?await reconnectStrategyForSave(url,baseline):await readRemoteStrategyCatalog(url,strategyRemoteToken);
-        if(before.revision!==strategyRemoteRevision||!strategyCatalogSame(before.items,baseline))throw Error('Catálogo alterado em outra sessão. Nenhum dado enviado. Sincronize antes de editar novamente.');
-        if(normalizeScriptUrl(state.config.scriptUrl)!==url||!strategyCatalogSame(state.config.strategies,baseline))throw Error('A configuração local mudou. Nenhum dado enviado.');
+        const before=await readStrategyForMutation(url,baseline,needsReconnect);
         let after=before;
         if(!strategyCatalogSame(before.items,strategies)){attemptedWrite=true;after=await postStrategyCatalog(url,strategyRemoteToken,before.revision,strategies)}
         strategyRemoteRevision=after.revision;
@@ -3066,8 +3091,7 @@
       let attempted=false;
       strategySetBusy(true);strategyRemoteMessage('Verificando exclusão e vínculos no histórico...');
       try{
-        if(!strategyRemoteRevision||!strategyRemoteToken||strategyRemoteUrl!==url)await reconnectStrategyForSave(url,baseline);
-        const before=await readRemoteStrategyCatalog(url,strategyRemoteToken,id);
+        const before=await readStrategyForMutation(url,baseline,!strategyConnectionConfirmed(),id);
         if(!before.deleteSupported)throw Error('Para excluir estratégias, atualize e implante o Código.gs v1.7.');
         if(target.status!=='Arquivada'&&!before.deleteAllStatuses)throw Error('Para excluir sem arquivar antes, atualize e implante o Código.gs v1.7.');
         if(before.revision!==strategyRemoteRevision||!strategyCatalogSame(before.items,baseline))throw Error('O catálogo mudou. Sincronize antes de excluir.');
@@ -4196,6 +4220,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', initApp);
+    window.addEventListener('online',()=>autoConnectStrategyCatalog(true));
+    window.addEventListener('pageshow',event=>{if(event.persisted)autoConnectStrategyCatalog(true)});
   </script>
 
   <!-- IMPORTAÇÃO DE HISTÓRICO CSV -->
