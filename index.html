@@ -1002,15 +1002,39 @@
           <button id="strategyViewerClose" type="button" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs" onclick="closeStrategyImageViewer()">Fechar ✕</button>
         </div>
       </div>
+      <div id="strategyAnnotationToolbar" class="flex flex-wrap items-center gap-2 border-b border-borderSubtle px-3 py-2 text-xs">
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Ferramentas de anotação">
+          <button type="button" data-annotation-tool="pan" aria-pressed="true" onclick="setStrategyAnnotationTool('pan')" class="strategy-annotation-btn">Mover</button>
+          <button type="button" data-annotation-tool="line" aria-pressed="false" onclick="setStrategyAnnotationTool('line')" class="strategy-annotation-btn">Linha</button>
+          <button type="button" data-annotation-tool="arrow" aria-pressed="false" onclick="setStrategyAnnotationTool('arrow')" class="strategy-annotation-btn">Seta</button>
+          <button type="button" data-annotation-tool="text" aria-pressed="false" onclick="setStrategyAnnotationTool('text')" class="strategy-annotation-btn">Texto</button>
+          <button type="button" data-annotation-tool="highlight" aria-pressed="false" onclick="setStrategyAnnotationTool('highlight')" class="strategy-annotation-btn">Marca-texto</button>
+        </div>
+        <label class="flex items-center gap-1">Cor <input id="strategyAnnotationColor" type="color" value="#ef4444" class="w-8 h-8 cursor-pointer bg-transparent" aria-label="Cor da anotação"></label>
+        <label class="flex items-center gap-1">Traço <select id="strategyAnnotationWidth" class="strategy-annotation-btn"><option value="2">2 px</option><option value="4" selected>4 px</option><option value="8">8 px</option><option value="16">16 px</option></select></label>
+        <label class="flex items-center gap-1">Fonte <select id="strategyAnnotationFont" class="strategy-annotation-btn"><option value="16">16 px</option><option value="24" selected>24 px</option><option value="36">36 px</option><option value="48">48 px</option></select></label>
+        <input id="strategyAnnotationText" type="text" maxlength="160" placeholder="Digite o texto e clique na imagem" aria-label="Texto da anotação" class="hidden strategy-annotation-btn flex-1 min-w-[180px]">
+        <div class="flex flex-wrap gap-1">
+          <button id="strategyAnnotationUndo" type="button" class="strategy-annotation-btn" onclick="undoStrategyAnnotation()">Desfazer</button>
+          <button id="strategyAnnotationRedo" type="button" class="strategy-annotation-btn" onclick="redoStrategyAnnotation()">Refazer</button>
+          <button id="strategyAnnotationClear" type="button" class="strategy-annotation-btn" onclick="clearStrategyAnnotations()">Limpar</button>
+          <button id="strategyAnnotationExport" type="button" class="strategy-annotation-btn" onclick="exportStrategyAnnotation()">Baixar PNG</button>
+          <button id="strategyAnnotationSave" type="button" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs" onclick="saveStrategyAnnotation()">Salvar imagem</button>
+        </div>
+        <span id="strategyAnnotationStatus" class="text-gray-400" role="status" aria-live="polite">Anotações locais</span>
+      </div>
       <div id="strategyViewerStage" tabindex="0" aria-label="Imagem ampliada; use a rolagem para navegar" style="flex:1;min-height:0;overflow:auto;background:#080d17;overscroll-behavior:contain;touch-action:pan-x pan-y">
         <div id="strategyViewerCanvas" style="display:flex;align-items:center;justify-content:center;min-width:100%;min-height:100%;box-sizing:border-box">
-          <img id="strategyViewerImage" alt="Imagem de referência ampliada" draggable="false" style="display:block;max-width:none;max-height:none;flex:none;user-select:none">
+          <div id="strategyAnnotationSurface" style="position:relative;flex:none;line-height:0">
+            <img id="strategyViewerImage" alt="Imagem de referência ampliada" draggable="false" style="display:block;max-width:none;max-height:none;flex:none;user-select:none">
+            <canvas id="strategyAnnotationCanvas" aria-label="Área de anotação da imagem" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;touch-action:none"></canvas>
+          </div>
         </div>
       </div>
-      <p class="px-3 py-2 text-xs text-gray-400 border-t border-borderSubtle">Use + e −, a roda do mouse ou os botões. Arraste com o mouse para navegar quando ampliada; no celular, deslize. Esc fecha.</p>
+      <p class="px-3 py-2 text-xs text-gray-400 border-t border-borderSubtle">Use Mover para navegar; Linha, Seta e Marca-texto: clique e arraste. Texto: digite e clique. Zoom pela roda ou botões. Esc fecha. Salvar substitui a imagem local; Baixar PNG exporta uma cópia.</p>
     </div>
   </dialog>
-  <style>#strategyImageViewer::backdrop{background:rgba(0,0,0,.88)}#strategyImageViewer button:disabled{opacity:.35;cursor:not-allowed}</style>
+  <style>#strategyImageViewer::backdrop{background:rgba(0,0,0,.88)}#strategyImageViewer button:disabled{opacity:.35;cursor:not-allowed}#strategyImageViewer .strategy-annotation-btn{padding:6px 9px;border-radius:7px;border:1px solid #334155;background:#172033;color:#e2e8f0;font-size:12px}#strategyImageViewer button[data-annotation-tool][aria-pressed="true"]{border-color:#22d3ee;color:#67e8f9;background:#164e63}#strategyImageViewer .strategy-annotation-btn:focus-visible{outline:2px solid #22d3ee}</style>
 
   <!-- MODAL 3: EDITAR RISCO & META -->
   <div id="riskModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
@@ -2520,7 +2544,7 @@
     function removeStrategyRule(i,j){strategyDraftGroups[i].rules.splice(j,1);renderStrategyRuleGroups()}
     function renderStrategyVideos(){strategyEl('strategyVideos').innerHTML=strategyDraftVideos.map((v,i)=>'<div class="flex gap-2"><input type="url" aria-label="Link YouTube" placeholder="https://www.youtube.com/..." class="flex-1 min-w-0 bg-bgElevated border border-borderSubtle rounded-lg p-2 text-xs" value="'+escapeHtml(v)+'" oninput="strategyDraftVideos['+i+']=this.value"><button type="button" class="text-roseLoss text-xs" onclick="strategyDraftVideos.splice('+i+',1);renderStrategyVideos()">Remover</button></div>').join('')}
     function addStrategyVideo(){strategyDraftVideos.push('');renderStrategyVideos()}
-    // Visualizador local: não altera catálogo, imagens ou operações.
+    // Visualizador e editor local: não altera o catálogo remoto nem as operações.
     let strategyViewerItems=[],strategyViewerIndex=0,strategyViewerScale=1,strategyViewerFit=1,strategyViewerReady=false,strategyViewerReturnFocus=null,strategyViewerDrag=null,strategyViewerSerial=0;
     function strategyImageThumbnail(src,i,source){
       if(!strategyValidImage(src))return '';
@@ -2536,21 +2560,22 @@
       const dlg=strategyEl('strategyImageViewer');
       if(!dlg||typeof dlg.showModal!=='function'){alert('Seu navegador não oferece o visualizador. Atualize o navegador.');return}
       strategyViewerItems=items.slice();strategyViewerIndex=index;strategyViewerReturnFocus=trigger;
+      strategyAnnotationSource=source;strategyAnnotationId=strategy?.id||null;strategyAnnotationSession=strategyEditorSession;
       strategyEl('strategyViewerTitle').textContent=strategy?.name||'Imagem de referência';
       if(!dlg.open)dlg.showModal();
       showStrategyViewerImage();strategyEl('strategyViewerClose').focus();
     }
     function showStrategyViewerImage(){
-      strategyViewerReady=false;strategyViewerScale=1;
+      strategyViewerReady=false;strategyViewerScale=1;resetStrategyAnnotation();
       const img=strategyEl('strategyViewerImage'),serial=++strategyViewerSerial;
       strategyEl('strategyViewerCount').textContent='Imagem '+(strategyViewerIndex+1)+' de '+strategyViewerItems.length;
       strategyEl('strategyViewerPrev').disabled=strategyViewerIndex===0;
       strategyEl('strategyViewerNext').disabled=strategyViewerIndex===strategyViewerItems.length-1;
       img.style.width='0px';img.style.height='0px';
-      img.onload=()=>{if(serial!==strategyViewerSerial||!strategyEl('strategyImageViewer').open)return;strategyViewerReady=true;fitStrategyImage()};
+      img.onload=()=>{if(serial!==strategyViewerSerial||!strategyEl('strategyImageViewer').open)return;strategyViewerReady=true;fitStrategyImage();prepareStrategyAnnotationCanvas()};
       img.onerror=()=>{if(serial===strategyViewerSerial)strategyEl('strategyViewerCount').textContent='Não foi possível abrir a imagem.'};
       img.src=strategyViewerItems[strategyViewerIndex];
-      if(img.complete&&img.naturalWidth&&img.naturalHeight){strategyViewerReady=true;fitStrategyImage()}
+      if(img.complete&&img.naturalWidth&&img.naturalHeight){strategyViewerReady=true;fitStrategyImage();prepareStrategyAnnotationCanvas()}
     }
     function renderStrategyViewerSize(){
       if(!strategyViewerReady)return;
@@ -2558,7 +2583,7 @@
       const w=Math.round(img.naturalWidth*strategyViewerFit*strategyViewerScale),h=Math.round(img.naturalHeight*strategyViewerFit*strategyViewerScale);
       img.style.width=w+'px';img.style.height=h+'px';
       canvas.style.width=Math.max(stage.clientWidth,w+16)+'px';canvas.style.height=Math.max(stage.clientHeight,h+16)+'px';
-      stage.style.cursor=strategyViewerScale>1?'grab':'default';
+      stage.style.cursor=strategyAnnotationTool==='pan'?(strategyViewerScale>1?'grab':'default'):'crosshair';
       strategyEl('strategyViewerZoom').textContent=Math.round(strategyViewerScale*100)+'%';
       strategyEl('strategyViewerMinus').disabled=strategyViewerScale<=1;strategyEl('strategyViewerPlus').disabled=strategyViewerScale>=5;
     }
@@ -2577,21 +2602,146 @@
       stage.scrollLeft=cx*img.offsetWidth+(canvas.offsetWidth-img.offsetWidth)/2-stage.clientWidth/2;
       stage.scrollTop=cy*img.offsetHeight+(canvas.offsetHeight-img.offsetHeight)/2-stage.clientHeight/2;
     }
-    function stepStrategyImage(delta){const next=strategyViewerIndex+delta;if(next>=0&&next<strategyViewerItems.length){strategyViewerIndex=next;showStrategyViewerImage()}}
-    function closeStrategyImageViewer(){const dlg=strategyEl('strategyImageViewer');if(dlg?.open)dlg.close()}
+    function stepStrategyImage(delta){const next=strategyViewerIndex+delta;if(next>=0&&next<strategyViewerItems.length&&canLeaveStrategyAnnotation()){strategyViewerIndex=next;showStrategyViewerImage()}}
+    function closeStrategyImageViewer(){const dlg=strategyEl('strategyImageViewer');if(dlg?.open&&canLeaveStrategyAnnotation())dlg.close()}
     function initStrategyImageViewer(){
       const dlg=strategyEl('strategyImageViewer'),stage=strategyEl('strategyViewerStage'),img=strategyEl('strategyViewerImage');
       if(!dlg||dlg.dataset.ready)return;dlg.dataset.ready='1';
-      dlg.addEventListener('close',()=>{if(dlg.open)return;strategyViewerSerial++;strategyViewerReady=false;strategyViewerDrag=null;strategyViewerItems=[];img.removeAttribute('src');if(strategyViewerReturnFocus?.isConnected)strategyViewerReturnFocus.focus();strategyViewerReturnFocus=null});
+      dlg.addEventListener('cancel',e=>{e.preventDefault();closeStrategyImageViewer()});
+      initStrategyAnnotationEvents();
+      dlg.addEventListener('close',()=>{if(dlg.open)return;resetStrategyAnnotation();strategyViewerSerial++;strategyViewerReady=false;strategyViewerDrag=null;strategyViewerItems=[];img.removeAttribute('src');if(strategyViewerReturnFocus?.isConnected)strategyViewerReturnFocus.focus();strategyViewerReturnFocus=null});
       dlg.addEventListener('click',e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeStrategyImageViewer()}});
-      dlg.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='='){e.preventDefault();zoomStrategyImage(.25)}else if(e.key==='-'){e.preventDefault();zoomStrategyImage(-.25)}else if(e.key==='0'){e.preventDefault();fitStrategyImage()}else if(e.key==='ArrowLeft'&&e.target!==stage){e.preventDefault();stepStrategyImage(-1)}else if(e.key==='ArrowRight'&&e.target!==stage){e.preventDefault();stepStrategyImage(1)}});
+      dlg.addEventListener('keydown',e=>{if(e.target.closest?.('input,select,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();if(e.shiftKey)redoStrategyAnnotation();else undoStrategyAnnotation();return}if(e.key==='+'||e.key==='='){e.preventDefault();zoomStrategyImage(.25)}else if(e.key==='-'){e.preventDefault();zoomStrategyImage(-.25)}else if(e.key==='0'){e.preventDefault();fitStrategyImage()}else if(e.key==='ArrowLeft'&&e.target!==stage){e.preventDefault();stepStrategyImage(-1)}else if(e.key==='ArrowRight'&&e.target!==stage){e.preventDefault();stepStrategyImage(1)}});
       stage.addEventListener('wheel',e=>{if(!strategyViewerReady||e.ctrlKey||e.metaKey)return;e.preventDefault();zoomStrategyImage(e.deltaY<0?.25:-.25)},{passive:false});
-      stage.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||strategyViewerScale<=1||e.target!==img)return;strategyViewerDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';e.preventDefault()});
+      stage.addEventListener('pointerdown',e=>{if(strategyAnnotationTool!=='pan'||e.pointerType!=='mouse'||e.button!==0||strategyViewerScale<=1||e.target!==img)return;strategyViewerDrag={id:e.pointerId,x:e.clientX,y:e.clientY,left:stage.scrollLeft,top:stage.scrollTop};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing';e.preventDefault()});
       stage.addEventListener('pointermove',e=>{const d=strategyViewerDrag;if(!d||d.id!==e.pointerId)return;stage.scrollLeft=d.left+d.x-e.clientX;stage.scrollTop=d.top+d.y-e.clientY});
       const stop=e=>{if(strategyViewerDrag?.id===e.pointerId){strategyViewerDrag=null;stage.style.cursor=strategyViewerScale>1?'grab':'default'}};
       stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
       window.addEventListener('resize',()=>{if(dlg.open&&strategyViewerReady)fitStrategyImage()});
     }
+    let strategyAnnotationSource='',strategyAnnotationId=null,strategyAnnotationSession=0,strategyAnnotationTool='pan',strategyAnnotationHistory=[[]],strategyAnnotationCursor=0,strategyAnnotationGesture=null,strategyAnnotationSaving=false;
+    const strategyAnnotationCurrent=()=>strategyAnnotationHistory[strategyAnnotationCursor];
+    const strategyAnnotationDirty=()=>strategyAnnotationCurrent().length>0;
+    function resetStrategyAnnotation(){
+      strategyAnnotationHistory=[[]];strategyAnnotationCursor=0;strategyAnnotationGesture=null;strategyAnnotationSaving=false;
+      const c=strategyEl('strategyAnnotationCanvas');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);
+      setStrategyAnnotationTool('pan');updateStrategyAnnotationControls();
+    }
+    function setStrategyAnnotationTool(tool){
+      if(!['pan','line','arrow','text','highlight'].includes(tool)||strategyAnnotationSaving)return;
+      strategyAnnotationTool=tool;strategyAnnotationGesture=null;
+      const canvas=strategyEl('strategyAnnotationCanvas'),stage=strategyEl('strategyViewerStage');
+      canvas.style.pointerEvents=tool==='pan'?'none':'auto';canvas.style.cursor=tool==='text'?'text':'crosshair';
+      stage.style.touchAction=tool==='pan'?'pan-x pan-y':'none';
+      stage.style.cursor=tool==='pan'?(strategyViewerScale>1?'grab':'default'):'crosshair';
+      strategyEl('strategyAnnotationText').classList.toggle('hidden',tool!=='text');
+      for(const b of strategyEl('strategyAnnotationToolbar').querySelectorAll('[data-annotation-tool]'))b.setAttribute('aria-pressed',String(b.dataset.annotationTool===tool));
+      redrawStrategyAnnotations();if(tool==='text')strategyEl('strategyAnnotationText').focus();
+    }
+    function updateStrategyAnnotationControls(message){
+      strategyEl('strategyAnnotationUndo').disabled=strategyAnnotationSaving||strategyAnnotationCursor===0;
+      strategyEl('strategyAnnotationRedo').disabled=strategyAnnotationSaving||strategyAnnotationCursor>=strategyAnnotationHistory.length-1;
+      strategyEl('strategyAnnotationClear').disabled=strategyAnnotationSaving||!strategyAnnotationDirty();
+      strategyEl('strategyAnnotationSave').disabled=strategyAnnotationSaving||!strategyViewerReady||!strategyAnnotationDirty();
+      strategyEl('strategyAnnotationExport').disabled=strategyAnnotationSaving||!strategyViewerReady;
+      strategyEl('strategyAnnotationStatus').textContent=message||(strategyAnnotationDirty()?'Alterações não salvas':'Anotações locais');
+    }
+    function prepareStrategyAnnotationCanvas(){
+      const img=strategyEl('strategyViewerImage'),c=strategyEl('strategyAnnotationCanvas');
+      c.width=img.naturalWidth;c.height=img.naturalHeight;redrawStrategyAnnotations();updateStrategyAnnotationControls();
+    }
+    function strategyAnnotationPoint(rect,w,h,x,y){
+      return {x:Math.max(0,Math.min(w,(x-rect.left)*w/Math.max(1,rect.width))),y:Math.max(0,Math.min(h,(y-rect.top)*h/Math.max(1,rect.height)))};
+    }
+    function paintStrategyAnnotation(ctx,a){
+      ctx.save();ctx.strokeStyle=a.color;ctx.fillStyle=a.color;ctx.lineWidth=a.width;ctx.lineCap='round';ctx.lineJoin='round';
+      if(a.tool==='text'){
+        ctx.font='bold '+a.font+'px sans-serif';ctx.textBaseline='top';ctx.fillText(a.text,a.start.x,a.start.y);
+      }else if(a.tool==='highlight'){
+        ctx.globalAlpha=.30;ctx.lineWidth=Math.max(12,a.width*5);ctx.beginPath();ctx.moveTo(a.start.x,a.start.y);ctx.lineTo(a.end.x,a.end.y);ctx.stroke();
+      }else{
+        ctx.beginPath();ctx.moveTo(a.start.x,a.start.y);ctx.lineTo(a.end.x,a.end.y);ctx.stroke();
+        if(a.tool==='arrow'){
+          const angle=Math.atan2(a.end.y-a.start.y,a.end.x-a.start.x),len=Math.min(Math.hypot(a.end.x-a.start.x,a.end.y-a.start.y)*.6,Math.max(12,a.width*4));
+          ctx.beginPath();ctx.moveTo(a.end.x,a.end.y);ctx.lineTo(a.end.x-len*Math.cos(angle-Math.PI/6),a.end.y-len*Math.sin(angle-Math.PI/6));ctx.lineTo(a.end.x-len*Math.cos(angle+Math.PI/6),a.end.y-len*Math.sin(angle+Math.PI/6));ctx.closePath();ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+    function redrawStrategyAnnotations(){
+      const c=strategyEl('strategyAnnotationCanvas');if(!c)return;const ctx=c.getContext('2d');
+      ctx.clearRect(0,0,c.width,c.height);for(const a of strategyAnnotationCurrent())paintStrategyAnnotation(ctx,a);
+      if(strategyAnnotationGesture)paintStrategyAnnotation(ctx,strategyAnnotationGesture.annotation);
+    }
+    function pushStrategyAnnotationState(next){
+      strategyAnnotationHistory=strategyAnnotationHistory.slice(0,strategyAnnotationCursor+1);strategyAnnotationHistory.push(next);strategyAnnotationCursor++;
+      if(strategyAnnotationHistory.length>201){strategyAnnotationHistory.splice(1,1);strategyAnnotationCursor--}
+      redrawStrategyAnnotations();updateStrategyAnnotationControls();
+    }
+    function undoStrategyAnnotation(){if(!strategyAnnotationSaving&&strategyAnnotationCursor>0){strategyAnnotationGesture=null;strategyAnnotationCursor--;redrawStrategyAnnotations();updateStrategyAnnotationControls()}}
+    function redoStrategyAnnotation(){if(!strategyAnnotationSaving&&strategyAnnotationCursor<strategyAnnotationHistory.length-1){strategyAnnotationGesture=null;strategyAnnotationCursor++;redrawStrategyAnnotations();updateStrategyAnnotationControls()}}
+    function clearStrategyAnnotations(){if(!strategyAnnotationSaving&&strategyAnnotationDirty()&&confirm('Limpar as anotações feitas nesta sessão? A imagem salva será mantida.')){strategyAnnotationGesture=null;pushStrategyAnnotationState([])}}
+    function canLeaveStrategyAnnotation(){return !strategyAnnotationSaving&&(!strategyAnnotationDirty()||confirm('Existem anotações não salvas. Descartar alterações?'))}
+    function strategyAnnotationComposite(){
+      if(!strategyViewerReady)throw Error('Imagem ainda não carregada.');
+      const img=strategyEl('strategyViewerImage'),c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+      const ctx=c.getContext('2d');ctx.drawImage(img,0,0);for(const a of strategyAnnotationCurrent())paintStrategyAnnotation(ctx,a);return c;
+    }
+    function exportStrategyAnnotation(){
+      try{const c=strategyAnnotationComposite(),a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='estrategia-imagem-'+(strategyViewerIndex+1)+'.png';document.body.appendChild(a);a.click();a.remove()}catch(e){alert('Não foi possível exportar a imagem: '+e.message)}
+    }
+    function strategyReplaceImage(items,index,original,replacement){
+      if(!Array.isArray(items)||!Number.isInteger(index)||index<0||index>=items.length||items[index]!==original)throw Error('A imagem original mudou. Feche e abra novamente o visualizador.');
+      const next=items.slice();next[index]=replacement;return next;
+    }
+    function saveStrategyAnnotation(){
+      if(strategyAnnotationSaving||!strategyViewerReady||!strategyAnnotationDirty())return;
+      if(strategyRemoteBusy||strategyImagesPending){alert('Aguarde a outra gravação terminar.');return}
+      if(!confirm('Salvar as anotações sobre a imagem atual? A versão anterior será substituída localmente. Você pode baixar uma cópia PNG antes de salvar.'))return;
+      const img=strategyEl('strategyViewerImage'),index=strategyViewerIndex,original=strategyViewerItems[index],stage=strategyEl('strategyViewerStage'),scrollX=stage.scrollLeft,scrollY=stage.scrollTop,serial=strategyViewerSerial;
+      let replacement;
+      try{
+        replacement=strategyAnnotationComposite().toDataURL('image/png');
+        if(!strategyValidImage(replacement))throw Error('Imagem editada inválida.');
+        if(strategyAnnotationSource==='draft'){
+          if(strategyAnnotationSession!==strategyEditorSession)throw Error('O formulário foi alterado. Abra a imagem novamente.');
+          strategyDraftImages=strategyReplaceImage(strategyDraftImages,index,original,replacement);
+          renderStrategyImages();
+        }else if(strategyAnnotationSource==='detail'){
+          const old=state.config.strategies.find(x=>x.id===strategyAnnotationId);
+          if(!old)throw Error('Estratégia não encontrada.');
+          const images=strategyReplaceImage(old.images,index,original,replacement);
+          const next={...state.config,strategies:state.config.strategies.map(x=>x.id===old.id?{...x,images}:x)};
+          localStorage.setItem(STORAGE_KEY_CONFIG,JSON.stringify(next));state.config=next;
+        }else throw Error('Origem de imagem inválida.');
+      }catch(e){updateStrategyAnnotationControls('Imagem não salva. Anotações mantidas.');alert('Não foi possível salvar localmente: '+e.message+'. Você pode baixar o PNG sem perder as anotações.');return}
+      strategyViewerItems[index]=replacement;strategyAnnotationSaving=true;updateStrategyAnnotationControls('Atualizando a imagem salva...');
+      let finished=false;
+      const done=()=>{
+        if(finished||serial!==strategyViewerSerial)return;finished=true;strategyAnnotationSaving=false;
+        strategyAnnotationHistory=[[]];strategyAnnotationCursor=0;strategyAnnotationGesture=null;
+        prepareStrategyAnnotationCanvas();renderStrategyViewerSize();stage.scrollLeft=scrollX;stage.scrollTop=scrollY;
+        updateStrategyAnnotationControls(strategyAnnotationSource==='draft'?'Imagem alterada no formulário. Salve a estratégia para persistir.':'Imagem salva neste navegador.');
+        if(strategyAnnotationSource==='detail'&&strategyDetailId===strategyAnnotationId)renderStrategyDetail();
+      };
+      img.onload=done;img.onerror=()=>{strategyAnnotationSaving=false;strategyAnnotationHistory=[[]];strategyAnnotationCursor=0;updateStrategyAnnotationControls('Imagem salva; reabra o visualizador para exibir.');alert('Imagem salva, mas a atualização visual falhou. Feche e reabra.');};
+      img.src=replacement;if(img.complete&&img.naturalWidth)done();
+    }
+    function initStrategyAnnotationEvents(){
+      const c=strategyEl('strategyAnnotationCanvas'),point=e=>strategyAnnotationPoint(c.getBoundingClientRect(),c.width,c.height,e.clientX,e.clientY);
+      c.addEventListener('pointerdown',e=>{
+        if(!strategyViewerReady||strategyAnnotationSaving||strategyAnnotationTool==='pan'||strategyAnnotationGesture||e.button!==0)return;
+        e.preventDefault();const start=point(e),tool=strategyAnnotationTool;
+        const a={tool,color:strategyEl('strategyAnnotationColor').value,width:Number(strategyEl('strategyAnnotationWidth').value),font:Number(strategyEl('strategyAnnotationFont').value),start,end:start};
+        if(tool==='text'){a.text=strategyEl('strategyAnnotationText').value.trim();if(!a.text){updateStrategyAnnotationControls('Digite o texto antes de clicar.');strategyEl('strategyAnnotationText').focus();return}pushStrategyAnnotationState([...strategyAnnotationCurrent(),a]);return}
+        strategyAnnotationGesture={id:e.pointerId,annotation:a};c.setPointerCapture(e.pointerId);redrawStrategyAnnotations();
+      });
+      c.addEventListener('pointermove',e=>{const g=strategyAnnotationGesture;if(!g||g.id!==e.pointerId)return;g.annotation.end=point(e);redrawStrategyAnnotations()});
+      c.addEventListener('pointerup',e=>{const g=strategyAnnotationGesture;if(!g||g.id!==e.pointerId)return;g.annotation.end=point(e);strategyAnnotationGesture=null;const a=g.annotation;if(Math.hypot(a.end.x-a.start.x,a.end.y-a.start.y)>1)pushStrategyAnnotationState([...strategyAnnotationCurrent(),a]);else redrawStrategyAnnotations()});
+      const cancel=e=>{if(strategyAnnotationGesture?.id===e.pointerId){strategyAnnotationGesture=null;redrawStrategyAnnotations()}};
+      c.addEventListener('pointercancel',cancel);c.addEventListener('lostpointercapture',cancel);
+    }
+
     document.addEventListener('DOMContentLoaded',initStrategyImageViewer);
 
     function renderStrategyImages(){strategyEl('strategyImagePreview').innerHTML=strategyDraftImages.map((src,i)=>'<div class="border border-borderSubtle rounded-lg p-2">'+strategyImageThumbnail(src,i,'draft')+'<button type="button" class="text-roseLoss text-xs mt-2" onclick="strategyDraftImages.splice('+i+',1);renderStrategyImages()">Remover imagem</button></div>').join('')}
