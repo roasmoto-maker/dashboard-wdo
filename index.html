@@ -986,7 +986,8 @@
         <input type="hidden" id="stratId" />
         <div>
           <label class="block text-xs font-semibold text-gray-300 mb-1">Nome da Estratégia / Setup</label>
-          <input id="stratName" type="text" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent" />
+          <input id="stratName" type="text" required class="w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-cyanAccent read-only:opacity-60" />
+          <p id="stratNameHelp" class="hidden text-[11px] text-gray-400 mt-1">O nome cadastrado é preservado para manter o vínculo com o histórico de operações.</p>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
@@ -999,6 +1000,7 @@
               <option value="Ativa">Ativa</option>
               <option value="Em Teste">Em Teste</option>
               <option value="Pausada">Pausada</option>
+              <option value="Arquivada">Arquivada</option>
             </select>
           </div>
         </div>
@@ -2439,6 +2441,18 @@
     }
 
     // FERRAMENTA DE ESTRATÉGIAS — EDIÇÃO INDIVIDUAL
+    function strategyNameKey(name) {
+      return String(name ?? '').trim().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    }
+    function validateStrategyName(name,id,strategies) {
+      const value=String(name??'').trim();
+      if(!value)return 'Informe o nome da estratégia.';
+      const original=id?strategies.find(s=>s.id===id):null;
+      if(id&&!original)return 'Estratégia não encontrada.';
+      if(original&&value!==original.name)return 'O nome cadastrado está protegido para preservar o histórico.';
+      if(!original&&strategies.some(s=>strategyNameKey(s.name)===strategyNameKey(value)))return 'Já existe uma estratégia com esse nome.';
+      return '';
+    }
     function renderStrategiesGrid() {
       const grid = document.getElementById('strategiesGrid');
       grid.innerHTML = state.config.strategies.map(strat => {
@@ -2462,9 +2476,9 @@
               <button onclick="openStrategyEditorModal('${escapeHtml(strat.id)}')" class="px-3 py-1.5 rounded-lg bg-bgElevated hover:bg-gray-700 text-cyanAccent border border-borderSubtle text-xs font-semibold transition">
                 ✎ Editar Estratégia
               </button>
-              ${state.config.strategies.length > 1 ? `
-                <button onclick="deleteIndividualStrategy('${escapeHtml(strat.id)}')" class="px-2.5 py-1.5 rounded-lg bg-bgElevated hover:bg-rose-950 text-rose-400 border border-borderSubtle text-xs transition">
-                  Excluir
+              ${strat.status !== 'Arquivada' ? `
+                <button onclick="archiveIndividualStrategy('${escapeHtml(strat.id)}')" class="px-2.5 py-1.5 rounded-lg bg-bgElevated hover:bg-gray-700 text-gray-300 border border-borderSubtle text-xs transition">
+                  Arquivar
                 </button>
               ` : ''}
             </div>
@@ -2476,6 +2490,8 @@
     function openStrategyEditorModal(stratId) {
       const modal = document.getElementById('strategyModal');
       const title = document.getElementById('strategyModalTitle');
+      document.getElementById('stratName').readOnly=Boolean(stratId);
+      document.getElementById('stratNameHelp').classList.toggle('hidden',!stratId);
       if (stratId) {
         const strat = state.config.strategies.find(s => s.id === stratId);
         if (!strat) return;
@@ -2511,21 +2527,27 @@
         rules: document.getElementById('stratRules').value.trim()
       };
 
-      if (id) {
-        state.config.strategies = state.config.strategies.map(s => s.id === id ? updatedItem : s);
-      } else {
-        state.config.strategies.push(updatedItem);
-      }
-      saveConfig();
+      const error=validateStrategyName(updatedItem.name,id,state.config.strategies);
+      if(error){alert(error);return;}
+      if(!['Ativa','Em Teste','Pausada','Arquivada'].includes(updatedItem.status)){alert('Status inválido.');return;}
+      const next=id?state.config.strategies.map(s=>s.id===id?{...s,...updatedItem}:s):[...state.config.strategies,updatedItem];
+      if(!persistStrategyDraft(next))return;
       closeStrategyModal();
       renderAll();
     }
 
-    function deleteIndividualStrategy(stratId) {
-      if (!confirm('Remover esta estratégia?')) return;
-      state.config.strategies = state.config.strategies.filter(s => s.id !== stratId);
-      saveConfig();
-      renderAll();
+    function persistStrategyDraft(strategies) {
+      const next={...state.config,strategies};
+      try{localStorage.setItem(STORAGE_KEY_CONFIG,JSON.stringify(next));}
+      catch(error){console.warn('Falha ao salvar estratégias:',error);alert('Não foi possível salvar as estratégias neste navegador.');return false;}
+      state.config=next;
+      return true;
+    }
+    function archiveIndividualStrategy(stratId) {
+      const strat=state.config.strategies.find(s=>s.id===stratId);
+      if(!strat||strat.status==='Arquivada')return;
+      if(!confirm('Arquivar esta estratégia sem alterar o histórico de operações?'))return;
+      if(persistStrategyDraft(state.config.strategies.map(s=>s.id===stratId?{...s,status:'Arquivada'}:s)))renderAll();
     }
 
     // Risco & Contas
