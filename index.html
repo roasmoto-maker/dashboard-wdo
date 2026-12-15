@@ -2811,19 +2811,45 @@
       }catch(e){strategyRemoteRevision=null;strategyRemoteToken='';try{sessionStorage.removeItem(strategyTokenStorage)}catch(_){}strategyRemoteMessage('Catálogo não conectado.');alert(e.message)}
       finally{strategySetBusy(false)}
     }
+    // Reconecta sem substituir o formulário em edição nem migrar catálogos automaticamente.
+    async function reconnectStrategyForSave(url,baseline){
+      let token=strategyRemoteToken;
+      if(!token){try{token=sessionStorage.getItem(strategyTokenStorage)||''}catch(e){}}
+      if(!token){
+        const entered=prompt('Para salvar a estratégia, cole o valor de WDO_STRATEGY_TOKEN. Não compartilhe esse token.');
+        if(!entered||!entered.trim())throw Error('Conexão cancelada. O formulário permanece aberto.');
+        token=entered.trim();
+      }
+      let remote;
+      try{remote=await readRemoteStrategyCatalog(url,token)}
+      catch(e){strategyRemoteToken='';try{sessionStorage.removeItem(strategyTokenStorage)}catch(_){}throw Error('Não foi possível reconectar. Confira o token e tente salvar novamente. O formulário permanece aberto.')}
+      if(!remote.items.length)throw Error('O catálogo remoto está vazio. Exporte suas imagens e faça a sincronização inicial antes de salvar. Nenhuma migração automática foi realizada.');
+      if(!strategyCatalogSame(remote.items,baseline))throw Error('O catálogo remoto mudou desde a última leitura. Não será sobrescrito. Preserve as imagens em PNG e sincronize o catálogo antes de editar novamente.');
+      if(normalizeScriptUrl(state.config.scriptUrl)!==url||!strategyCatalogSame(state.config.strategies,baseline))throw Error('A configuração local mudou durante a conexão. Nenhum dado enviado.');
+      strategyRemoteRevision=remote.revision;strategyRemoteToken=token;strategyRemoteUrl=url;
+      try{sessionStorage.setItem(strategyTokenStorage,token)}catch(e){}
+      return remote;
+    }
     async function persistStrategyDraft(strategies){
       if(strategyRemoteBusy)return false;
       const url=normalizeScriptUrl(state.config.scriptUrl);
-      if(!strategyRemoteRevision||!strategyRemoteToken||strategyRemoteUrl!==url){alert('Conecte e sincronize o catálogo de estratégias antes de salvar.');return false}
-      strategySetBusy(true);strategyRemoteMessage('Gravando e verificando o catálogo...');
+      if(!url){alert('Configure a URL do Apps Script. O formulário permanece aberto.');return false}
+      const baseline=strategyCatalogPayload(state.config.strategies);
+      const needsReconnect=!strategyRemoteRevision||!strategyRemoteToken||strategyRemoteUrl!==url;
+      if(strategyRemoteUrl&&strategyRemoteUrl!==url){strategyRemoteToken='';strategyRemoteRevision=null;try{sessionStorage.removeItem(strategyTokenStorage)}catch(e){}}
+      strategySetBusy(true);strategyRemoteMessage(needsReconnect?'Reconectando catálogo para salvar...':'Gravando e verificando o catálogo...');
+      let attemptedWrite=false;
       try{
-        const before=await readRemoteStrategyCatalog(url,strategyRemoteToken);
-        if(before.revision!==strategyRemoteRevision)throw Error('Catálogo alterado em outra sessão. Sincronize antes de editar novamente.');
-        const after=strategyCatalogSame(before.items,strategies)?before:await postStrategyCatalog(url,strategyRemoteToken,before.revision,strategies);
+        const before=needsReconnect?await reconnectStrategyForSave(url,baseline):await readRemoteStrategyCatalog(url,strategyRemoteToken);
+        if(before.revision!==strategyRemoteRevision||!strategyCatalogSame(before.items,baseline))throw Error('Catálogo alterado em outra sessão. Nenhum dado enviado. Sincronize antes de editar novamente.');
+        if(normalizeScriptUrl(state.config.scriptUrl)!==url||!strategyCatalogSame(state.config.strategies,baseline))throw Error('A configuração local mudou. Nenhum dado enviado.');
+        let after=before;
+        if(!strategyCatalogSame(before.items,strategies)){attemptedWrite=true;after=await postStrategyCatalog(url,strategyRemoteToken,before.revision,strategies)}
         strategyRemoteRevision=after.revision;
-        if(storeStrategyCache(after.items,strategies))strategyRemoteMessage('Catálogo confirmado no Google Sheets · imagens locais');
+        if(!storeStrategyCache(after.items,strategies))return false;
+        strategyRemoteMessage('Catálogo confirmado no Google Sheets · imagens locais');
         return true;
-      }catch(e){strategyRemoteRevision=null;strategyRemoteMessage('Alteração não confirmada. Sincronize antes de repetir.');alert(e.message);return false}
+      }catch(e){strategyRemoteRevision=null;strategyRemoteMessage(attemptedWrite?'Alteração não confirmada. Sincronize antes de repetir.':'Gravação não enviada. Edição preservada.');alert(e.message);return false}
       finally{strategySetBusy(false)}
     }
 
