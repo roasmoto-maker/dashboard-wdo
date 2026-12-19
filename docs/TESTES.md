@@ -15,9 +15,9 @@
 | Estratégias: conexões e status em massa | APROVADO_USUARIO | Operações de teste do usuário; no futuro, usar somente registros fictícios. |
 | Estratégias: visualizador vinculado de trade | APROVADO_USUARIO | Abrir/voltar sem perder contexto; modo de leitura incorporado ao código. |
 | Estratégias: layout compacto Opção 1 | APROVADO_USUARIO | Print e confirmação após commit `5052760`. |
-| Análises: filtros, KPI, tabelas Setup e Direção | TESTADO_CODIGO | Código no commit `dae630340339b0585ae4d3431c84bdf48485e0b7`; nove testes simulados passaram. |
+| Análises: filtros, KPI, tabelas Setup e Direção | APROVADO_USUARIO | Código base em `dae630340339b0585ae4d3431c84bdf48485e0b7`; validação manual registrada abaixo. |
 | Análises: aparência e interação reais | APROVADO_USUARIO | Validação manual concluída com sucesso: contas (Todas, Conta Real WDO, Simulador B3), períodos (7/30/90 dias, todo o período, personalizado), limpar filtros, quatro KPIs e tabelas por Setup/Direção. | Verificação no navegador real é **a próxima tarefa**. |
-| Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
+| Análises: Visão Geral V1 | TESTADO_CODIGO | Branch `codex/analises-visao-geral-v1`; regressão em fixture executada para denominador válido, P&L, fator de lucro, taxa, best/worst, expectativa, drawdown, agregação diária/mensal e conjunto vazio. Browser/aceite desta nova área pendente. |\n| Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
 | Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
 ## Teste orientado atual — Análises
@@ -44,3 +44,4 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - Resultado observado e captura privada:
 - Estado: APROVADO_USUARIO, TESTADO_CODIGO, PENDENTE_UI ou FALHA:
 - Follow-up/correção/commit:
+\n## Regressão da Visão Geral V1 (branch `codex/analises-visao-geral-v1`)\n\n- **Passou:** cálculo por fixture com resultado positivo, negativo, empate e inválido; denominador baseado em resultados válidos; fatores/médias, melhor/pior trade; drawdown, agrupamento diário/mensal e estado sem trades/datas.\n- **Passou:** inspeção estática de âncoras e dos fluxos existentes de renderização de Operações, Estratégias, Análises e gráfico patrimonial do dashboard.\n- **Pendente:** validação visual no navegador desta nova área. A implantação não foi alterada; o GitHub Pages de `main` não representa a branch.\n
