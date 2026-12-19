@@ -18,7 +18,8 @@
 | Análises: filtros, KPI, tabelas Setup e Direção | APROVADO_USUARIO | Validação manual aprovada: contas Todas/Conta Real WDO/Simulador B3; períodos 7/30/90 dias, todo o período e personalizado; Limpar filtros, quatro KPIs e tabelas Setup/Direção. |
 | Análises: aparência e interação da base existente | APROVADO_USUARIO | Validação manual anterior registrada pelo usuário; a Visão Geral V1 está em branch separada e não incorporada à `main`. |
 | Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
-| Calendário V1 em Análises | TESTADO_CODIGO / PENDENTE_UI | Branch `codex/analises-calendario-v1`; fixture verificou ano, Conta sem filtro de Período, datas São Paulo, zero/inválido, meses e detalhe do dia. Validação visual final pendente. |\n| Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
+| Calendário V1 em Análises | TESTADO_CODIGO / PENDENTE_UI | Branch `codex/analises-calendario-v1`; fixture verificou ano, Conta sem filtro de Período, datas São Paulo, zero/inválido, meses e detalhe do dia. Validação visual final pendente. |
+| Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
 ## Teste orientado atual — Análises
 
