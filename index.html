@@ -677,7 +677,48 @@
         </div>
       </div>
     </section>
-    <section id="view-analysis" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Análises Avançadas</h2><p class="text-xs text-gray-400 mb-4">Desempenho por setup, direção e comportamento operacional.</p><div id="analysisSummary" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4"></div><div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Setup</th><th class="p-2">Trades</th><th class="p-2">Acertos</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisTable"></tbody></table></div></div></section>
+    <section id="view-analysis" class="tab-view hidden space-y-4">
+      <div class="bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div><h2 class="text-lg font-bold text-white">Análises</h2><p class="text-xs text-gray-400">Resultado por setup e direção, usando os mesmos cálculos e filtros de Estratégias.</p></div>
+          <span id="analysisFilterSummary" role="status" aria-live="polite" class="text-xs text-cyanAccent"></span>
+        </div>
+        <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 space-y-3">
+          <div class="flex flex-wrap gap-2 items-end">
+            <label class="flex-1 min-w-[170px] text-xs text-gray-400">Conta
+              <select id="analysisAccount" aria-label="Conta da análise" class="block w-full mt-1 styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-gray-200" onchange="setAnalysisFilter('account',this.value)"></select>
+            </label>
+            <label class="flex-1 min-w-[170px] text-xs text-gray-400">Período
+              <select id="analysisPeriod" aria-label="Período da análise" class="block w-full mt-1 styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs text-gray-200" onchange="setAnalysisFilter('period',this.value)"></select>
+            </label>
+            <button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="resetAnalysisFilters()">Limpar filtros</button>
+          </div>
+          <div id="analysisDatePanel" class="hidden border-t border-borderSubtle pt-3">
+            <h3 class="text-xs font-semibold mb-2">Período personalizado</h3>
+            <div class="flex flex-wrap items-end gap-2">
+              <label class="flex-1 min-w-[150px] text-xs text-gray-400">Data inicial<input id="analysisDateStart" type="date" oninput="setDashboardDateDraft('start',this.value)" class="mt-1 block w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-200 [color-scheme:dark]"></label>
+              <label class="flex-1 min-w-[150px] text-xs text-gray-400">Data final<input id="analysisDateEnd" type="date" oninput="setDashboardDateDraft('end',this.value)" class="mt-1 block w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-200 [color-scheme:dark]"></label>
+              <button type="button" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="applyDashboardDateRange()">Aplicar período</button>
+            </div>
+            <p id="analysisCalendarStatus" role="status" class="text-[11px] text-gray-400 mt-2"></p>
+          </div>
+        </div>
+        <div id="analysisSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
+            <h3 class="text-sm font-semibold mb-1">Desempenho por setup</h3>
+            <p class="text-[11px] text-gray-400 mb-3">Inclui setups ainda não cadastrados em Estratégias.</p>
+            <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Setup</th><th class="p-2">Trades</th><th class="p-2">G/P/E</th><th class="p-2">Acerto</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisTable"></tbody></table></div>
+          </div>
+          <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
+            <h3 class="text-sm font-semibold mb-1">Desempenho por direção</h3>
+            <p class="text-[11px] text-gray-400 mb-3">Comparativo de compras e vendas no período selecionado.</p>
+            <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Direção</th><th class="p-2">Trades</th><th class="p-2">G/P/E</th><th class="p-2">Acerto</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisDirectionTable"></tbody></table></div>
+          </div>
+        </div>
+        <p class="text-[11px] text-gray-400">Acerto = operações positivas / operações com resultado válido. Média = resultado / operações com resultado válido. Valores sem dedução adicional de custos.</p>
+      </div>
+    </section>
     <section id="view-history" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Histórico Diário</h2><p class="text-xs text-gray-400 mb-4">Resultado consolidado por pregão.</p><div id="dailyHistory" class="space-y-2"></div></div></section>
     <section id="view-documents" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><div class="flex flex-wrap justify-between gap-3 items-center mb-3"><div><h2 class="text-lg font-bold text-white">Documentos & Plano de Trade</h2><p class="text-xs text-gray-400">Editor pessoal para regras, plano e anotações. Salvamento neste navegador.</p></div><button onclick="saveTradingDocument()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold text-xs">Salvar documento</button></div><div class="flex flex-wrap gap-2 mb-3"><button onclick="document.execCommand('bold')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Negrito</button><button onclick="document.execCommand('insertUnorderedList')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Lista</button><button onclick="document.execCommand('formatBlock',false,'h2')" class="px-3 py-1.5 bg-bgElevated rounded text-xs">Título</button></div><div id="tradingDocumentEditor" contenteditable="true" class="rich-editor bg-bgMain border border-borderSubtle rounded-xl p-4 text-sm" data-placeholder="Escreva aqui seu plano de trade, regras de entrada, gerenciamento de risco e observações..."></div><p id="documentSaveStatus" class="text-xs text-gray-500 mt-2">Documento salvo localmente neste navegador.</p></div></section>
     <section id="view-routine" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Rotina do Trader</h2><p class="text-xs text-gray-400 mb-4">Checklist pré-mercado, durante o pregão e pós-mercado. As marcações ficam salvas neste navegador.</p><div id="routineChecklist" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div><div class="mt-4 flex justify-end"><button onclick="resetRoutineChecklist()" class="px-3 py-2 bg-bgElevated rounded-lg text-xs">Limpar checklist</button></div></div></section>
@@ -1575,10 +1616,10 @@
     function refreshDashboardCalendar(){
       const panel=document.getElementById('dashboardCalendarPanel'),period=document.getElementById('filterPeriod');
       if(panel){const visible=dashboardCalendarOpen||period?.value==='CUSTOM';panel.classList.toggle('hidden',!visible);panel.classList.toggle('flex',visible)}
-      for(const [id,value] of [['dashboardDateStart',dashboardDateDraft.start],['dashboardDateEnd',dashboardDateDraft.end],['strategyDetailDateStart',dashboardDateDraft.start],['strategyDetailDateEnd',dashboardDateDraft.end],['strategyListDateStart',dashboardDateDraft.start],['strategyListDateEnd',dashboardDateDraft.end]]){
+      for(const [id,value] of [['dashboardDateStart',dashboardDateDraft.start],['dashboardDateEnd',dashboardDateDraft.end],['strategyDetailDateStart',dashboardDateDraft.start],['strategyDetailDateEnd',dashboardDateDraft.end],['strategyListDateStart',dashboardDateDraft.start],['strategyListDateEnd',dashboardDateDraft.end],['analysisDateStart',dashboardDateDraft.start],['analysisDateEnd',dashboardDateDraft.end]]){
         const input=document.getElementById(id);if(input&&input.value!==value)input.value=value;
       }
-      for(const id of ['dashboardCalendarStatus','strategyDetailCalendarStatus','strategyListCalendarStatus']){const el=document.getElementById(id);if(el)el.textContent=dashboardCalendarMessage()}
+      for(const id of ['dashboardCalendarStatus','strategyDetailCalendarStatus','strategyListCalendarStatus','analysisCalendarStatus']){const el=document.getElementById(id);if(el)el.textContent=dashboardCalendarMessage()}
     }
     function setDashboardDateDraft(which,value){
       if(which!=='start'&&which!=='end')return;
@@ -4481,11 +4522,86 @@
       'Pós-mercado': ['Registrar e revisar todos os trades','Analisar erros e acertos sem julgamento','Salvar prints e links das operações','Preparar pontos de atenção para o próximo pregão']
     };
     function renderRecoveredPages(){renderAnalysisPage();renderHistoryPage();renderRoutinePage();renderInsightsPage();renderDocumentPage();calculateTradingCosts()}
+    let analysisDateExpanded=false;
+    function setAnalysisFilter(kind,value){
+      if(kind==='period'){
+        analysisDateExpanded=value==='CUSTOM';
+        setDashboardPeriod(value);
+        if(analysisDateExpanded){
+          renderAnalysisPage();
+          document.getElementById('analysisDateStart')?.focus({preventScroll:true});
+        }
+        return;
+      }
+      if(kind!=='account')return;
+      const global=document.getElementById('filterAccount');
+      if(!global||!Array.from(global.options).some(o=>o.value===value))return;
+      global.value=value;
+      renderAll();
+    }
+    function resetAnalysisFilters(){
+      const account=document.getElementById('filterAccount'),period=document.getElementById('filterPeriod');
+      if(!account||!period)return;
+      account.value='ALL';
+      period.value='ALL';
+      dashboardLastPeriod='ALL';
+      clearDashboardDateRange();
+      analysisDateExpanded=false;
+      renderAll();
+    }
     function renderAnalysisPage(){
-      const list=state.trades||[],n=list.length,wins=list.filter(t=>Number(t.Resultado)>0).length,pnl=list.reduce((a,t)=>a+parseBRLNumber(t.Resultado),0),box=document.getElementById('analysisSummary');
-      if(box)box.innerHTML=[['Operações',n],['Taxa de acerto',n?(wins/n*100).toFixed(1)+'%':'—'],['Resultado acumulado',formatBRL(pnl)]].map(([k,v])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+k+'</div><div class="text-lg font-bold mt-1">'+v+'</div></div>').join('');
-      const groups={};list.forEach(t=>{const k=t.Setup||'Sem setup';(groups[k]??=[]).push(t)});const body=document.getElementById('analysisTable');
-      if(body)body.innerHTML=Object.entries(groups).map(([k,a])=>{const sum=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0),w=a.filter(t=>parseBRLNumber(t.Resultado)>0).length;return '<tr class="border-b border-borderSubtle"><td class="p-2">'+escapeHtml(k)+'</td><td class="p-2">'+a.length+'</td><td class="p-2">'+(w/a.length*100).toFixed(1)+'%</td><td class="p-2 '+(sum>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(sum)+'</td><td class="p-2">'+formatBRL(sum/a.length)+'</td></tr>'}).join('')||'<tr><td colspan="5" class="p-3 text-gray-500">Ainda não há operações registradas.</td></tr>';
+      const list=getFilteredTrades(),m=strategyMetrics(list),box=document.getElementById('analysisSummary');
+      for(const [localId,globalId] of [['analysisAccount','filterAccount'],['analysisPeriod','filterPeriod']]){
+        const local=document.getElementById(localId),global=document.getElementById(globalId);
+        if(local&&global){
+          const options=strategyDetailFilterOptions(globalId);
+          if(local.innerHTML!==options)local.innerHTML=options;
+          local.value=global.value;
+        }
+      }
+      const period=document.getElementById('filterPeriod'),account=document.getElementById('filterAccount');
+      const periodLabel=period?.selectedOptions?.[0]?.textContent?.trim()||'—';
+      const accountLabel=account?.selectedOptions?.[0]?.textContent?.trim()||'—';
+      const summary=document.getElementById('analysisFilterSummary');
+      if(summary)summary.textContent=list.length+' operação(ões) · '+accountLabel+' · '+periodLabel+(period?.value==='CUSTOM'&&dashboardDateRange?' ('+dashboardDateLabel(dashboardDateRange.start)+' a '+dashboardDateLabel(dashboardDateRange.end)+')':'');
+      const panel=document.getElementById('analysisDatePanel');
+      if(panel)panel.classList.toggle('hidden',!(analysisDateExpanded||period?.value==='CUSTOM'));
+      for(const [id,value] of [['analysisDateStart',dashboardDateDraft.start],['analysisDateEnd',dashboardDateDraft.end]]){
+        const el=document.getElementById(id);if(el&&el.value!==value)el.value=value;
+      }
+      const calendarStatus=document.getElementById('analysisCalendarStatus');
+      if(calendarStatus)calendarStatus.textContent=dashboardCalendarMessage();
+      const items=[
+        ['Operações',String(m.count)],
+        ['Taxa de acerto',strategyPct(m.rate)],
+        ['Resultado acumulado',strategyMoney(m.result)],
+        ['Expectância por trade',strategyMoney(m.expectancy)]
+      ];
+      if(box)box.innerHTML=items.map(([k,v])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><div class="text-base font-bold mt-1">'+escapeHtml(v)+'</div></div>').join('');
+      const groupBy=key=>{
+        const groups=new Map();
+        list.forEach(t=>{
+          const name=String(t[key]??'').trim()||(key==='Setup'?'Sem setup':'Não informada');
+          if(!groups.has(name))groups.set(name,[]);
+          groups.get(name).push(t);
+        });
+        return [...groups.entries()].map(([name,rows])=>({name,metrics:strategyMetrics(rows)})).sort((a,b)=>b.metrics.count-a.metrics.count||a.name.localeCompare(b.name,'pt-BR'));
+      };
+      const renderRows=(tableId,groups)=>{
+        const body=document.getElementById(tableId);
+        if(!body)return;
+        body.innerHTML=groups.map(({name,metrics:x})=>
+          '<tr class="border-b border-borderSubtle">'+
+          '<td class="p-2 font-medium">'+escapeHtml(name)+'</td>'+
+          '<td class="p-2">'+x.count+'</td>'+
+          '<td class="p-2">'+x.wins+' / '+x.losses+' / '+x.ties+'</td>'+
+          '<td class="p-2">'+strategyPct(x.rate)+'</td>'+
+          '<td class="p-2 '+strategyColor(x.result)+'">'+strategyMoney(x.result)+'</td>'+
+          '<td class="p-2">'+strategyMoney(x.expectancy)+'</td></tr>'
+        ).join('')||'<tr><td colspan="6" class="p-3 text-gray-400">Nenhuma operação no filtro selecionado.</td></tr>';
+      };
+      renderRows('analysisTable',groupBy('Setup'));
+      renderRows('analysisDirectionTable',groupBy('Direcao'));
     }
     function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
     function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
