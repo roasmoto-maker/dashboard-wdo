@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "checkpoint_id": "WDO-2026-12-19-ANALISES-CALENDARIO-V1",
+  "checkpoint_id": "WDO-2026-12-19-ANALISES-COMPARAR-V2",
   "as_of": "2026-12-19",
   "timezone": "America/Sao_Paulo",
   "project": "Diário de Trades / Dashboard WDO",
@@ -17,9 +17,9 @@
       "Estratégias"
     ],
     "images_location": "Google Drive privado",
-    "work_branch": "codex/analises-calendario-v1",
+    "work_branch": "codex/analises-comparar-v1",
     "base_main_commit": "3c3553d059760f87667903d4ab6664a530d43a3d",
-    "last_functional_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f"
+    "last_functional_code_commit": "e4ebfd11636c5b5e6b67ec57d2f61cfcec448710"
   },
   "status": [
     {
@@ -35,9 +35,9 @@
     },
     {
       "page": "Análises",
-      "state": "calendar_v1_implemented_code_tests_passed_user_visual_validation_pending",
-      "last_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f",
-      "next": "Validar visualmente Calendário V1 na branch codex/analises-calendario-v1; preservar filtros e tabelas aprovados."
+      "state": "analysis_base_user_approved; calendar_v1_and_compare_v2_implemented_local_tests_passed_user_visual_validation_pending",
+      "last_code_commit": "e4ebfd11636c5b5e6b67ec57d2f61cfcec448710",
+      "next": "Validar visualmente e funcionalmente Comparar V2 no preview local; validar Calendário V1 e preservar a Análises original."
     },
     {
       "page": "Demais páginas",
@@ -55,18 +55,29 @@
     "disabled_feature": "Importar setups do diário",
     "calendar_v1_branch": "codex/analises-calendario-v1",
     "calendar_v1_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f",
-    "calendar_v1_dependency": "Uses helpers already present on main; Visão Geral V1 is separate in PR #9 and was not copied."
+    "calendar_v1_dependency": "Uses helpers already present on main; Visão Geral V1 is separate in PR #9 and was not copied.",
+    "work_branch": "codex/analises-comparar-v1",
+    "compare_v2_branch": "codex/analises-comparar-v1",
+    "compare_v2_code_commit": "e4ebfd11636c5b5e6b67ec57d2f61cfcec448710",
+    "compare_v2_architecture": "Independent frontend module using loaded Trades; shared numeric/result/date/duration helpers; isolated comparison aggregation; no Sheets writes.",
+    "compare_v2_limitations": [
+      "Tags absent from source",
+      "No reliable costs or starting capital",
+      "Full filter and visual acceptance pending",
+      "Reference screenshots not included in pasted text"
+    ]
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "existing_analysis_user_approved; calendar_v1_syntax_and_fixture_tests_passed; browser_visual_validation_pending",
+    "analysis": "existing_analysis_filters_kpis_tables_user_approved; calendar_v1_local_render_checked; compare_v2_syntax_fixture_and_incremental_browser_smoke_passed; full_user_visual_validation_pending",
     "backend_source_mirror": "pending",
     "backup_restore": "pending",
     "calendar_v1": "account_only_filter; ignores_global_period; Sao_Paulo_day_parts; invalid_results_excluded_from_pnl_but_counted; 12_month_layout_fixture_passed",
-    "production_deployment": "not_performed"
+    "production_deployment": "not_performed",
+    "comparison_v2": "2_to_5_groups; independent_account_and_period_controls; advanced_fields; explicit_compare_snapshot; summary_and_46_metric_table; temporal_and_bar_charts; categorical_distribution; no_production_writes; full_filter_matrix_pending"
   },
-  "next_action": "Validar visualmente Calendário V1 na branch codex/analises-calendario-v1 em preview local; sem merge ou publicação.",
+  "next_action": "Validar Comparar V2 em preview local em desktop/mobile; sem PR, merge ou publicação.",
   "security": {
     "repo_public": true,
     "forbid": [
