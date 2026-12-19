@@ -716,6 +716,8 @@
           <section class="rounded-xl border border-borderSubtle bg-bgMain p-3">
             <h3 class="text-sm font-semibold mb-1">Quantidade, médias e expectativa</h3>
             <div id="analysisTradeMetrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2"></div>
+            <p class="text-[11px] text-gray-400 mt-2">Taxa = vencedoras / resultados válidos (inclui zeros). Total inclui operações sem resultado numérico.</p>
+            <p id="analysisQualityNote" class="hidden text-[11px] text-amber-300 mt-1" role="status"></p>
           </section>
           <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
             <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0"><h3 class="text-sm font-semibold">Evolução acumulada dos resultados</h3><p class="text-[11px] text-gray-400 mb-2">Resultado acumulado, não representa patrimônio absoluto.</p><div id="analysisEquityChart" class="min-h-40" role="img" aria-label="Gráfico de resultado acumulado"></div></section>
@@ -4635,27 +4637,39 @@
     }
     function analysisMetrics(rows){
       const records=rows.map(t=>({t,result:diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,'diaryRawResult')?t.diaryRawResult:t.Resultado)})).filter(x=>x.result!==null);
-      const wins=records.filter(x=>x.result>0),losses=records.filter(x=>x.result<0),ties=records.length-wins.length-losses.length;
+      const wins=records.filter(x=>x.result>0),losses=records.filter(x=>x.result<0),ties=records.filter(x=>x.result===0);
       const grossProfit=wins.reduce((a,x)=>a+x.result,0),grossLoss=Math.abs(losses.reduce((a,x)=>a+x.result,0)),net=grossProfit-grossLoss;
-      const dated=records.map(x=>({...x,p:tradeDateParts(x.t['DATA /Hora'])})).filter(x=>x.p).sort((a,b)=>{
-        const ka=a.p.year+a.p.month+a.p.day+a.p.hour+a.p.minute,kb=b.p.year+b.p.month+b.p.day+b.p.hour+b.p.minute;
-        return ka.localeCompare(kb)||String(a.t.ID??'').localeCompare(String(b.t.ID??''));
-      });
-      let running=0,peak=0,maxDrawdown=0;const curve=[{label:'Início',value:0}];
-      dated.forEach(x=>{running+=x.result;peak=Math.max(peak,running);maxDrawdown=Math.max(maxDrawdown,peak-running);curve.push({label:String(x.t['DATA /Hora']),value:running})});
-      const daily=new Map();records.forEach(x=>{const p=tradeDateParts(x.t['DATA /Hora']);if(p){const k=p.year+'-'+p.month+'-'+p.day;daily.set(k,(daily.get(k)||0)+x.result)}});
-      const months=new Map();daily.forEach((v,k)=>{const m=k.slice(0,7);months.set(m,(months.get(m)||0)+v)});
-      const monthVals=[...months.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      const dateKey=t=>{const p=tradeDateParts(t['DATA /Hora']);return p?p.year+'-'+p.month+'-'+p.day:null};
+      const byDay=new Map(),tradedDays=new Set();
+      rows.forEach(t=>{const key=dateKey(t);if(key)tradedDays.add(key)});
+      records.forEach(x=>{const key=dateKey(x.t);if(key)byDay.set(key,(byDay.get(key)||0)+x.result)});
+      const daily=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      let running=0;const curve=daily.map(([label,value])=>({label,value:running+=value}));
+      const monthMap=new Map();daily.forEach(([day,value])=>{const month=day.slice(0,7);monthMap.set(month,(monthMap.get(month)||0)+value)});
+      const monthVals=[...monthMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
       const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-      return {count:records.length,valid:records.length,wins:wins.length,losses:losses.length,ties,result:net,expectancy:records.length?net/records.length:null,net,grossProfit,grossLoss,pf:grossLoss?grossProfit/grossLoss:null,drawdown:dated.length?maxDrawdown:null,winRate:records.length?wins.length/records.length*100:null,mean:records.length?net/records.length:null,avgWin:avg(wins.map(x=>x.result)),avgLoss:avg(losses.map(x=>Math.abs(x.result))),best:wins.length?wins.reduce((a,x)=>Math.max(a,x.result),-Infinity):null,worst:losses.length?losses.reduce((a,x)=>Math.min(a,x.result),Infinity):null,payoff:wins.length&&losses.length?(grossProfit/wins.length)/(grossLoss/losses.length):null,expectancy:records.length?net/records.length:null,curve,daily:[...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0])),bestMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]>a[1]?b:a):null,worstMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]<a[1]?b:a):null,avgMonth:avg(monthVals.map(x=>x[1]))};
+      const dated=records.map((x,index)=>({...x,index,p:tradeDateParts(x.t['DATA /Hora'])})).filter(x=>x.p).sort((a,b)=>{
+        const ka=a.p.year+a.p.month+a.p.day+a.p.hour+a.p.minute,kb=b.p.year+b.p.month+b.p.day+b.p.hour+b.p.minute;
+        return ka.localeCompare(kb)||String(a.t.ID??'').localeCompare(String(b.t.ID??''))||a.index-b.index;
+      });
+      let runningTrade=0,peak=0,maxDrawdown=0;
+      dated.forEach(x=>{runningTrade+=x.result;peak=Math.max(peak,runningTrade);maxDrawdown=Math.max(maxDrawdown,peak-runningTrade)});
+      return {count:rows.length,valid:records.length,invalid:rows.length-records.length,wins:wins.length,losses:losses.length,ties:ties.length,result:net,net,grossProfit,grossLoss,pf:grossLoss?grossProfit/grossLoss:null,drawdown:dated.length?maxDrawdown:null,rate:records.length?wins.length/records.length*100:null,winRate:records.length?wins.length/records.length*100:null,mean:records.length?net/records.length:null,avgWin:avg(wins.map(x=>x.result)),avgLoss:avg(losses.map(x=>Math.abs(x.result))),best:wins.length?wins.reduce((a,x)=>Math.max(a,x.result),-Infinity):null,worst:losses.length?losses.reduce((a,x)=>Math.min(a,x.result),Infinity):null,payoff:wins.length&&losses.length?(grossProfit/wins.length)/(grossLoss/losses.length):null,expectancy:records.length?net/records.length:null,curve,daily,tradedDays:tradedDays.size,bestMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]>a[1]?b:a):null,worstMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]<a[1]?b:a):null,avgMonth:avg(monthVals.map(x=>x[1]))};
     }
     function renderAnalysisOverview(rows){
-      const m=analysisMetrics(rows), card=(label,value)=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+escapeHtml(label)+'</div><div class="text-base font-bold mt-1">'+escapeHtml(value)+'</div></div>', month=x=>x?x[0]+' · '+strategyMoney(x[1]):'—';
-      const put=(id,items)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map(x=>card(x[0],x[1])).join('')};
-      put('analysisTopMetrics',[['Melhor mês',month(m.bestMonth)],['Pior mês',month(m.worstMonth)],['Média mensal',strategyMoney(m.avgMonth)]]);
-      put('analysisResultMetrics',[['Saldo líquido total',strategyMoney(m.net)],['Lucro bruto',strategyMoney(m.grossProfit)],['Prejuízo bruto',strategyMoney(-m.grossLoss)],['Fator de lucro',m.pf===null?'—':strategyNum(m.pf)],['Drawdown máximo',m.drawdown===null?'—':strategyMoney(-m.drawdown)]]);
-      put('analysisTradeMetrics',[['Total de operações',String(m.valid)],['Vencedoras',String(m.wins)],['Perdedoras',String(m.losses)],['Taxa de acerto',strategyPct(m.winRate)],['Resultado médio por trade',strategyMoney(m.mean)],['Média vencedora',strategyMoney(m.avgWin)],['Média perdedora',strategyMoney(-m.avgLoss)],['Maior vencedora',strategyMoney(m.best)],['Maior perdedora',strategyMoney(m.worst)],['Payoff médio',m.payoff===null?'—':strategyNum(m.payoff)],['Expectativa por trade',strategyMoney(m.expectancy)]]);
-      const line=(id,points,color)=>{const el=document.getElementById(id);if(!el)return;if(!points.length){el.innerHTML='<p class="text-xs text-gray-400">Sem operações com data válida no filtro.</p>';return}const vals=points.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=max-min||1,w=600,h=180,step=points.length>1?w/(points.length-1):0;const coords=points.map((x,i)=>(i*step)+','+(h-((x.value-min)/span*h))).join(' ');el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" class="w-full h-44" role="img" aria-label="'+escapeHtml(id)+'"><polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+coords+'"/></svg>'};
+      const m=analysisMetrics(rows);
+      const tone=n=>n>0?'text-emeraldGain':n<0?'text-roseLoss':'text-gray-300';
+      const card=(label,value,valueTone)=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle min-w-0"><div class="text-xs text-gray-400">'+escapeHtml(label)+'</div><div class="text-base font-bold mt-1 '+(valueTone||'text-gray-100')+'">'+escapeHtml(value)+'</div></div>';
+      const month=x=>x?x[0]+' · '+strategyMoney(x[1]):'—';
+      const put=(id,items)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map(x=>card(x[0],x[1],x[2])).join('')};
+      put('analysisTopMetrics',[['Melhor mês',month(m.bestMonth),m.bestMonth?tone(m.bestMonth[1]):'text-gray-300'],['Pior mês',month(m.worstMonth),m.worstMonth?tone(m.worstMonth[1]):'text-gray-300'],['Média mensal',strategyMoney(m.avgMonth),m.avgMonth===null?'text-gray-300':tone(m.avgMonth)]]);
+      put('analysisResultMetrics',[['Saldo líquido total',strategyMoney(m.net),tone(m.net)],['Lucro bruto',strategyMoney(m.grossProfit),tone(m.grossProfit)],['Prejuízo bruto',strategyMoney(-m.grossLoss),tone(-m.grossLoss)],['Fator de lucro',m.pf===null?'—':strategyNum(m.pf),m.pf===null?'text-gray-300':tone(m.pf-1)],['Drawdown máximo',m.drawdown===null?'—':strategyMoney(-m.drawdown),m.drawdown===null?'text-gray-300':tone(-m.drawdown)]]);
+      const tradeCards=[['Total de operações',String(m.count),'text-gray-100'],['Vencedoras',String(m.wins),m.wins?'text-emeraldGain':'text-gray-300'],['Perdedoras',String(m.losses),m.losses?'text-roseLoss':'text-gray-300'],['Taxa de acerto',strategyPct(m.rate),'text-gray-100'],['Resultado médio por trade',strategyMoney(m.mean),m.mean===null?'text-gray-300':tone(m.mean)],['Média vencedora',strategyMoney(m.avgWin),m.avgWin===null?'text-gray-300':tone(m.avgWin)],['Média perdedora',strategyMoney(-m.avgLoss),m.avgLoss===null?'text-gray-300':tone(-m.avgLoss)],['Maior vencedora',strategyMoney(m.best),m.best===null?'text-gray-300':tone(m.best)],['Maior perdedora',strategyMoney(m.worst),m.worst===null?'text-gray-300':tone(m.worst)],['Payoff médio',m.payoff===null?'—':strategyNum(m.payoff),'text-gray-100'],['Expectativa por trade',strategyMoney(m.expectancy),m.expectancy===null?'text-gray-300':tone(m.expectancy)]];
+      if(m.ties>0)tradeCards.splice(3,0,['Operações zeradas',String(m.ties),'text-gray-300']);
+      put('analysisTradeMetrics',tradeCards);
+      const quality=document.getElementById('analysisQualityNote');
+      if(quality){quality.textContent=m.invalid?m.invalid+' operação(ões) com resultado vazio ou inválido; incluídas no total, excluídas das métricas de resultado.':'Todos os resultados preenchidos no filtro são numéricos.';quality.classList.toggle('hidden',!m.invalid)}
+      const line=(id,points,color)=>{const el=document.getElementById(id);if(!el)return;if(!points.length){el.innerHTML='<p class="text-xs text-gray-400">Sem operações com data e resultado válidos no filtro.</p>';return}const vals=points.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=max-min||1,w=600,h=180,step=points.length>1?w/(points.length-1):0,coords=points.map((x,i)=>(i*step)+','+(h-((x.value-min)/span*h))).join(' '),labels=points.map(x=>x.label);el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" class="w-full h-44" role="img" aria-label="'+escapeHtml(id)+'"><title>'+escapeHtml(labels[0]+' até '+labels[labels.length-1])+'</title><polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+coords+'"/></svg><div class="flex justify-between text-[10px] text-gray-500"><span>'+escapeHtml(labels[0])+'</span><span>'+escapeHtml(labels[labels.length-1])+'</span></div>'};
       line('analysisEquityChart',m.curve,'#22d3ee');
       line('analysisDailyChart',m.daily.map(x=>({label:x[0],value:x[1]})),'#34d399');
     }
