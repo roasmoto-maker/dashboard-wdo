@@ -4761,7 +4761,7 @@
       if(key==='Direcao'){
         const preferred=['Compra','Venda'],items=preferred.map(label=>({value:raw.find(v=>v.toLocaleLowerCase('pt-BR')===label.toLocaleLowerCase('pt-BR'))||label,label}));
         const extras=raw.filter(v=>!items.some(x=>x.value===v)).map(value=>({value,label:value}));
-        return [...items,...extras,...((state.trades||[]).some(t=>!String(t.Direcao??'').trim())?[{value:'__EMPTY__',label:'Sem preenchimento'}]:[])];
+        return [...items,...extras,{value:'__EMPTY__',label:'Sem preenchimento'}];
       }
       return [...raw.map(value=>({value,label:value})),...((state.trades||[]).some(t=>!String(t[key]??'').trim())?[{value:'__EMPTY__',label:'(sem preenchimento)'}]:[])];
     }
