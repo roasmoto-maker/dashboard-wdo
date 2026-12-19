@@ -37,7 +37,7 @@
       "page": "Análises",
       "state": "compare_v2_static_audit_corrected_ui_retest_pending",
       "last_code_commit": "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6",
-      "next": "Retestar visualmente as correções adicionais no preview; manter PR #10 aberto e não fazer merge."
+      "next": "Calendário V1 aprovado; concluir reteste visual do Comparar V2 no preview, revisar PR #10 e aguardar autorização separada para merge."
     },
     {
       "page": "Demais páginas",
@@ -71,20 +71,21 @@
       "f2bf7e92c18e89f719fad49dda08f1d39cb99651",
       "b922411e40f3c87be40db67d79fac5703ddeb58b",
       "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6"
-    ]
+    ],
+    "calendar_v1_validation": "User approved full local preview validation: daily detail popup; clear filters; annual navigation; empty year 2024; leap year 2028 (Feb 29 Tuesday); account isolation; period filters previously confirmed."
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "base_analysis_user_approved; compare_v2_prior_user_approved_flows; detailed_static_audit_45_metrics_12_chart_options_10_distribution_fields_completed; corrections_committed_3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6; browser_preview_retest_pending",
+    "analysis": "base_analysis_user_approved; calendar_v1_full_user_validation_approved; compare_v2_prior_user_approved_flows; detailed_static_audit_45_metrics_12_chart_options_10_distribution_fields_completed; corrections_committed_3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6; compare_v2_browser_preview_retest_pending",
     "backend_source_mirror": "pending",
     "backup_restore": "pending",
-    "calendar_v1": "user_approved_local_visual_and_daily_detail; no_merge_or_production_deploy",
+    "calendar_v1": "user_approved_full_local_ui_validation; daily_popup; clear_filters; annual_navigation; empty_year; leap_year_2028; account_isolation; period_filters_previously_confirmed; no_merge_or_production_deploy",
     "production_deployment": "not_performed",
     "comparison_v2": "detailed_code_audit_45_metrics_12_chart_options_10_distribution_fields_completed; isolated_math_and_selected_chart_tests_passed; corrections_c28e5c10aa5d36945cc6714e5eb65d2e75284bf1_and_3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6; UI_retest_pending; no_merge_or_production_deploy",
     "automatic_check": "GitHub Actions workflow \"Verificar continuidade documental\" passed on PR #10 HEAD 5cb50cdc0dba5cf2b1505d1106490bebf9e83a5a (run 50518165213); this validates documentation continuity, not browser behavior."
   },
-  "next_action": "CI run 50518165213 passed on PR #10 HEAD 5cb50cdc0dba5cf2b1505d1106490bebf9e83a5a; retest corrected metrics and charts in the browser preview, then recheck six files/comments/conflicts; do not merge or deploy without separate explicit authorization.",
+  "next_action": "Calendário V1 encerrado funcionalmente e aprovado pelo usuário. Retestar visualmente as correções adicionais do Comparar V2 no preview; depois revisar os seis arquivos, checks, comentários e conflitos do PR #10. Não fazer merge ou deploy sem autorização explícita separada.",
   "security": {
     "repo_public": true,
     "forbid": [
