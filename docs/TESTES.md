@@ -66,3 +66,12 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Pendente_UI:** validação visual e funcional completa pelo usuário em desktop e mobile; combinações de cada filtro, datas independentes, 5 séries, distribuição categórica, valores vazios/inválidos em todos os campos, mudanças globais com herança mista e diferenças contra referências diferentes.
 - **Não executado:** editar/gravar operações, gravar na planilha, integração backend, produção, merge ou publicação. O preview só leu dados que o Dashboard já carrega.
 
+
+## Auditoria técnica Comparar V2 — correções aplicadas
+
+- **Corrigido no código:** drawdown e sequências agora ficam indisponíveis (`—`) quando qualquer operação do grupo não possui timestamp reconhecido; evita apresentar uma série parcial como completa.
+- **Corrigido no código:** gráfico de barras seleciona `profitFactor` e formata o valor como razão, não quantidade/moeda.
+- **Corrigido no código:** renderização preserva a cor armazenada no objeto do grupo, inclusive após remoção de grupo intermediário.
+- **Corrigido no código:** saldo líquido é `null` quando não há resultados numéricos válidos; zero continua sendo válido quando existe operação empatada ou soma válida igual a zero.
+- **Pendente de teste:** reexecutar sintaxe, fixtures para datas ausentes/mistas, fator de lucro, remoção de grupo e grupos sem resultado válido; validar no preview local antes de aprovar PR.
+- **Commit de correção:** `0428d750902d4e0d2cca3430cdd63d213863549f`. Não houve PR, merge, alteração de `main` ou publicação.
