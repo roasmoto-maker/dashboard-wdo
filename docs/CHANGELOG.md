@@ -6,7 +6,7 @@
 - Renderiza os 12 meses; calcula resultados por dia com os helpers compartilhados `diaryFilterNumber()`, `diaryClassification()` e `tradeDateParts()`; aplica Conta e ignora Período global.
 - Resultado inválido não entra no P&L e continua na contagem de operações do dia; dia sem resultados válidos é indicado separadamente de empate/zero. Clique no dia mostra resumo; abrir operações do dia fica para etapa futura.
 - Sintaxe e fixtures dos estados de ano, Conta, resultados inválidos/zero, múltiplos trades e datas America/Sao_Paulo passaram. Validação visual final pendente; sem merge ou publicação.
-- A Visão Geral V1 continua em branch separada e não foi incluída/copied nesta implementação.
+- A Visão Geral V1 continua em branch separada e não foi incluída nem copiada nesta implementação.
 
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
