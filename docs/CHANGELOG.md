@@ -2,6 +2,15 @@
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
+## 2026-12-19 — Arquitetura híbrida de continuidade (checkpoint estruturado)
+
+- Aproveitados os documentos existentes; criada [central de continuidade](CONTINUIDADE.md), checkpoint Markdown/JSON, registro de testes, roadmap e protocolo de novos chats.
+- Registrado baseline do frontend aprovado até o início de Análises: `dae630340339b0585ae4d3431c84bdf48485e0b7` (commit de código; commits documentais posteriores não alteram a UI).
+- Criada cópia **privada** do checkpoint no Google Drive; a documentação do GitHub permanece fonte primária.
+- Diferenciados: aprovação do usuário em Operações/Estratégias, testes simulados da primeira implementação de Análises e pendência de validação no navegador.
+- **Pendente:** cópia fiel verificada do backend v1.8 no GitHub privado, inventário privado da implantação e rotina de backup/restauração comprovada.
+- Esta entrega **não altera o `index.html`, o Apps Script ou o Google Sheets**.
+
 ## 2026-12-19 — Documentação de continuidade (inicial)
 
 - Criado `README.md` com ponto de entrada do projeto.
