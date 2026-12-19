@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "checkpoint_id": "WDO-2026-12-19-ANALISES-BASE",
+  "checkpoint_id": "WDO-2026-12-19-ANALISES-VISAO-GERAL-V1",
   "as_of": "2026-12-19",
   "timezone": "America/Sao_Paulo",
   "project": "Diário de Trades / Dashboard WDO",
@@ -9,38 +9,26 @@
     "frontend_branch": "main",
     "frontend_file": "index.html",
     "verified_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
+    "work_branch": "codex/analises-visao-geral-v1",
+    "last_functional_code_commit": "fecd4a10863ced27b0931e534db4ac1cd89f0cc9",
+    "pull_request": 9,
+    "pull_request_state": "open_draft",
     "backend_repo_private": "roasmoto-maker/dashboard-wdo-interno",
     "backend_reported_version": "1.8",
     "backend_exact_source_verified": false,
-    "sheets_schema": [
-      "Trades",
-      "Estratégias"
-    ],
+    "sheets_schema": ["Trades", "Estratégias"],
     "images_location": "Google Drive privado"
   },
   "status": [
-    {
-      "page": "Operações",
-      "state": "user_approved",
-      "next": "Preservar; regressão somente se afetada"
-    },
-    {
-      "page": "Estratégias",
-      "state": "user_approved",
-      "approved_on": "2026-12-19",
-      "next": "Preservar"
-    },
+    {"page": "Operações", "state": "user_approved", "next": "Preservar; regressão somente se afetada"},
+    {"page": "Estratégias", "state": "user_approved", "approved_on": "2026-12-19", "next": "Preservar"},
     {
       "page": "Análises",
-      "state": "frontend_implemented_but_browser_pending",
-      "last_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
-      "next": "Testar 4 KPIs, Conta/Período, calendário, limpeza e tabelas por Setup/Direção"
+      "state": "overview_v1_implemented_technical_regression_passed_user_visual_validation_pending",
+      "last_code_commit": "fecd4a10863ced27b0931e534db4ac1cd89f0cc9",
+      "next": "Aguardar validação visual final do usuário; preservar filtros existentes, KPIs e tabelas aprovados"
     },
-    {
-      "page": "Demais páginas",
-      "state": "not_fully_audited",
-      "next": "Validar por etapa"
-    }
+    {"page": "Demais páginas", "state": "not_fully_audited", "next": "Validar por etapa"}
   ],
   "implementation_notes": {
     "frontend": "GitHub Pages; HTML/JS monolítico",
@@ -49,29 +37,33 @@
     "strategy_catalog_sheet_columns": 4,
     "images": "imageRefs e mídia privada no Drive com cache local",
     "remember_connection": "opt-in; token persistido no navegador até desconexão",
-    "disabled_feature": "Importar setups do diário"
+    "disabled_feature": "Importar setups do diário",
+    "overview_v1_branch": "codex/analises-visao-geral-v1",
+    "overview_v1_code_commit": "fecd4a10863ced27b0931e534db4ac1cd89f0cc9",
+    "overview_v1_results_all_accounts_all_period": {
+      "trades": 19,
+      "wins": 8,
+      "losses": 9,
+      "zero_results": 2,
+      "invalid_results": 0,
+      "win_rate_percent": 42.1,
+      "win_rate_formula": "8 / 19 * 100"
+    }
   },
   "qa": {
-    "operations": "approved_by_user",
-    "strategies": "approved_by_user",
-    "analysis": "9_simulated_checks_passed; browser_check_pending",
+    "operations": "approved_by_user; regression_browser_local_passed",
+    "strategies": "approved_by_user; regression_browser_local_passed",
+    "analysis": "original_analysis_browser_regression_passed; overview_v1_fixture_and_local_browser_regression_passed; final_user_visual_validation_pending",
+    "custom_period_visibility": "previously_user_validated; hidden_for_all_period_reconfirmed_locally",
     "backend_source_mirror": "pending",
-    "backup_restore": "pending"
+    "backup_restore": "pending",
+    "production_deployment": "not_performed"
   },
-  "next_action": "Abrir Dashboard WDO na aba Análises, validar UI, filtros, KPIs e duas tabelas; registrar resultado antes de ampliar a página.",
+  "next_action": "Aguardar validação visual final do usuário da Visão Geral V1 na branch codex/analises-visao-geral-v1; sem merge ou implantação.",
   "security": {
     "repo_public": true,
-    "forbid": [
-      "segredos",
-      "tokens e valores de Script Properties",
-      "trades pessoais",
-      "dados privados de conta",
-      "backups de imagens"
-    ],
-    "script_property_names_only": [
-      "WDO_STRATEGY_TOKEN",
-      "WDO_STRATEGY_IMAGE_FOLDER_ID"
-    ]
+    "forbid": ["segredos", "tokens e valores de Script Properties", "trades pessoais", "dados privados de conta", "backups de imagens"],
+    "script_property_names_only": ["WDO_STRATEGY_TOKEN", "WDO_STRATEGY_IMAGE_FOLDER_ID"]
   },
   "handoff_document": "docs/PROTOCOLO_CONTINUIDADE.md",
   "checkpoint_markdown": "docs/CHECKPOINT_ATUAL.md"

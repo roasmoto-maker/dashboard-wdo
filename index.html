@@ -703,7 +703,30 @@
             <p id="analysisCalendarStatus" role="status" class="text-[11px] text-gray-400 mt-2"></p>
           </div>
         </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Seções de Análises">
+          <button type="button" id="analysisTabOverview" role="tab" aria-selected="true" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="setAnalysisSubview('overview')">Visão geral</button>
+          <button type="button" id="analysisTabBreakdown" role="tab" aria-selected="false" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setAnalysisSubview('breakdown')">Por setup e direção</button>
+        </div>
+        <div id="analysisOverview" role="tabpanel" class="space-y-3">
+          <div id="analysisTopMetrics" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3">
+            <h3 class="text-sm font-semibold mb-1">Métricas de resultado</h3>
+            <div id="analysisResultMetrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2"></div>
+          </section>
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3">
+            <h3 class="text-sm font-semibold mb-1">Quantidade, médias e expectativa</h3>
+            <div id="analysisTradeMetrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2"></div>
+            <p class="text-[11px] text-gray-400 mt-2">Taxa = vencedoras / resultados válidos (inclui zeros). Total inclui operações sem resultado numérico.</p>
+            <p id="analysisQualityNote" class="hidden text-[11px] text-amber-300 mt-1" role="status"></p>
+          </section>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0"><h3 class="text-sm font-semibold">Evolução acumulada dos resultados</h3><p class="text-[11px] text-gray-400 mb-2">Resultado acumulado, não representa patrimônio absoluto.</p><div id="analysisEquityChart" class="min-h-40" role="img" aria-label="Gráfico de resultado acumulado"></div></section>
+            <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0"><h3 class="text-sm font-semibold">Lucro/prejuízo diário</h3><p class="text-[11px] text-gray-400 mb-2">Soma de Resultado por data registrada.</p><div id="analysisDailyChart" class="min-h-40" role="img" aria-label="Gráfico diário de lucro e prejuízo"></div></section>
+          </div>
+        </div>
+        <div id="analysisBreakdown" role="tabpanel" class="hidden space-y-3">
         <div id="analysisSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        <p id="analysisSummaryNote" class="hidden text-[11px] text-amber-300" role="status"></p>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
           <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
             <h3 class="text-sm font-semibold mb-1">Desempenho por setup</h3>
@@ -716,7 +739,8 @@
             <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Direção</th><th class="p-2">Trades</th><th class="p-2">G/P/E</th><th class="p-2">Acerto</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisDirectionTable"></tbody></table></div>
           </div>
         </div>
-        <p class="text-[11px] text-gray-400">Acerto = operações positivas / operações com resultado válido. Média = resultado / operações com resultado válido. Valores sem dedução adicional de custos.</p>
+        <p class="text-[11px] text-gray-400">Total inclui todos os trades filtrados; valores inválidos entram somente no total. Acerto = vencedoras / resultados válidos (inclui zeros). Média = resultado líquido / resultados válidos. Custos adicionais não deduzidos.</p>
+        </div>
       </div>
     </section>
     <section id="view-history" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Histórico Diário</h2><p class="text-xs text-gray-400 mb-4">Resultado consolidado por pregão.</p><div id="dailyHistory" class="space-y-2"></div></div></section>
@@ -4550,7 +4574,7 @@
       renderAll();
     }
     function renderAnalysisPage(){
-      const list=getFilteredTrades(),m=strategyMetrics(list),box=document.getElementById('analysisSummary');
+      const list=getFilteredTrades(),m=analysisMetrics(list),box=document.getElementById('analysisSummary');
       for(const [localId,globalId] of [['analysisAccount','filterAccount'],['analysisPeriod','filterPeriod']]){
         const local=document.getElementById(localId),global=document.getElementById(globalId);
         if(local&&global){
@@ -4565,19 +4589,21 @@
       const summary=document.getElementById('analysisFilterSummary');
       if(summary)summary.textContent=list.length+' operação(ões) · '+accountLabel+' · '+periodLabel+(period?.value==='CUSTOM'&&dashboardDateRange?' ('+dashboardDateLabel(dashboardDateRange.start)+' a '+dashboardDateLabel(dashboardDateRange.end)+')':'');
       const panel=document.getElementById('analysisDatePanel');
-      if(panel)panel.classList.toggle('hidden',!(analysisDateExpanded||period?.value==='CUSTOM'));
+      if(panel)panel.classList.toggle('hidden',period?.value!=='CUSTOM');
       for(const [id,value] of [['analysisDateStart',dashboardDateDraft.start],['analysisDateEnd',dashboardDateDraft.end]]){
         const el=document.getElementById(id);if(el&&el.value!==value)el.value=value;
       }
       const calendarStatus=document.getElementById('analysisCalendarStatus');
       if(calendarStatus)calendarStatus.textContent=dashboardCalendarMessage();
+      const summaryNote=document.getElementById('analysisSummaryNote');
+      if(summaryNote){summaryNote.textContent=m.invalid?m.invalid+' operação(ões) com resultado vazio ou inválido; total inclui estes registros, taxa e métricas de resultado usam apenas valores numéricos.':'Todos os resultados preenchidos no filtro são numéricos.';summaryNote.classList.toggle('hidden',!m.invalid)}
       const items=[
-        ['Operações',String(m.count)],
-        ['Taxa de acerto',strategyPct(m.rate)],
-        ['Resultado acumulado',strategyMoney(m.result)],
-        ['Expectância por trade',strategyMoney(m.expectancy)]
+        ['Operações',String(m.count),'text-gray-100'],
+        ['Taxa de acerto',strategyPct(m.rate),'text-gray-100'],
+        ['Resultado acumulado',strategyMoney(m.result),m.result>0?'text-emeraldGain':m.result<0?'text-roseLoss':'text-gray-300'],
+        ['Expectância por trade',strategyMoney(m.expectancy),m.expectancy===null?'text-gray-300':m.expectancy>0?'text-emeraldGain':m.expectancy<0?'text-roseLoss':'text-gray-300']
       ];
-      if(box)box.innerHTML=items.map(([k,v])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><div class="text-base font-bold mt-1">'+escapeHtml(v)+'</div></div>').join('');
+      if(box)box.innerHTML=items.map(([k,v,tone])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle min-w-0"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><div class="text-base font-bold mt-1 '+tone+'">'+escapeHtml(v)+'</div></div>').join('');
       const groupBy=key=>{
         const groups=new Map();
         list.forEach(t=>{
@@ -4585,7 +4611,7 @@
           if(!groups.has(name))groups.set(name,[]);
           groups.get(name).push(t);
         });
-        return [...groups.entries()].map(([name,rows])=>({name,metrics:strategyMetrics(rows)})).sort((a,b)=>b.metrics.count-a.metrics.count||a.name.localeCompare(b.name,'pt-BR'));
+        return [...groups.entries()].map(([name,rows])=>({name,metrics:analysisMetrics(rows)})).sort((a,b)=>b.metrics.count-a.metrics.count||a.name.localeCompare(b.name,'pt-BR'));
       };
       const renderRows=(tableId,groups)=>{
         const body=document.getElementById(tableId);
@@ -4595,13 +4621,60 @@
           '<td class="p-2 font-medium">'+escapeHtml(name)+'</td>'+
           '<td class="p-2">'+x.count+'</td>'+
           '<td class="p-2">'+x.wins+' / '+x.losses+' / '+x.ties+'</td>'+
-          '<td class="p-2">'+strategyPct(x.rate)+'</td>'+
-          '<td class="p-2 '+strategyColor(x.result)+'">'+strategyMoney(x.result)+'</td>'+
+          '<td class="p-2">'+strategyPct(x.rate??x.winRate)+'</td>'+
+          '<td class="p-2 '+(x.result>0?'text-emeraldGain':x.result<0?'text-roseLoss':'text-gray-300')+'">'+strategyMoney(x.result)+'</td>'+
           '<td class="p-2">'+strategyMoney(x.expectancy)+'</td></tr>'
         ).join('')||'<tr><td colspan="6" class="p-3 text-gray-400">Nenhuma operação no filtro selecionado.</td></tr>';
       };
       renderRows('analysisTable',groupBy('Setup'));
       renderRows('analysisDirectionTable',groupBy('Direcao'));
+      renderAnalysisOverview(list);
+    }
+    function setAnalysisSubview(view){
+      const overview=view==='overview', panel=document.getElementById('analysisOverview'), breakdown=document.getElementById('analysisBreakdown');
+      if(panel)panel.classList.toggle('hidden',!overview);
+      if(breakdown)breakdown.classList.toggle('hidden',overview);
+      for(const [id,active] of [['analysisTabOverview',overview],['analysisTabBreakdown',!overview]]){
+        const b=document.getElementById(id);if(b){b.setAttribute('aria-selected',String(active));b.classList.toggle('wdo-strategy-btn--primary',active);b.classList.toggle('wdo-strategy-btn--neutral',!active)}
+      }
+    }
+    function analysisMetrics(rows){
+      const records=rows.map(t=>({t,result:diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,'diaryRawResult')?t.diaryRawResult:t.Resultado)})).filter(x=>x.result!==null);
+      const wins=records.filter(x=>x.result>0),losses=records.filter(x=>x.result<0),ties=records.filter(x=>x.result===0);
+      const grossProfit=wins.reduce((a,x)=>a+x.result,0),grossLoss=Math.abs(losses.reduce((a,x)=>a+x.result,0)),net=grossProfit-grossLoss;
+      const dateKey=t=>{const p=tradeDateParts(t['DATA /Hora']);return p?p.year+'-'+p.month+'-'+p.day:null};
+      const byDay=new Map(),tradedDays=new Set();
+      rows.forEach(t=>{const key=dateKey(t);if(key)tradedDays.add(key)});
+      records.forEach(x=>{const key=dateKey(x.t);if(key)byDay.set(key,(byDay.get(key)||0)+x.result)});
+      const daily=[...byDay.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      let running=0;const curve=daily.map(([label,value])=>({label,value:running+=value}));
+      const monthMap=new Map();daily.forEach(([day,value])=>{const month=day.slice(0,7);monthMap.set(month,(monthMap.get(month)||0)+value)});
+      const monthVals=[...monthMap.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+      const dated=records.map((x,index)=>({...x,index,p:tradeDateParts(x.t['DATA /Hora'])})).filter(x=>x.p).sort((a,b)=>{
+        const ka=a.p.year+a.p.month+a.p.day+a.p.hour+a.p.minute,kb=b.p.year+b.p.month+b.p.day+b.p.hour+b.p.minute;
+        return ka.localeCompare(kb)||String(a.t.ID??'').localeCompare(String(b.t.ID??''))||a.index-b.index;
+      });
+      let runningTrade=0,peak=0,maxDrawdown=0;
+      dated.forEach(x=>{runningTrade+=x.result;peak=Math.max(peak,runningTrade);maxDrawdown=Math.max(maxDrawdown,peak-runningTrade)});
+      return {count:rows.length,valid:records.length,invalid:rows.length-records.length,wins:wins.length,losses:losses.length,ties:ties.length,result:net,net,grossProfit,grossLoss,pf:grossLoss?grossProfit/grossLoss:null,drawdown:dated.length?maxDrawdown:null,rate:records.length?wins.length/records.length*100:null,winRate:records.length?wins.length/records.length*100:null,mean:records.length?net/records.length:null,avgWin:avg(wins.map(x=>x.result)),avgLoss:avg(losses.map(x=>Math.abs(x.result))),best:wins.length?wins.reduce((a,x)=>Math.max(a,x.result),-Infinity):null,worst:losses.length?losses.reduce((a,x)=>Math.min(a,x.result),Infinity):null,payoff:wins.length&&losses.length?(grossProfit/wins.length)/(grossLoss/losses.length):null,expectancy:records.length?net/records.length:null,curve,daily,tradedDays:tradedDays.size,bestMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]>a[1]?b:a):null,worstMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]<a[1]?b:a):null,avgMonth:avg(monthVals.map(x=>x[1]))};
+    }
+    function renderAnalysisOverview(rows){
+      const m=analysisMetrics(rows);
+      const tone=n=>n>0?'text-emeraldGain':n<0?'text-roseLoss':'text-gray-300';
+      const card=(label,value,valueTone)=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle min-w-0"><div class="text-xs text-gray-400">'+escapeHtml(label)+'</div><div class="text-base font-bold mt-1 '+(valueTone||'text-gray-100')+'">'+escapeHtml(value)+'</div></div>';
+      const month=x=>x?x[0]+' · '+strategyMoney(x[1]):'—';
+      const put=(id,items)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map(x=>card(x[0],x[1],x[2])).join('')};
+      put('analysisTopMetrics',[['Melhor mês',month(m.bestMonth),m.bestMonth?tone(m.bestMonth[1]):'text-gray-300'],['Pior mês',month(m.worstMonth),m.worstMonth?tone(m.worstMonth[1]):'text-gray-300'],['Média mensal',strategyMoney(m.avgMonth),m.avgMonth===null?'text-gray-300':tone(m.avgMonth)]]);
+      put('analysisResultMetrics',[['Saldo líquido total',strategyMoney(m.net),tone(m.net)],['Lucro bruto',strategyMoney(m.grossProfit),tone(m.grossProfit)],['Prejuízo bruto',strategyMoney(-m.grossLoss),tone(-m.grossLoss)],['Fator de lucro',m.pf===null?'—':strategyNum(m.pf),m.pf===null?'text-gray-300':tone(m.pf-1)],['Drawdown máximo',m.drawdown===null?'—':strategyMoney(-m.drawdown),m.drawdown===null?'text-gray-300':tone(-m.drawdown)]]);
+      const tradeCards=[['Total de operações',String(m.count),'text-gray-100'],['Vencedoras',String(m.wins),m.wins?'text-emeraldGain':'text-gray-300'],['Perdedoras',String(m.losses),m.losses?'text-roseLoss':'text-gray-300'],['Taxa de acerto',strategyPct(m.rate),'text-gray-100'],['Resultado médio por trade',strategyMoney(m.mean),m.mean===null?'text-gray-300':tone(m.mean)],['Média vencedora',strategyMoney(m.avgWin),m.avgWin===null?'text-gray-300':tone(m.avgWin)],['Média perdedora',m.avgLoss===null?'—':strategyMoney(-m.avgLoss),m.avgLoss===null?'text-gray-300':tone(-m.avgLoss)],['Maior vencedora',strategyMoney(m.best),m.best===null?'text-gray-300':tone(m.best)],['Maior perdedora',strategyMoney(m.worst),m.worst===null?'text-gray-300':tone(m.worst)],['Payoff médio',m.payoff===null?'—':strategyNum(m.payoff),'text-gray-100'],['Expectativa por trade',strategyMoney(m.expectancy),m.expectancy===null?'text-gray-300':tone(m.expectancy)]];
+      if(m.ties>0)tradeCards.splice(3,0,['Operações zeradas',String(m.ties),'text-gray-300']);
+      put('analysisTradeMetrics',tradeCards);
+      const quality=document.getElementById('analysisQualityNote');
+      if(quality){quality.textContent=m.invalid?m.invalid+' operação(ões) com resultado vazio ou inválido; incluídas no total, excluídas das métricas de resultado.':'Todos os resultados preenchidos no filtro são numéricos.';quality.classList.toggle('hidden',!m.invalid)}
+      const line=(id,points,color)=>{const el=document.getElementById(id);if(!el)return;if(!points.length){el.innerHTML='<p class="text-xs text-gray-400">Sem operações com data e resultado válidos no filtro.</p>';return}const vals=points.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=max-min||1,w=600,h=180,step=points.length>1?w/(points.length-1):0,coords=points.map((x,i)=>(i*step)+','+(h-((x.value-min)/span*h))).join(' '),labels=points.map(x=>x.label);el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" class="w-full h-44" role="img" aria-label="'+escapeHtml(id)+'"><title>'+escapeHtml(labels[0]+' até '+labels[labels.length-1])+'</title><polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+coords+'"/></svg><div class="flex justify-between text-[10px] text-gray-500"><span>'+escapeHtml(labels[0])+'</span><span>'+escapeHtml(labels[labels.length-1])+'</span></div>'};
+      line('analysisEquityChart',m.curve,'#22d3ee');
+      line('analysisDailyChart',m.daily.map(x=>({label:x[0],value:x[1]})),'#34d399');
     }
     function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
     function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
