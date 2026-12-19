@@ -549,11 +549,24 @@
     <!-- TAB 3: ESTRATÉGIAS (EDIÇÃO INDIVIDUAL) -->
     <section id="view-strategies" class="tab-view hidden space-y-4">
       <div id="strategyListView" class="bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">Estratégias</h2><p class="text-xs text-gray-400">Gerencie seus setups e acompanhe o desempenho na conta e período selecionados.</p></div><div class="flex gap-2"><button type="button" onclick="document.getElementById('strategyFilters').classList.toggle('hidden')" class="wdo-strategy-btn wdo-strategy-btn--neutral">Filtros</button><button type="button" onclick="openStrategyEditorModal(null)" class="wdo-strategy-btn wdo-strategy-btn--primary">+ Nova Estratégia</button></div></div>
+        <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">Estratégias</h2><p class="text-xs text-gray-400">Gerencie seus setups e acompanhe o desempenho na conta e período selecionados.</p></div><div class="flex gap-2"><button type="button" onclick="toggleStrategyPerformanceFilters('list')" class="wdo-strategy-btn wdo-strategy-btn--neutral">Filtros</button><button type="button" onclick="openStrategyEditorModal(null)" class="wdo-strategy-btn wdo-strategy-btn--primary">+ Nova Estratégia</button></div></div>
         <div class="flex flex-wrap items-center gap-2 text-xs"><button id="strategyConnectButton" type="button" onclick="syncStrategyCatalog()" class="wdo-strategy-btn wdo-strategy-btn--info">Conectar / Sincronizar estratégias</button><button type="button" onclick="exportStrategyBackup()" class="wdo-strategy-btn wdo-strategy-btn--neutral">Backup local (JSON)</button><button id="strategyDisconnectButton" type="button" onclick="disconnectStrategyCatalog()" class="hidden wdo-strategy-btn wdo-strategy-btn--danger">Desconectar</button><span id="strategyRemoteStatus" role="status" aria-live="polite" class="text-amber-300">Catálogo ainda não conectado. Imagens permanecem locais.</span></div><div class="rounded-xl border border-cyan-500/30 bg-cyan-500/5 px-4 py-3"><label for="strategyRememberConnection" class="flex items-start gap-3 cursor-pointer select-none"><input type="checkbox" id="strategyRememberConnection" onchange="setStrategyRememberPreference(this.checked)" class="mt-0.5 h-5 w-5 shrink-0 accent-cyan-500 cursor-pointer"><span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-white">Manter conectado neste dispositivo</span><span class="block mt-1 text-xs text-gray-300">Reconectar automaticamente ao reabrir o Dashboard. O token será salvo neste navegador e apagado ao desativar ou desconectar.</span></span><span id="strategyRememberConnectionStatus" role="status" class="text-xs font-semibold text-gray-300 shrink-0 mt-1">Desativado</span></label></div>
-        <div id="strategyListPerformanceFilters"></div>
+
+        <section id="strategyFiltersPanel" class="bg-bgMain border border-borderSubtle rounded-xl p-3 space-y-3" aria-label="Filtros de Estratégias">
+          <div id="strategyListPerformanceFilters"></div>
+          <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 border-t border-borderSubtle pt-3">
+            <label for="strategySearch" class="text-xs text-gray-400 min-w-0">Buscar estratégia
+              <input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="mt-1 block w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-100">
+            </label>
+            <label for="strategyStatusFilter" class="text-xs text-gray-400 min-w-0">Status
+              <select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="mt-1 block w-full styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-100"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select>
+            </label>
+            <label for="strategySort" class="text-xs text-gray-400 min-w-0">Ordenação
+              <select id="strategySort" onchange="renderStrategiesGrid()" class="mt-1 block w-full styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-100"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select>
+            </label>
+          </div>
+        </section>
         <div id="strategySummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
-        <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select><select id="strategySort" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select></div>
         <div class="flex flex-wrap items-center justify-between gap-2"><p id="strategyUnregistered" class="text-xs text-amber-300"></p><button id="strategyImportOpen" hidden disabled type="button" onclick="openStrategyImport()" class="wdo-strategy-btn wdo-strategy-btn--neutral">↓ Importar setups do diário</button></div>
         <div class="flex flex-wrap justify-between items-center gap-2"><label class="flex items-center gap-2 text-xs"><input id="strategySelectAll" type="checkbox" class="accent-cyan-500" onchange="toggleAllStrategies(this.checked)"> Selecionar todas visíveis <span id="strategySelectedCount"></span></label><div class="flex flex-wrap gap-2"><select id="strategyMassAction" class="wdo-strategy-select styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Ações em massa</option><option value="Ativa">Ativar</option><option value="Em Teste">Em teste</option><option value="Pausada">Pausar</option><option value="Arquivada">Arquivar</option></select><button type="button" onclick="applyStrategyMassAction()" class="wdo-strategy-btn wdo-strategy-btn--warning">Aplicar</button><button id="strategyViewCardsButton" type="button" onclick="setStrategyView('cards')" aria-pressed="true" class="wdo-strategy-btn wdo-strategy-btn--neutral wdo-strategy-btn--selected">Cards</button><button id="strategyViewTableButton" type="button" onclick="setStrategyView('table')" aria-pressed="false" class="wdo-strategy-btn wdo-strategy-btn--neutral wdo-strategy-btn--selected">Tabela</button></div></div>
         <div id="strategiesGrid"></div>
@@ -2782,26 +2795,51 @@
       if(scope!=='list'&&scope!=='detail')return;
       setStrategyPerformanceExpanded(scope,!strategyPerformanceExpanded[scope]);
     }
-    function strategyPerformanceSummary(){
+    function strategyPerformanceSummary(scope='detail'){
       const account=strategyEl('filterAccount'),period=strategyEl('filterPeriod');
       const label=el=>el?.selectedOptions?.[0]?.textContent?.trim()||'—';
       let periodText=label(period);
       if(period?.value==='CUSTOM'&&dashboardDateRange){
         periodText+=' ('+dashboardDateLabel(dashboardDateRange.start)+' a '+dashboardDateLabel(dashboardDateRange.end)+')';
       }
-      return 'Conta: '+label(account)+' · Período: '+periodText;
+      let summary='Conta: '+label(account)+' · Período: '+periodText;
+      if(scope==='list'){
+        const status=strategyEl('strategyStatusFilter')?.value||'';
+        const search=strategyEl('strategySearch')?.value?.trim()||'';
+        const order=strategyEl('strategySort');
+        if(status)summary+=' · Status: '+status;
+        if(search)summary+=' · Busca: '+(search.length>42?search.slice(0,42)+'…':search);
+        if(order?.value&&order.value!=='name')summary+=' · Ordem: '+label(order);
+      }
+      return summary;
     }
     function strategyDetailFiltersHTML(count,scope='detail'){
       const prefix=scope==='list'?'strategyList':'strategyDetail',open=!!strategyPerformanceExpanded[scope];
       const cls='styled-select w-full bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-sm text-gray-200 focus:outline-none focus:border-cyanAccent';
-      const header='<div class="flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><h3 id="'+prefix+'PerformanceTitle" class="text-sm font-semibold">Filtros de desempenho</h3><p class="text-[11px] text-gray-400">Sincronizados com os filtros gerais do Dashboard.</p><p class="text-[11px] text-gray-300 mt-1 break-words">'+escapeHtml(strategyPerformanceSummary())+'</p></div><div class="flex flex-wrap items-center gap-2"><span class="text-xs text-cyanAccent">'+count+' operação(ões) '+(scope==='list'?'nas estratégias visíveis':'no filtro')+'</span><button type="button" id="'+prefix+'PerformanceToggle" aria-controls="'+prefix+'PerformanceBody" aria-expanded="'+open+'" onclick="toggleStrategyPerformanceFilters(\''+scope+'\')" class="wdo-strategy-btn wdo-strategy-btn--neutral wdo-strategy-btn--compact">'+(open?'▴ Recolher':'▾ Expandir')+'</button></div></div>';
-      const controls='<div id="'+prefix+'PerformanceBody" class="'+(open?'':'hidden ')+'space-y-3 border-t border-borderSubtle pt-3"><div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[160px]"><label for="'+prefix+'Account" class="block text-xs text-gray-400 mb-1">Conta</label><select id="'+prefix+'Account" class="'+cls+'" onchange="setStrategyDetailFilters(\'account\',this.value)">'+strategyDetailFilterOptions('filterAccount')+'</select></div><div class="flex-1 min-w-[160px]"><label for="'+prefix+'Period" class="block text-xs text-gray-400 mb-1">Período</label><select id="'+prefix+'Period" class="'+cls+'" onchange="setStrategyDetailFilters(\'period\',this.value)">'+strategyDetailFilterOptions('filterPeriod')+'</select></div><button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setStrategyDetailFilters(\'reset\')">Limpar filtros</button></div>'+strategyDetailCalendarHTML(scope)+'</div>';
+      const header='<div class="flex flex-wrap items-center justify-between gap-3"><div class="min-w-0"><h3 id="'+prefix+'PerformanceTitle" class="text-sm font-semibold">Filtros de desempenho</h3><p class="text-[11px] text-gray-400">Sincronizados com os filtros gerais do Dashboard.</p><p class="text-[11px] text-gray-300 mt-1 break-words">'+escapeHtml(strategyPerformanceSummary(scope))+'</p></div><div class="flex flex-wrap items-center gap-2"><span class="text-xs text-cyanAccent">'+count+' operação(ões) '+(scope==='list'?'nas estratégias visíveis':'no filtro')+'</span><button type="button" onclick="resetStrategyFilters(\''+scope+'\')" class="wdo-strategy-btn wdo-strategy-btn--info wdo-strategy-btn--compact" title="Limpar filtros">'+(scope==='list'?'Limpar todos':'Limpar filtros')+'</button><button type="button" id="'+prefix+'PerformanceToggle" aria-controls="'+prefix+'PerformanceBody" aria-expanded="'+open+'" onclick="toggleStrategyPerformanceFilters(\''+scope+'\')" class="wdo-strategy-btn wdo-strategy-btn--neutral wdo-strategy-btn--compact">'+(open?'▴ Recolher':'▾ Expandir')+'</button></div></div>';
+      const controls='<div id="'+prefix+'PerformanceBody" class="'+(open?'':'hidden ')+'space-y-3 border-t border-borderSubtle pt-3"><div class="flex flex-wrap items-end gap-2"><div class="flex-1 min-w-[160px]"><label for="'+prefix+'Account" class="block text-xs text-gray-400 mb-1">Conta</label><select id="'+prefix+'Account" class="'+cls+'" onchange="setStrategyDetailFilters(\'account\',this.value)">'+strategyDetailFilterOptions('filterAccount')+'</select></div><div class="flex-1 min-w-[160px]"><label for="'+prefix+'Period" class="block text-xs text-gray-400 mb-1">Período</label><select id="'+prefix+'Period" class="'+cls+'" onchange="setStrategyDetailFilters(\'period\',this.value)">'+strategyDetailFilterOptions('filterPeriod')+'</select></div></div>'+strategyDetailCalendarHTML(scope)+'</div>';
+      if(scope==='list')return header+controls;
       return '<section class="bg-bgMain border border-borderSubtle rounded-xl p-3 space-y-3" aria-labelledby="'+prefix+'PerformanceTitle">'+header+controls+'</section>';
+    }
+    function resetStrategyFilters(scope='list'){
+      const account=strategyEl('filterAccount'),period=strategyEl('filterPeriod');
+      if(!account||!period)return;
+      account.value='ALL';
+      period.value='ALL';
+      dashboardLastPeriod='ALL';
+      clearDashboardDateRange();
+      if(scope==='list'){
+        const search=strategyEl('strategySearch'),status=strategyEl('strategyStatusFilter'),sort=strategyEl('strategySort');
+        if(search)search.value='';
+        if(status)status.value='';
+        if(sort)sort.value='name';
+      }
+      renderAll();
     }
     function setStrategyDetailFilters(kind,value){
       const account=strategyEl('filterAccount'),period=strategyEl('filterPeriod');
       if(!account||!period)return;
-      if(kind==='reset'){account.value='ALL';setDashboardPeriod('ALL');return}
+      if(kind==='reset'){resetStrategyFilters(strategyDetailId?'detail':'list');return}
       if(kind==='period'){setDashboardPeriod(value);return}
       else {
         const select=kind==='account'?account:kind==='period'?period:null;
