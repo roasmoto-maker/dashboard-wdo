@@ -2,6 +2,13 @@
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
+## 2026-12-19 — Visão Geral V1 em Análises (branch de revisão)
+
+- Criada área interna com resultados mensais, métricas essenciais e gráficos de resultado acumulado e diário; rótulo esclarece que acumulado não é patrimônio absoluto.
+- Implementada camada de análise que usa resultados válidos como denominador, distingue melhor trade vencedor e pior trade perdedor, representa fator de lucro indefinido sem perdas e aceita `Avaliação do Trade` com fallback ao nome legado `Avaliação`.
+- Preservados filtros, KPIs e tabelas aprovados; Operações/Estratégias seguem os fluxos existentes.
+- Regressão de fixture e inspeção estática passaram; validação visual da nova área pendente. Branch `codex/analises-visao-geral-v1`; sem merge ou implantação.
+
 ## 2026-12-19 — Validação manual de Análises
 
 - Usuário aprovou no navegador filtros de Conta (Todas, Conta Real WDO, Simulador B3) e Período (7/30/90 dias, todo o período e personalizado), botão Limpar filtros, atualização dos quatro KPIs e tabelas por Setup e Direção.
