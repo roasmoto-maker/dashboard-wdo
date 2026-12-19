@@ -18,7 +18,7 @@
 | Análises: filtros, KPI, tabelas Setup e Direção | APROVADO_USUARIO | Validação manual aprovada: contas Todas/Conta Real WDO/Simulador B3; períodos 7/30/90 dias, todo o período e personalizado; Limpar filtros, quatro KPIs e tabelas Setup/Direção. |
 | Análises: aparência e interação da base existente | APROVADO_USUARIO | Validação manual anterior registrada pelo usuário; a Visão Geral V1 está em branch separada e não incorporada à `main`. |
 | Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
-| Calendário V1 em Análises | APROVADO_USUARIO | Branch `codex/analises-calendario-v1`; fixtures de ano, Conta, datas São Paulo, zero/inválido, 12 meses e detalhe diário; usuário confirmou a validação visual no preview local. |
+| Calendário V1 em Análises | APROVADO_USUARIO | Validação funcional completa no preview local: 12 meses, detalhe diário, filtros de período e Conta, Limpar filtros, navegação anual, ano sem operações, ano bissexto e consistência entre contas. Sem escrita em produção. |
 | Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
 ## Teste orientado atual — Análises
@@ -103,3 +103,17 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **PR #10:** aberto para revisão de `codex/analises-comparar-v1` em `main`; não mesclado. A revisão detalhada da tabela e gráficos permanece pendente antes do merge.
 
 - **CI documental do PR #10:** workflow `Verificar continuidade documental` concluído com sucesso após alinhar `verified_code_commit` entre checkpoint JSON e Markdown. Run: [50514844587](https://github.com/roasmoto-maker/dashboard-wdo/actions/runs/50514844587).
+
+
+## Fechamento funcional do Calendário V1 — 2026-12-19
+
+**Estado: APROVADO_USUARIO.** O proprietário confirmou a conclusão da bateria funcional no preview local. A validação foi somente de leitura; não houve edição de operações, escrita no Google Sheets, alteração do Apps Script, merge ou publicação.
+
+- **Teste 14 — detalhe diário:** popup apresentou data, resultado e duas operações, conforme conferência do usuário.
+- **Teste 15 — Limpar filtros:** restaurou Todas as Contas e Todo o período; o calendário anual voltou ao resumo completo, com 12 meses e sem seleção/pop-up antigo.
+- **Teste 16 — navegação anual:** ida a 2025 e retorno a 2026 sem mistura de resultados.
+- **Teste 17 — ano sem operações:** 2024 mostrou resultado indisponível (—), zero dias com trades e nenhum resíduo de dados de 2026.
+- **Teste 18 — ano bissexto:** fevereiro de 2028 exibiu 29 dias, com alinhamento correto; dia 29 na terça-feira.
+- **Teste 19 — separação por Conta:** Todas as Contas, Conta Real WDO e Simulador B3 exibiram seus respectivos totais anuais e contagens de dias, sem mistura de registros.
+- **Filtros de período:** usuário confirmou previamente que os períodos disponíveis funcionam corretamente; a bateria atual não repetiu essa verificação.
+- **Limite do aceite:** aprovado o escopo funcional do Calendário V1. A abertura da lista de Operações a partir do dia permanece fora do V1 e pode ser avaliada como melhoria futura.
