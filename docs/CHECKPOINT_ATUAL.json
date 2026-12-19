@@ -35,9 +35,9 @@
     },
     {
       "page": "Análises",
-      "state": "compare_v2_audit_fixes_committed_retest_pending",
+      "state": "compare_v2_user_validated_pr_review_pending",
       "last_code_commit": "0428d750902d4e0d2cca3430cdd63d213863549f",
-      "next": "Retestar correções da auditoria no preview local; depois fechar auditoria e preparar PR."
+      "next": "Revisar PR do Comparar V2; completar auditoria detalhada da tabela e gráficos antes do merge."
     },
     {
       "page": "Demais páginas",
@@ -62,22 +62,21 @@
     "compare_v2_architecture": "Independent frontend module using loaded Trades; shared numeric/result/date/duration helpers; isolated comparison aggregation; no Sheets writes.",
     "compare_v2_limitations": [
       "Tags absent from source",
-      "No reliable costs or starting capital",
-      "Full filter and visual acceptance pending",
-      "Reference screenshots not included in pasted text"
+      "No reliable costs or starting capital; therefore no net-of-costs or return-on-capital metrics",
+      "Exhaustive line-by-line validation of all table metrics and every chart variant remains pending before merge"
     ]
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "existing_analysis_filters_kpis_tables_user_approved; calendar_v1_local_render_checked; compare_v2_syntax_fixture_and_incremental_browser_smoke_passed; full_user_visual_validation_pending",
+    "analysis": "base_analysis_user_approved; compare_v2_selectors_periods_groups_responsiveness_and_regression_user_approved; four_audit_retests_user_approved; exhaustive_metric_row_and_chart_variant_audit_pending",
     "backend_source_mirror": "pending",
     "backup_restore": "pending",
-    "calendar_v1": "account_only_filter; ignores_global_period; Sao_Paulo_day_parts; invalid_results_excluded_from_pnl_but_counted; 12_month_layout_fixture_passed",
+    "calendar_v1": "user_approved_local_visual_and_daily_detail; no_merge_or_production_deploy",
     "production_deployment": "not_performed",
-    "comparison_v2": "audit_fixes_committed_0428d750902d4e0d2cca3430cdd63d213863549f; automated_and_browser_retests_pending"
+    "comparison_v2": "audit_fixes_0428d750902d4e0d2cca3430cdd63d213863549f_retested_and_approved_by_user; responsive_5_viewports_and_regression_approved_by_user; detailed_table_and_chart_audit_pending_before_merge"
   },
-  "next_action": "Retestar no preview local os cenários de timestamps ausentes/mistos, profitFactor no gráfico de barras, estabilidade das cores ao remover grupo e ausência de resultados válidos; sem PR, merge ou publicação.",
+  "next_action": "Review the Comparar V2 pull request, including diff and automated checks; complete detailed table/chart audit before any merge. No production deployment without separate explicit authorization.",
   "security": {
     "repo_public": true,
     "forbid": [
