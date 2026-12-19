@@ -2,7 +2,7 @@
 
 **Checkpoint:** WDO-2026-12-19-ANALISES-COMPARAR-V2  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** Comparar V2 implementada na branch `codex/analises-comparar-v1`; auditoria identificou cinco achados e seis alterações de correção foram registradas no commit `0428d750902d4e0d2cca3430cdd63d213863549f`; reteste pós-correção pendente  
+**Estado:** Calendário V1 e Comparar V2 validados localmente pelo usuário; quatro correções da auditoria técnica retestadas e aprovadas. PR de Comparar V2 será aberto para revisão; sem merge ou publicação.  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
 **Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
 **Commit funcional original de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
@@ -15,7 +15,7 @@
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção foram validados manualmente pelo usuário. **Calendário V1** e **Comparar V2** estão presentes nesta branch, com testes locais; validação visual integral pelo usuário pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9, não foi usada como base nem incorporada.
+- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção aprovados. **Calendário V1:** usuário aprovou 12 meses, navegação anual e popup de detalhe diário. **Comparar V2:** usuário aprovou seletores, períodos, independência dos grupos, até cinco grupos, cinco resoluções responsivas, regressão das páginas e quatro retestes corretivos da auditoria. A revisão exaustiva de cada linha da tabela e variante dos gráficos continua pendente antes do merge. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -30,18 +30,12 @@
 ## Evidências e cuidado com status
 
 **Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e 4 testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
-**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção. **Calendário V1 nesta branch:** testes de fixture e sintaxe passaram; validação visual final pendente.  
+**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção; Calendário V1 com visão anual e popup diário; Comparar V2 com filtros, grupos, responsividade, regressão e retestes corretivos. A cobertura exaustiva linha a linha da tabela e de todas as variantes gráficas não foi registrada como concluída.  
 **Ainda não verificado:** publicação visível da nova Análises em todos os navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
 
 ## Próxima atividade EXATA
 
-**Validar visual e funcionalmente Comparar V2 no preview local da branch `codex/analises-comparar-v1`** em `http://127.0.0.1:8767/`; não usar GitHub Pages.
-
-1. Revisar layout desktop/mobile, filtros independentes e herança de Conta/Período por grupo.
-2. Percorrer grupos 2–5, adicionar/remover, renomear e confirmar que o sexto não é criado.
-3. Validar combinações de filtros avançados, snapshots desatualizados, tabela, grupo de referência, gráficos e distribuição.
-4. Confirmar a coerência dos casos zero, resultado inválido/vazio, dias sem trade e ausência de dados.
-5. Registrar o aceite ou os ajustes solicitados. Não criar PR, fazer merge ou implantação sem autorização posterior.
+**Revisar o Pull Request do Comparar V2** após sua abertura. Conferir diff, checks automáticos, escopo dos arquivos e comentários. A revisão detalhada da tabela/gráficos permanece uma pendência antes do merge. Não fazer merge, publicar ou implantar sem autorização explícita separada.
 
 ## Pendências de arquitetura e segurança
 
@@ -66,6 +60,8 @@ Não editar o Dashboard sem buscar o conteúdo atual de `index.html` e SHA. Não
 - Limitações: sem Tags na fonte, custos, capital inicial, retorno sobre capital ou integração/gravação; sequência e intervalo requerem timestamps reconhecidos. Filtros avançados e todos os estados ainda aguardam matriz completa de validação do usuário. Os prints Path Trader mencionados na especificação não vieram junto ao arquivo de texto; o visual seguiu Estratégias do Dashboard.
 
 
-## Auditoria técnica — correções pendentes de reteste
+## Auditoria técnica — resultado
 
-A auditoria no commit `1ec97ce6c8dc0b7325caa12346294e52dda0ad27` identificou: métricas de drawdown/sequências parciais com datas ausentes; fator de lucro mapeado/formado incorretamente no gráfico de barras; cor dependente da posição; saldo zero ambíguo sem resultado válido; documentação desatualizada. As correções de código foram registradas em `0428d750902d4e0d2cca3430cdd63d213863549f`. Retestes automatizados e no preview ainda precisam ser executados; portanto, não considerar auditoria encerrada nem abrir/aprovar PR ainda.
+Os cinco achados foram tratados no código/documentação. O usuário confirmou no preview local os quatro cenários corretivos: cronologia ausente/mista; Fator de Lucro no gráfico de barras; estabilidade das cores ao remover grupo; saldo sem resultados válidos. As correções de código estão no commit `0428d750902d4e0d2cca3430cdd63d213863549f`. A documentação de aceite foi atualizada em 2026-12-19.
+
+**Pendente antes do merge:** revisão detalhada de todas as linhas da tabela comparativa e das variantes dos gráficos. As validações de responsividade e regressão foram aprovadas pelo usuário em cinco resoluções e nas páginas Operações, Estratégias, Análises/Desempenho, Calendário, Comparar, Contas e navegação.
