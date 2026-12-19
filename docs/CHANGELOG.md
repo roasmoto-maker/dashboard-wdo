@@ -1,3 +1,8 @@
+## 2026-12-19 — Estados vazios dos gráficos temporais
+
+- Os gráficos sem operações datadas agora informam explicitamente quantas operações ficaram fora da série; drawdown sem amostras completas explica a exigência de resultados válidos e horários únicos.
+- Commit de código na branch codex/analises-comparar-v1: b922411e40f3c87be40db67d79fac5703ddeb58b. Scripts inline compilados e estados vazios simulados.
+
 ## 2026-12-19 — Auditoria detalhada e correções adicionais do Comparar V2
 
 - Revisadas as 45 métricas únicas da tabela, 12 opções de gráficos e 10 campos de distribuição; a duplicidade entre resultado médio e expectativa por trade foi removida.
