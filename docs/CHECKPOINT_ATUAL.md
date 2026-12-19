@@ -1,9 +1,10 @@
 # Checkpoint de continuidade — Dashboard WDO
 
-**Checkpoint:** WDO-2026-12-19-ANALISES-BASE  
+**Checkpoint:** WDO-2026-12-19-ANALISES-CALENDARIO-V1  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** válido como fotografia de referência; revalidar em novo chat  
-**Último commit de frontend funcional auditado nesta fotografia:** [`dae630340339b0585ae4d3431c84bdf48485e0b7`](https://github.com/roasmoto-maker/dashboard-wdo/commit/dae630340339b0585ae4d3431c84bdf48485e0b7)  
+**Estado:** Calendário V1 implementado em branch a partir de `main`; testes de sintaxe e fixtures passaram; validação visual no navegador e aceite do usuário pendentes  
+**Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
+**Commit funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
 **Diretório de continuidade:** [CONTINUIDADE.md](CONTINUIDADE.md)
 
 > O commit indicado registra o código no momento deste checkpoint. Commits posteriores **apenas de documentação** não representam nova versão funcional do Dashboard. Em novo chat, ler o HEAD de `main` e distinguir código, documentação e publicação no GitHub Pages.
@@ -12,7 +13,7 @@
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises:** **em desenvolvimento**. Foi implementada primeira evolução no frontend, com filtros por Conta/Período e calendário, KPIs consistentes via `strategyMetrics()`, tabelas por Setup e Direção, e botão de limpeza. Nove testes **simulados de código** passaram. **O usuário ainda não confirmou essa etapa visual/funcional no navegador após a alteração.**
+- **Análises existente:** filtros, quatro KPIs e tabelas por Setup/Direção foram validados manualmente pelo usuário. **Calendário V1:** implementado em `codex/analises-calendario-v1`, partindo da `main`; passou em sintaxe e fixtures, aguardando validação visual. A Visão Geral V1 permanece somente na `codex/analises-visao-geral-v1` / PR #9 e não foi incluída nem usada como base. Reutiliza os helpers compartilhados já presentes na `main`.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -27,19 +28,19 @@
 ## Evidências e cuidado com status
 
 **Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e 4 testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
-**Validado por simulações de código:** as novas tabelas e KPIs da página Análises, incluindo fixture de 5 operações.  
+**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção. **Calendário V1 nesta branch:** testes de fixture e sintaxe passaram; validação visual final pendente.  
 **Ainda não verificado:** publicação visível da nova Análises em todos os navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
 
 ## Próxima atividade EXATA
 
-**Validar Análises no navegador real, antes de acrescentar mais gráficos ou mudar o backend.**
+**Validar visualmente o Calendário V1 em preview local da branch `codex/analises-calendario-v1`**; não usar GitHub Pages, que continua em `main`.
 
-1. Abrir https://roasmoto-maker.github.io/dashboard-wdo/ e atualizar com Ctrl+F5.
-2. Entrar em **Análises**. Confirmar os quatro KPIs: Operações, Taxa de acerto, Resultado acumulado, Expectância por trade.
-3. Mudar Conta, Período e intervalo personalizado; conferir atualização correta e botão Limpar filtros.
-4. Comparar tabelas por Setup e por Direção (Compra/Venda), respeitando o período escolhido.
-5. Enviar print e registrar no [TESTES.md](TESTES.md) resultado **aprovado / falha**, corrigindo qualquer divergência antes de avançar.
-6. Planejar a próxima camada: gráficos/evolução temporal, duração, horários, comportamento e comparativo de contas, conforme feedback do usuário.
+1. Abrir preview local da branch `codex/analises-calendario-v1`; não usar GitHub Pages.
+2. Conferir os 12 meses em desktop e viewport estreito; validar ano anterior/próximo.
+3. Conferir Conta e alternar Período global para assegurar que não limita o Calendário.
+4. Testar ano vazio, positivo, negativo, somente zeros, inválidos e múltiplos trades no mesmo dia.
+5. Conferir tooltip/detalhe acessível e fuso America/Sao_Paulo.
+6. Revalidar Análises original, Operações e Estratégias sem executar gravações; registrar em `TESTES.md` e aguardar aceite antes de merge/implantação.
 
 ## Pendências de arquitetura e segurança
 
