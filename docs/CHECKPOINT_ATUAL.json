@@ -19,7 +19,7 @@
     "images_location": "Google Drive privado",
     "work_branch": "codex/analises-comparar-v1",
     "base_main_commit": "3c3553d059760f87667903d4ab6664a530d43a3d",
-    "last_functional_code_commit": "b922411e40f3c87be40db67d79fac5703ddeb58b"
+    "last_functional_code_commit": "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6"
   },
   "status": [
     {
@@ -36,7 +36,7 @@
     {
       "page": "Análises",
       "state": "compare_v2_static_audit_corrected_ui_retest_pending",
-      "last_code_commit": "b922411e40f3c87be40db67d79fac5703ddeb58b",
+      "last_code_commit": "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6",
       "next": "Retestar visualmente as correções adicionais no preview; manter PR #10 aberto e não fazer merge."
     },
     {
@@ -58,7 +58,7 @@
     "calendar_v1_dependency": "Uses helpers already present on main; Visão Geral V1 is separate in PR #9 and was not copied.",
     "work_branch": "codex/analises-comparar-v1",
     "compare_v2_branch": "codex/analises-comparar-v1",
-    "compare_v2_code_commit": "b922411e40f3c87be40db67d79fac5703ddeb58b",
+    "compare_v2_code_commit": "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6",
     "compare_v2_architecture": "Independent frontend module using loaded Trades; shared numeric/result/date/duration helpers; isolated comparison aggregation; no Sheets writes.",
     "compare_v2_limitations": [
       "Tags absent from source",
@@ -69,18 +69,19 @@
     "compare_v2_audit_commits": [
       "c28e5c10aa5d36945cc6714e5eb65d2e75284bf1",
       "f2bf7e92c18e89f719fad49dda08f1d39cb99651",
-      "b922411e40f3c87be40db67d79fac5703ddeb58b"
+      "b922411e40f3c87be40db67d79fac5703ddeb58b",
+      "3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6"
     ]
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "base_analysis_user_approved; compare_v2_prior_user_approved_flows; detailed_static_audit_45_metrics_12_chart_options_10_distribution_fields_completed; corrections_committed_b922411e40f3c87be40db67d79fac5703ddeb58b; browser_preview_retest_pending",
+    "analysis": "base_analysis_user_approved; compare_v2_prior_user_approved_flows; detailed_static_audit_45_metrics_12_chart_options_10_distribution_fields_completed; corrections_committed_3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6; browser_preview_retest_pending",
     "backend_source_mirror": "pending",
     "backup_restore": "pending",
     "calendar_v1": "user_approved_local_visual_and_daily_detail; no_merge_or_production_deploy",
     "production_deployment": "not_performed",
-    "comparison_v2": "detailed_code_audit_45_metrics_12_chart_options_10_distribution_fields_completed; isolated_math_and_selected_chart_tests_passed; corrections_c28e5c10aa5d36945cc6714e5eb65d2e75284bf1_and_b922411e40f3c87be40db67d79fac5703ddeb58b; UI_retest_pending; no_merge_or_production_deploy"
+    "comparison_v2": "detailed_code_audit_45_metrics_12_chart_options_10_distribution_fields_completed; isolated_math_and_selected_chart_tests_passed; corrections_c28e5c10aa5d36945cc6714e5eb65d2e75284bf1_and_3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6; UI_retest_pending; no_merge_or_production_deploy"
   },
   "next_action": "Check CI on the latest PR #10 head, retest corrected metrics and charts in the browser preview, recheck six files/comments/conflicts, and do not merge or deploy without separate explicit authorization.",
   "security": {
