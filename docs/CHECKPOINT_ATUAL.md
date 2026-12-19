@@ -1,18 +1,20 @@
 # Checkpoint de continuidade — Dashboard WDO
 
-**Checkpoint:** WDO-2026-12-19-ANALISES-BASE  
+**Checkpoint:** WDO-2026-12-19-ANALISES-VISAO-GERAL-V1  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** atualizado; validação manual da base de Análises aprovada e Visão Geral V1 implementada em branch de trabalho, aguardando regressão visual/aceite  
-**Último commit de frontend funcional auditado nesta fotografia:** [`dae630340339b0585ae4d3431c84bdf48485e0b7`](https://github.com/roasmoto-maker/dashboard-wdo/commit/dae630340339b0585ae4d3431c84bdf48485e0b7)  
+**Estado:** Visão Geral V1 implementada e regressão técnica/visual no navegador local concluída; validação visual final do usuário pendente  
+**Último commit de código funcional:** `fecd4a10863ced27b0931e534db4ac1cd89f0cc9`  
+**Branch de trabalho:** `codex/analises-visao-geral-v1` (PR #9 em rascunho; sem merge ou implantação)  
 **Diretório de continuidade:** [CONTINUIDADE.md](CONTINUIDADE.md)
 
-> O commit indicado registra o código no momento deste checkpoint. Commits posteriores **apenas de documentação** não representam nova versão funcional do Dashboard. Em novo chat, ler o HEAD de `main` e distinguir código, documentação e publicação no GitHub Pages.
+> O commit indicado é o último commit de código no momento deste checkpoint. Atualizações de documentação podem gerar commits posteriores sem alteração funcional do Dashboard. A branch continua separada de `main`; nenhuma publicação foi feita.
 
 ## Resumo executivo
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises:** filtros, quatro KPIs e tabelas por Setup/Direção foram **validados manualmente pelo usuário**. Foram aprovadas Todas as Contas, Conta Real WDO, Simulador B3, períodos 7/30/90 dias, todo o período e personalizado, botão Limpar filtros e atualização dos indicadores. A Visão Geral V1 está implementada na branch `codex/analises-visao-geral-v1`; regressão de cálculos passou em fixture e aguarda validação visual do usuário. Não foi mesclada nem implantada.
+- **Análises original:** filtros, quatro KPIs e tabelas por Setup/Direção foram validados manualmente pelo usuário. A regressão local atual confirmou a renderização do resumo e tabelas sem alterar as regras já aprovadas.
+- **Visão Geral V1:** implementada na branch `codex/analises-visao-geral-v1`; fixtures e regressão no navegador local passaram. Com Todas as Contas + Todo o período: 19 operações = 8 vencedoras + 9 perdedoras + 2 zeradas; 0 inválidas; taxa = 8 / 19 × 100 = 42,1%. Validação visual final/aceite do usuário pendentes.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -26,21 +28,21 @@
 
 ## Evidências e cuidado com status
 
-**Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e 4 testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
-**Aprovado pelo usuário no navegador:** filtros Conta/Período (incluindo personalizado), Limpar filtros, quatro KPIs e tabelas por Setup/Direção.  
-**Validado por simulações de código:** base inicial de Análises, incluindo fixture de 5 operações. A Visão Geral V1 está implementada na branch `codex/analises-visao-geral-v1`; testes de fixture e inspeção estática passaram, validação visual/aceite pendentes. Não foi mesclada nem implantada.  
-**Ainda não verificado:** publicação visível da nova Análises em todos os navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
+**Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
+**Aprovado pelo usuário no navegador:** filtros Conta/Período (incluindo personalizado), Limpar filtros, quatro KPIs e tabelas por Setup/Direção da Análises original.  
+**Visão Geral V1 testada nesta branch:** fixture para positivos, negativos, zero, inválidos/vazios e série sem trades; preview local conferiu 19 operações, 8/9/2/0, taxa 42,1%, painel de datas oculto em Todo o período e navegação/renderização de Análises, Operações e Estratégias. A validação visual final do usuário continua pendente.  
+**Não verificado:** publicação visível da nova Análises em navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
 
 ## Próxima atividade EXATA
 
-**Aguardar validação do usuário da Visão Geral V1** na branch `codex/analises-visao-geral-v1`. Regressão aritmética em fixtures e inspeção estática passaram; teste visual no navegador permanece pendente. Não mesclar ou implantar antes do aceite.
+**Aguardar validação visual final do usuário** da Visão Geral V1 na branch `codex/analises-visao-geral-v1`. Não mesclar, publicar ou marcar como aprovada pelo usuário antes do aceite.
 
 ## Pendências de arquitetura e segurança
 
 - **Alta prioridade:** exportar e versionar cópia fiel e saneada de `Código.gs` v1.8 e `appsscript.json` no repositório **privado** `dashboard-wdo-interno`. Conferir versão implantada; não converter relatório de usuário em verificação técnica.
 - Criar inventário privado de implantação e fontes (sem guardar tokens em texto livre), protegido por acesso restrito.
 - Validar acesso e restauração de cópias independentes de Sheets e imagens do Drive; backups atuais não garantem recuperação total.
-- Manter checkpoint `.md` e `.json` sincronizados depois de cada entrega relevante. Uma cópia no Drive é **espelho**, nunca fonte mais atual que `main`.
+- Manter checkpoint .md e .json sincronizados depois de cada entrega relevante. Uma cópia no Drive é **espelho**, nunca fonte mais atual que `main`.
 
 ## Regras de continuidade
 
