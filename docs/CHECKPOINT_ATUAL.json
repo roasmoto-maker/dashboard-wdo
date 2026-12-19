@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "checkpoint_id": "WDO-2026-12-19-ANALISES-BASE",
+  "checkpoint_id": "WDO-2026-12-19-ANALISES-CALENDARIO-V1",
   "as_of": "2026-12-19",
   "timezone": "America/Sao_Paulo",
   "project": "Diário de Trades / Dashboard WDO",
@@ -16,7 +16,10 @@
       "Trades",
       "Estratégias"
     ],
-    "images_location": "Google Drive privado"
+    "images_location": "Google Drive privado",
+    "work_branch": "codex/analises-calendario-v1",
+    "base_main_commit": "3c3553d059760f87667903d4ab6664a530d43a3d",
+    "last_functional_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f"
   },
   "status": [
     {
@@ -32,9 +35,9 @@
     },
     {
       "page": "Análises",
-      "state": "frontend_implemented_but_browser_pending",
-      "last_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
-      "next": "Testar 4 KPIs, Conta/Período, calendário, limpeza e tabelas por Setup/Direção"
+      "state": "calendar_v1_implemented_code_tests_passed_user_visual_validation_pending",
+      "last_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f",
+      "next": "Validar visualmente Calendário V1 na branch codex/analises-calendario-v1; preservar filtros e tabelas aprovados."
     },
     {
       "page": "Demais páginas",
@@ -49,16 +52,21 @@
     "strategy_catalog_sheet_columns": 4,
     "images": "imageRefs e mídia privada no Drive com cache local",
     "remember_connection": "opt-in; token persistido no navegador até desconexão",
-    "disabled_feature": "Importar setups do diário"
+    "disabled_feature": "Importar setups do diário",
+    "calendar_v1_branch": "codex/analises-calendario-v1",
+    "calendar_v1_code_commit": "e208703de505a1ea7b9ed8463bfb90c89436ba6f",
+    "calendar_v1_dependency": "Uses helpers already present on main; Visão Geral V1 is separate in PR #9 and was not copied."
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "9_simulated_checks_passed; browser_check_pending",
+    "analysis": "existing_analysis_user_approved; calendar_v1_syntax_and_fixture_tests_passed; browser_visual_validation_pending",
     "backend_source_mirror": "pending",
-    "backup_restore": "pending"
+    "backup_restore": "pending",
+    "calendar_v1": "account_only_filter; ignores_global_period; Sao_Paulo_day_parts; invalid_results_excluded_from_pnl_but_counted; 12_month_layout_fixture_passed",
+    "production_deployment": "not_performed"
   },
-  "next_action": "Abrir Dashboard WDO na aba Análises, validar UI, filtros, KPIs e duas tabelas; registrar resultado antes de ampliar a página.",
+  "next_action": "Validar visualmente Calendário V1 na branch codex/analises-calendario-v1 em preview local; sem merge ou publicação.",
   "security": {
     "repo_public": true,
     "forbid": [
