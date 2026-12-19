@@ -703,6 +703,26 @@
             <p id="analysisCalendarStatus" role="status" class="text-[11px] text-gray-400 mt-2"></p>
           </div>
         </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Seções de Análises">
+          <button type="button" id="analysisTabOverview" role="tab" aria-selected="true" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="setAnalysisSubview('overview')">Visão geral</button>
+          <button type="button" id="analysisTabBreakdown" role="tab" aria-selected="false" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setAnalysisSubview('breakdown')">Por setup e direção</button>
+        </div>
+        <div id="analysisOverview" role="tabpanel" class="space-y-3">
+          <div id="analysisTopMetrics" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3">
+            <h3 class="text-sm font-semibold mb-1">Métricas de resultado</h3>
+            <div id="analysisResultMetrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-2"></div>
+          </section>
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3">
+            <h3 class="text-sm font-semibold mb-1">Quantidade, médias e expectativa</h3>
+            <div id="analysisTradeMetrics" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2"></div>
+          </section>
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0"><h3 class="text-sm font-semibold">Evolução acumulada dos resultados</h3><p class="text-[11px] text-gray-400 mb-2">Resultado acumulado, não representa patrimônio absoluto.</p><div id="analysisEquityChart" class="min-h-40" role="img" aria-label="Gráfico de resultado acumulado"></div></section>
+            <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0"><h3 class="text-sm font-semibold">Lucro/prejuízo diário</h3><p class="text-[11px] text-gray-400 mb-2">Soma de Resultado por data registrada.</p><div id="analysisDailyChart" class="min-h-40" role="img" aria-label="Gráfico diário de lucro e prejuízo"></div></section>
+          </div>
+        </div>
+        <div id="analysisBreakdown" role="tabpanel" class="hidden space-y-3">
         <div id="analysisSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
           <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
@@ -717,6 +737,7 @@
           </div>
         </div>
         <p class="text-[11px] text-gray-400">Acerto = operações positivas / operações com resultado válido. Média = resultado / operações com resultado válido. Valores sem dedução adicional de custos.</p>
+        </div>
       </div>
     </section>
     <section id="view-history" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Histórico Diário</h2><p class="text-xs text-gray-400 mb-4">Resultado consolidado por pregão.</p><div id="dailyHistory" class="space-y-2"></div></div></section>
@@ -4602,6 +4623,41 @@
       };
       renderRows('analysisTable',groupBy('Setup'));
       renderRows('analysisDirectionTable',groupBy('Direcao'));
+      renderAnalysisOverview(list);
+    }
+    function setAnalysisSubview(view){
+      const overview=view==='overview', panel=document.getElementById('analysisOverview'), breakdown=document.getElementById('analysisBreakdown');
+      if(panel)panel.classList.toggle('hidden',!overview);
+      if(breakdown)breakdown.classList.toggle('hidden',overview);
+      for(const [id,active] of [['analysisTabOverview',overview],['analysisTabBreakdown',!overview]]){
+        const b=document.getElementById(id);if(b){b.setAttribute('aria-selected',String(active));b.classList.toggle('wdo-strategy-btn--primary',active);b.classList.toggle('wdo-strategy-btn--neutral',!active)}
+      }
+    }
+    function analysisMetrics(rows){
+      const records=rows.map(t=>({t,result:diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,'diaryRawResult')?t.diaryRawResult:t.Resultado)})).filter(x=>x.result!==null);
+      const wins=records.filter(x=>x.result>0),losses=records.filter(x=>x.result<0),ties=records.length-wins.length-losses.length;
+      const grossProfit=wins.reduce((a,x)=>a+x.result,0),grossLoss=Math.abs(losses.reduce((a,x)=>a+x.result,0)),net=grossProfit-grossLoss;
+      const dated=records.map(x=>({...x,p:tradeDateParts(x.t['DATA /Hora'])})).filter(x=>x.p).sort((a,b)=>{
+        const ka=a.p.year+a.p.month+a.p.day+a.p.hour+a.p.minute,kb=b.p.year+b.p.month+b.p.day+b.p.hour+b.p.minute;
+        return ka.localeCompare(kb)||String(a.t.ID??'').localeCompare(String(b.t.ID??''));
+      });
+      let running=0,peak=0,maxDrawdown=0;const curve=[{label:'Início',value:0}];
+      dated.forEach(x=>{running+=x.result;peak=Math.max(peak,running);maxDrawdown=Math.max(maxDrawdown,peak-running);curve.push({label:String(x.t['DATA /Hora']),value:running})});
+      const daily=new Map();records.forEach(x=>{const p=tradeDateParts(x.t['DATA /Hora']);if(p){const k=p.year+'-'+p.month+'-'+p.day;daily.set(k,(daily.get(k)||0)+x.result)}});
+      const months=new Map();daily.forEach((v,k)=>{const m=k.slice(0,7);months.set(m,(months.get(m)||0)+v)});
+      const monthVals=[...months.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+      const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+      return {valid:records.length,count:rows.length,wins:wins.length,losses:losses.length,ties,net,grossProfit,grossLoss,pf:grossLoss?grossProfit/grossLoss:null,drawdown:dated.length?maxDrawdown:null,winRate:records.length?wins.length/records.length*100:null,mean:records.length?net/records.length:null,avgWin:avg(wins.map(x=>x.result)),avgLoss:avg(losses.map(x=>Math.abs(x.result))),best:wins.length?Math.max(...wins.map(x=>x.result)):null,worst:losses.length?Math.min(...losses.map(x=>x.result)):null,payoff:wins.length&&losses.length?(grossProfit/wins.length)/(grossLoss/losses.length):null,expectancy:records.length?net/records.length:null,curve,daily:[...daily.entries()].sort((a,b)=>a[0].localeCompare(b[0])),bestMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]>a[1]?b:a):null,worstMonth:monthVals.length?monthVals.reduce((a,b)=>b[1]<a[1]?b:a):null,avgMonth:avg(monthVals.map(x=>x[1]))};
+    }
+    function renderAnalysisOverview(rows){
+      const m=analysisMetrics(rows), card=(label,value)=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+escapeHtml(label)+'</div><div class="text-base font-bold mt-1">'+escapeHtml(value)+'</div></div>', month=x=>x?x[0]+' · '+strategyMoney(x[1]):'—';
+      const put=(id,items)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map(x=>card(x[0],x[1])).join('')};
+      put('analysisTopMetrics',[['Melhor mês',month(m.bestMonth)],['Pior mês',month(m.worstMonth)],['Média mensal',strategyMoney(m.avgMonth)]]);
+      put('analysisResultMetrics',[['Saldo líquido total',strategyMoney(m.net)],['Lucro bruto',strategyMoney(m.grossProfit)],['Prejuízo bruto',strategyMoney(-m.grossLoss)],['Fator de lucro',m.pf===null?'—':strategyNum(m.pf)],['Drawdown máximo',strategyMoney(-m.drawdown)]]);
+      put('analysisTradeMetrics',[['Total de operações',String(m.valid)],['Vencedoras',String(m.wins)],['Perdedoras',String(m.losses)],['Taxa de acerto',strategyPct(m.winRate)],['Resultado médio por trade',strategyMoney(m.mean)],['Média vencedora',strategyMoney(m.avgWin)],['Média perdedora',strategyMoney(-m.avgLoss)],['Maior vencedora',strategyMoney(m.best)],['Maior perdedora',strategyMoney(m.worst)],['Payoff médio',m.payoff===null?'—':strategyNum(m.payoff)],['Expectativa por trade',strategyMoney(m.expectancy)]]);
+      const line=(id,points,color)=>{const el=document.getElementById(id);if(!el)return;if(!points.length){el.innerHTML='<p class="text-xs text-gray-400">Sem operações com data válida no filtro.</p>';return}const vals=points.map(x=>x.value),min=Math.min(0,...vals),max=Math.max(0,...vals),span=max-min||1,w=600,h=180,step=points.length>1?w/(points.length-1):0;const coords=points.map((x,i)=>(i*step)+','+(h-((x.value-min)/span*h))).join(' ');el.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" class="w-full h-44" role="img" aria-label="'+escapeHtml(id)+'"><polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+coords+'"/></svg>'};
+      line('analysisEquityChart',m.curve,'#22d3ee');
+      line('analysisDailyChart',m.daily.map(x=>({label:x[0],value:x[1]})),'#34d399');
     }
     function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
     function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
