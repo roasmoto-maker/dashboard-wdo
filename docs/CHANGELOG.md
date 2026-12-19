@@ -1,0 +1,42 @@
+# Histórico de alterações — Dashboard WDO
+
+Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
+
+## 2026-12-19 — Documentação de continuidade (inicial)
+
+- Criado `README.md` com ponto de entrada do projeto.
+- Criados `docs/PROJECT_HANDOFF.md`, `docs/ARQUITETURA.md`, `docs/CHANGELOG.md`, `docs/IMPLANTACAO.md` e `docs/RECUPERACAO.md`.
+- Manual operacional passo a passo criado em Google Docs privado; exportação offline e backup externo continuam como ações do proprietário.
+- **Pendente:** copiar com segurança `Código.gs` v1.8 e `appsscript.json` para repositório GitHub privado; preparar inventário privado do Web App, planilha, pasta de imagens e implantação; automatizar backups depois de validar a recuperação manual.
+
+## 2026-12-19 — Início da evolução de Análises
+
+- Base da página Análises revista para utilizar `getFilteredTrades()` e `strategyMetrics()`.
+- Adicionados seleção de conta, período, calendário personalizado e limpar filtros na página.
+- Incluídas tabelas comparativas por Setup e Direção.
+- Implementação no GitHub: commit `dae630340339b0585ae4d3431c84bdf48485e0b7`.
+- **Validação de usuário:** ainda pendente. Não declarar página Análises finalizada.
+
+## 2026-12-19 — Estratégias concluída
+
+- Página Estratégias e sua integração com Operações aprovadas pelo usuário, incluindo catálogo Sheets, filtros, indicadores, imagens, Google Drive, anotações, conexões e visualização de trades.
+- Última reorganização compacta de filtros e indicadores: commit `5052760024c69023d0609d2f496e0cd83df8ff23`.
+- Usuário confirmou visual e testes finais; considerar Estratégias encerrada na versão atual.
+- Backend Apps Script v1.8 relatado como implantado e utilizado, mas ainda **sem espelhamento verificado no Git**.
+
+## Modelo para próximos registros
+
+```text
+DATA:
+PÁGINA/COMPONENTE:
+OBJETIVO:
+MUDANÇA:
+REPOSITÓRIO E COMMIT:
+BACKEND / DEPLOYMENT ID OU VERSÃO (se houver; nunca segredo):
+TESTES AUTOMATIZADOS:
+TESTE REAL DO USUÁRIO:
+BACKUP ATUALIZADO:
+PENDÊNCIAS:
+```
+
+**Regra:** toda mudança de comportamento deve atualizar este arquivo no mesmo ciclo. Se o código for alterado mas a publicação ainda não tiver sido validada, declarar isso explicitamente.
