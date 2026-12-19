@@ -4770,7 +4770,8 @@
       if(!values?.length)return allLabel;
       const items=compareV2PrimaryItems(key),labels=values.map(v=>items.find(x=>x.value===v)?.label||v);
       if(labels.length===1)return labels[0];
-      return labels.length+' '+(key==='Ativo'?'ativos':key==='Setup'?'setups':'direções')+' selecionados';
+      if(key==='Direcao'&&labels.length===2&&!values.includes('__EMPTY__'))return labels.join(' e ');
+      return labels.length+' '+(key==='Ativo'?'ativos':key==='Setup'?'setups':'direções')+(key==='Direcao'?' selecionadas':' selecionados');
     }
     function compareV2Multi(key,values,label,index){
       const selectKey=key==='Ativo'?'asset':key==='Setup'?'setup':'direction',allLabel=key==='Ativo'?'Todos os ativos':key==='Setup'?'Todos os setups':'Todas as direções';
