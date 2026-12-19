@@ -3219,15 +3219,16 @@
         const disconnect=strategyEl(id);if(disconnect){disconnect.disabled=strategyRemoteBusy;disconnect.classList.toggle('hidden',!hasToken)}
       }
       const rememberEnabled=strategyRememberEnabled();
+      const rememberedToken=rememberEnabled&&!!strategyRememberStoredToken(normalizeScriptUrl(state.config.scriptUrl));
       for(const id of ['strategyRememberConnection','strategyDetailRememberConnection']){
         const option=strategyEl(id);if(option){option.checked=rememberEnabled;option.disabled=strategyRemoteBusy}
       }
       for(const id of ['strategyRememberConnectionStatus','strategyDetailRememberConnectionStatus']){
         const indicator=strategyEl(id);
         if(indicator){
-          indicator.textContent=rememberEnabled?'Ativado':'Desativado';
-          indicator.classList.remove('text-emerald-400','text-gray-300');
-          indicator.classList.add(rememberEnabled?'text-emerald-400':'text-gray-300');
+          indicator.textContent=!rememberEnabled?'Desativado':rememberedToken?'Ativado':'Aguardando conexão';
+          indicator.classList.remove('text-emerald-400','text-gray-300','text-amber-300');
+          indicator.classList.add(!rememberEnabled?'text-gray-300':rememberedToken?'text-emerald-400':'text-amber-300');
         }
       }
     }
