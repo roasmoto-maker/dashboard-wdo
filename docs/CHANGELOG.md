@@ -1,3 +1,9 @@
+## 2026-12-19 — Auditoria técnica e correções do Comparar V2
+
+- Corrigidos: métricas de drawdown/sequências indisponíveis quando a cronologia não é completa; mapeamento e formatação do fator de lucro no gráfico de barras; preservação da cor por identidade do grupo; saldo líquido nulo quando não há resultados numéricos válidos.
+- Commit: `0428d750902d4e0d2cca3430cdd63d213863549f` na branch `codex/analises-comparar-v1`.
+- **Pendente:** retestes automatizados e no preview local. Sem PR, merge, alteração de `main` ou publicação.
+
 ## 2026-12-19 — Comparar V2 em Análises (branch de validação)
 
 - Implementada na branch `codex/analises-comparar-v1`, baseada na branch do Calendário V1; sem alteração da `main`, merge, PR, GitHub Pages ou produção.
