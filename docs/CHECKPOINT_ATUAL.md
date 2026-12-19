@@ -2,13 +2,13 @@
 
 **Checkpoint:** WDO-2026-12-19-ANALISES-COMPARAR-V2  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** Calendário V1 aprovado pelo usuário no preview. Comparar V2: fluxos anteriores aprovados; auditoria estática detalhada concluída e correções adicionais nos commits c28e5c1 e f2bf7e9; reteste visual pós-correções pendente. PR #10 aberto; sem merge ou publicação.  
+**Estado:** Calendário V1 aprovado pelo usuário no preview. Comparar V2: fluxos anteriores aprovados; auditoria estática detalhada concluída e correções adicionais nos commits c28e5c1, f2bf7e9 e b922411; reteste visual pós-correções pendente. PR #10 aberto; sem merge ou publicação.  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
 **Baseline funcional previamente auditado em `main`:** [`dae630340339b0585ae4d3431c84bdf48485e0b7`](https://github.com/roasmoto-maker/dashboard-wdo/commit/dae630340339b0585ae4d3431c84bdf48485e0b7)  
 **Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
 **Commit funcional original de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
 **Commit de correções anteriores da auditoria:** `0428d750902d4e0d2cca3430cdd63d213863549f`  
-**Último commit funcional do Comparar V2:** `f2bf7e92c18e89f719fad49dda08f1d39cb99651`  
+**Último commit funcional do Comparar V2:** `b922411e40f3c87be40db67d79fac5703ddeb58b`  
 **Diretório de continuidade:** [CONTINUIDADE.md](CONTINUIDADE.md)
 
 > O commit indicado registra o código no momento deste checkpoint. Commits posteriores **apenas de documentação** não representam nova versão funcional do Dashboard. Em novo chat, ler o HEAD de `main` e distinguir código, documentação e publicação no GitHub Pages.
@@ -17,7 +17,7 @@
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção aprovados. **Calendário V1:** usuário aprovou 12 meses, navegação anual e popup de detalhe diário. **Comparar V2:** fluxos, grupos, responsividade, regressão e quatro retestes anteriores foram aprovados pelo usuário. A revisão estática posterior cobriu 45 métricas, 12 opções de gráficos e 10 campos de distribuição; correções adicionais estão nos commits c28e5c1 e f2bf7e9. O reteste visual dessas correções ainda está pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9.
+- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção aprovados. **Calendário V1:** usuário aprovou 12 meses, navegação anual e popup de detalhe diário. **Comparar V2:** fluxos, grupos, responsividade, regressão e quatro retestes anteriores foram aprovados pelo usuário. A revisão estática posterior cobriu 45 métricas, 12 opções de gráficos e 10 campos de distribuição; correções adicionais estão nos commits c28e5c1, f2bf7e9 e b922411. O reteste visual dessas correções ainda está pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -32,7 +32,7 @@
 ## Evidências e cuidado com status
 
 **Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e 4 testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
-**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção; Calendário V1 com visão anual e popup diário; fluxos anteriores do Comparar V2, grupos, responsividade, regressão e quatro retestes corretivos. **TESTADO_CODIGO após os commits c28e5c1 e f2bf7e9:** auditoria estática detalhada e fixtures matemáticas/gráficas. **Pendente:** reteste visual das correções novas no preview.  
+**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção; Calendário V1 com visão anual e popup diário; fluxos anteriores do Comparar V2, grupos, responsividade, regressão e quatro retestes corretivos. **TESTADO_CODIGO após os commits c28e5c1, f2bf7e9 e b922411:** auditoria estática detalhada e fixtures matemáticas/gráficas. **Pendente:** reteste visual das correções novas no preview.  
 **Ainda não verificado:** publicação visível da nova Análises em todos os navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
 
 ## Próxima atividade EXATA
@@ -69,6 +69,6 @@ Não editar o Dashboard sem buscar o conteúdo atual de `index.html` e SHA. Não
 - **Risco:** drawdown e sequências só são apresentados quando todas as operações têm resultado válido, data/hora reconhecida e timestamp único. O gráfico de drawdown acompanha o pico a vale por operação e seu último ponto coincide com a tabela.
 - **Comparação:** cada grupo é comparado individualmente com o grupo de referência; diferenças de assertividade usam pontos percentuais. Resultado médio e expectativa matemática, matematicamente idênticos neste modelo, aparecem uma única vez.
 - **Gráficos:** barras negativas partem do eixo zero; tipo Linha é desabilitado para métricas agregadas; séries sinalizam trades sem data e dias parciais; eixo de datas inclui ano quando há mais de um ano.
-- **Estado:** commits c28e5c10aa5d36945cc6714e5eb65d2e75284bf1 e f2bf7e92c18e89f719fad49dda08f1d39cb99651. Scripts inline compilam; IDs estáticos únicos; fixtures matemáticas e simulações de gráficos passaram.
+- **Estado:** commits c28e5c10aa5d36945cc6714e5eb65d2e75284bf1, f2bf7e92c18e89f719fad49dda08f1d39cb99651 e b922411e40f3c87be40db67d79fac5703ddeb58b. Scripts inline compilam; IDs estáticos únicos; fixtures matemáticas e simulações de gráficos passaram.
 - **Pendente:** reteste visual das correções novas no preview e confirmação explícita do usuário. Sem merge, produção ou escrita no Sheets.
 
