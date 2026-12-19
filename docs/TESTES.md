@@ -15,10 +15,10 @@
 | Estratégias: conexões e status em massa | APROVADO_USUARIO | Operações de teste do usuário; no futuro, usar somente registros fictícios. |
 | Estratégias: visualizador vinculado de trade | APROVADO_USUARIO | Abrir/voltar sem perder contexto; modo de leitura incorporado ao código. |
 | Estratégias: layout compacto Opção 1 | APROVADO_USUARIO | Print e confirmação após commit `5052760`. |
-| Análises: filtros, KPI, tabelas Setup e Direção | TESTADO_CODIGO | Código no commit `dae630340339b0585ae4d3431c84bdf48485e0b7`; nove testes simulados passaram. |
-| Análises: aparência e interação reais | PENDENTE_UI | Verificação no navegador real é **a próxima tarefa**. |
+| Análises: filtros, KPI, tabelas Setup e Direção | APROVADO_USUARIO | Validação manual aprovada: contas Todas/Conta Real WDO/Simulador B3; períodos 7/30/90 dias, todo o período e personalizado; Limpar filtros, quatro KPIs e tabelas Setup/Direção. |
+| Análises: aparência e interação da base existente | APROVADO_USUARIO | Validação manual anterior registrada pelo usuário; a Visão Geral V1 está em branch separada e não incorporada à `main`. |
 | Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
-| Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
+| Calendário V1 em Análises | TESTADO_CODIGO / PENDENTE_UI | Branch `codex/analises-calendario-v1`; fixture verificou ano, Conta sem filtro de Período, datas São Paulo, zero/inválido, meses e detalhe do dia. Validação visual final pendente. |\n| Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
 ## Teste orientado atual — Análises
 
@@ -44,3 +44,13 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - Resultado observado e captura privada:
 - Estado: APROVADO_USUARIO, TESTADO_CODIGO, PENDENTE_UI ou FALHA:
 - Follow-up/correção/commit:
+
+## Regressão do Calendário V1 (branch `codex/analises-calendario-v1`)
+
+- **Passou:** compilação sintática dos scripts inline.
+- **Passou:** fixtures com Conta selecionada, múltiplos trades no mesmo dia, resultado positivo/negativo/zero, inválido/vazio, conta não selecionada e virada UTC → data São Paulo.
+- **Passou:** renderização dos 12 meses; ano sem trades; ano somente com empates; ano com dados inválidos; estados de resultado anual positivo/negativo; detalhe ao selecionar um dia.
+- **Passou:** inspeção estática confirmou independência do filtro de Período e uso de `diaryFilterNumber()`, `diaryClassification()` e `tradeDateParts()`.
+- **Pendente:** teste visual em navegador da nova branch e aprovação do usuário. A nova branch parte da `main`; a Visão Geral V1 continua separada no PR #9 e não foi copiada.
+- **Não executado:** testes de edição/gravação ou integração contra produção.
+
