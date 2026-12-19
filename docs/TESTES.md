@@ -55,3 +55,14 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Pendente:** teste visual em navegador da nova branch e aprovação do usuário. A nova branch parte da `main`; a Visão Geral V1 continua separada no PR #9 e não foi copiada.
 - **Não executado:** testes de edição/gravação ou integração contra produção.
 
+
+## Comparar V2 — validação incremental (branch `codex/analises-comparar-v1`)
+
+- **Passou — sintaxe:** compilação do script inline e verificação de IDs únicos do módulo Comparar.
+- **Passou — fixture matemática isolada:** 4 operações (1 positiva, 1 negativa, 1 empate e 1 inválida); contagem total/válida/inválida, lucro/prejuízo bruto, saldo, fator de lucro, taxa, média/expectativa, payoff, drawdown, dias com operações e exclusão de dia inválido dos cálculos de P&L conferidos.
+- **Passou — preview local no navegador:** abas Desempenho, Calendário e Comparar abriram; comparação renderizou resumo por grupo e tabela; Comparação gráfica iniciou recolhida e alternou entre linha e barras; controles de filtros avançados mostraram tipos reais e opções de texto/preenchimento para Observações.
+- **Passou — grupos/snapshot:** criar do 2º ao 5º grupo; bloqueio funcional do 6º; remoção do grupo adicional; alteração estrutural exibiu aviso de snapshot desatualizado sem substituir os resultados anteriores.
+- **Regressão visual básica:** Operações manteve a tabela e ações visíveis; Estratégias manteve filtros, resumo e cards; Calendário manteve navegação anual e os 12 meses; Desempenho manteve quatro KPIs e tabelas Setup/Direção.
+- **Pendente_UI:** validação visual e funcional completa pelo usuário em desktop e mobile; combinações de cada filtro, datas independentes, 5 séries, distribuição categórica, valores vazios/inválidos em todos os campos, mudanças globais com herança mista e diferenças contra referências diferentes.
+- **Não executado:** editar/gravar operações, gravar na planilha, integração backend, produção, merge ou publicação. O preview só leu dados que o Dashboard já carrega.
+
