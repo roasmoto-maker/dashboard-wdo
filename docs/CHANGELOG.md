@@ -1,3 +1,14 @@
+## 2026-12-19 — Comparar V2 em Análises (branch de validação)
+
+- Implementada na branch `codex/analises-comparar-v1`, baseada na branch do Calendário V1; sem alteração da `main`, merge, PR, GitHub Pages ou produção.
+- Compara de 2 a 5 grupos. Cada grupo tem nome/cor, Ativo, Setup e Direção multisseleção, Conta herdada ou própria, Período herdado ou datas próprias, e filtros avançados para os campos existentes. Tags não são exibidas por não existir fonte.
+- A execução ocorre somente ao pressionar **Comparar grupos**. Alterações preservam a última execução e marcam o snapshot como desatualizado.
+- Tabela por categorias para resultados, quantidade/assertividade, risco, sequências, duração, volume, gestão e avaliação. Gráficos oferecem séries temporais e barras; distribuição compara categorias dos campos reais. Usa dados carregados, sem gravar na planilha.
+- Fórmulas: resultado líquido é soma dos resultados numéricos; zero é válido/empate; inválidos permanecem na contagem e não entram no P&L; taxa = vencedoras/resultados válidos; fator de lucro = lucro bruto/prejuízo bruto absoluto; expectativa = resultado líquido/resultados válidos. Drawdown se refere ao acumulado dos resultados, não a patrimônio.
+- **Verificado:** script sintático, fixture matemática com sinais, zero e inválido; preview local confirmou 2–5 grupos, bloqueio do sexto, snapshot obsoleto, tabela, expansão de gráficos e alternância para barras, controles de filtros avançados. Regressão visual básica de Análises existente, Calendário, Operações e Estratégias.
+- **Pendente:** validação visual/funcional completa do usuário e cobertura de todas as combinações. Sem testes de escrita ou implantação. As capturas Path Trader listadas na especificação não acompanharam o arquivo de texto; identidade baseada em Estratégias do Dashboard.
+- **Sem custos, retorno sobre capital ou Tags.** Campos sem amostra/base suficiente exibem `—`.
+
 # Histórico de alterações — Dashboard WDO
 
 ## 2026-12-19 — Calendário V1 em Análises (branch de validação)
