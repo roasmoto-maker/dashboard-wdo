@@ -14,6 +14,8 @@
 
 ## Agora — Análises
 
+- [ ] **PR #10 aberto:** revisar diff e checks do [Calendário V1 + Comparar V2](https://github.com/roasmoto-maker/dashboard-wdo/pull/10); não fazer merge até concluir a auditoria detalhada da tabela e gráficos e receber autorização explícita.
+
 - [x] Filtros de Conta/Período, quatro KPIs e tabelas por Setup/Direção validados manualmente pelo usuário.
 - [x] Validar visualmente os seletores, períodos, filtros independentes e até cinco grupos no preview local.
 - [x] Validar responsividade em 1440×900, 1024×768, 768×1024, 390×844 e 360×800.
