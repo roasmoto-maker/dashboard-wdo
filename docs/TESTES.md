@@ -86,3 +86,5 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - Menus de seleção, períodos, independência dos grupos e configuração de até cinco grupos foram previamente validados pelo usuário.
 - **Limite do aceite:** não registrar como exaustiva a revisão de cada linha da tabela e de cada combinação/variante de gráfico. Essa etapa foi pulada a pedido do usuário e permanece pendente para a revisão final antes do merge.
 - Não houve escrita na planilha, teste de backend, merge ou publicação em produção nesta validação.
+
+- **PR #10:** aberto para revisão de `codex/analises-comparar-v1` em `main`; não mesclado. A revisão detalhada da tabela e gráficos permanece pendente antes do merge.
