@@ -1,3 +1,9 @@
+## 2026-12-19 — Diferenças individuais por grupo na tabela comparativa
+
+- A tabela agora exibe, ao lado de cada grupo, sua própria diferença em relação ao grupo de referência; deixa de existir uma única diferença ambígua para vários grupos.
+- Teste isolado com três grupos confirmou diferenças distintas de R$ -100 e R$ -150 e traço para a referência.
+- Commit de código na branch codex/analises-comparar-v1: 3ead8f4aff7efdf72d64fe17d9298f3e862bd5e6. PR #10 continua aberto; sem merge ou publicação.
+
 ## 2026-12-19 — Estados vazios dos gráficos temporais
 
 - Os gráficos sem operações datadas agora informam explicitamente quantas operações ficaram fora da série; drawdown sem amostras completas explica a exigência de resultados válidos e horários únicos.
