@@ -703,6 +703,11 @@
             <p id="analysisCalendarStatus" role="status" class="text-[11px] text-gray-400 mt-2"></p>
           </div>
         </div>
+        <div class="flex flex-wrap gap-2" role="tablist" aria-label="Seções de Análises">
+          <button type="button" id="analysisPerformanceTab" role="tab" aria-selected="true" aria-controls="analysisPerformancePanel" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="setAnalysisSubview('performance')">Desempenho</button>
+          <button type="button" id="analysisCalendarTab" role="tab" aria-selected="false" aria-controls="analysisCalendarPanel" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setAnalysisSubview('calendar')">Calendário</button>
+        </div>
+        <div id="analysisPerformancePanel" role="tabpanel" aria-labelledby="analysisPerformanceTab" class="space-y-4">
         <div id="analysisSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
           <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
@@ -717,6 +722,31 @@
           </div>
         </div>
         <p class="text-[11px] text-gray-400">Acerto = operações positivas / operações com resultado válido. Média = resultado / operações com resultado válido. Valores sem dedução adicional de custos.</p>
+        </div>
+        <div id="analysisCalendarPanel" role="tabpanel" aria-labelledby="analysisCalendarTab" class="hidden space-y-3">
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 sm:p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-semibold text-white">Calendário anual</h3>
+                <p class="text-[11px] text-gray-400">Aplica a Conta selecionada e ignora o filtro de Período. Datas classificadas em America/Sao_Paulo.</p>
+              </div>
+              <div class="flex items-center gap-2" aria-label="Navegação entre anos">
+                <button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" aria-label="Ano anterior" title="Ano anterior" onclick="changeAnalysisCalendarYear(-1)">‹</button>
+                <strong id="analysisCalendarYearLabel" class="min-w-[4.5rem] text-center text-lg tabular-nums text-white"></strong>
+                <button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" aria-label="Próximo ano" title="Próximo ano" onclick="changeAnalysisCalendarYear(1)">›</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <div class="rounded-lg border border-borderSubtle bg-bgCard p-3"><div class="text-[11px] text-gray-400">Resultado acumulado do ano</div><div id="analysisCalendarYearResult" class="mt-1 text-base font-bold tabular-nums text-gray-200">—</div></div>
+              <div class="rounded-lg border border-borderSubtle bg-bgCard p-3"><div class="text-[11px] text-gray-400">Dias com trades</div><div id="analysisCalendarTradeDays" class="mt-1 text-base font-bold tabular-nums text-gray-200">0</div></div>
+            </div>
+            <p id="analysisCalendarStatus" class="text-xs text-gray-300" role="status" aria-live="polite"></p>
+            <p id="analysisCalendarInvalidNote" class="hidden text-[11px] text-amber-300" role="note"></p>
+            <p class="text-[11px] text-gray-500">Dias com resultado válido exibem a soma dos resultados válidos; registros inválidos permanecem na contagem de trades e são informados à parte. Registros sem data reconhecida não podem ser atribuídos ao ano.</p>
+            <p id="analysisCalendarDayDetail" class="text-xs text-cyanAccent" role="status" aria-live="polite">Selecione um dia com trades para ver o resumo; os dados do dia ficam preparados para futura abertura das operações.</p>
+            <div id="analysisCalendarMonths" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"></div>
+          </section>
+        </div>
       </div>
     </section>
     <section id="view-history" class="tab-view hidden space-y-4"><div class="bg-bgCard border border-borderSubtle rounded-xl p-5"><h2 class="text-lg font-bold text-white">Histórico Diário</h2><p class="text-xs text-gray-400 mb-4">Resultado consolidado por pregão.</p><div id="dailyHistory" class="space-y-2"></div></div></section>
@@ -4523,6 +4553,121 @@
     };
     function renderRecoveredPages(){renderAnalysisPage();renderHistoryPage();renderRoutinePage();renderInsightsPage();renderDocumentPage();calculateTradingCosts()}
     let analysisDateExpanded=false;
+    let analysisSubview='performance';
+    function analysisCalendarCurrentYear(){
+      const part=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric'}).formatToParts(new Date()).find(x=>x.type==='year');
+      return Number(part?.value)||new Date().getFullYear();
+    }
+    let analysisCalendarYear=analysisCalendarCurrentYear();
+    function setAnalysisSubview(view){
+      analysisSubview=view==='calendar'?'calendar':'performance';
+      const calendar=analysisSubview==='calendar';
+      for(const [panelId,buttonId,active] of [
+        ['analysisPerformancePanel','analysisPerformanceTab',!calendar],
+        ['analysisCalendarPanel','analysisCalendarTab',calendar]
+      ]){
+        const panel=document.getElementById(panelId),button=document.getElementById(buttonId);
+        if(panel)panel.classList.toggle('hidden',!active);
+        if(button){button.setAttribute('aria-selected',String(active));button.classList.toggle('wdo-strategy-btn--primary',active);button.classList.toggle('wdo-strategy-btn--neutral',!active)}
+      }
+      if(calendar)renderAnalysisCalendar();
+    }
+    function changeAnalysisCalendarYear(delta){
+      const step=Number(delta);
+      if(!Number.isInteger(step)||Math.abs(step)!==1)return;
+      analysisCalendarYear+=step;
+      renderAnalysisCalendar();
+    }
+    function showAnalysisCalendarDay(button){
+      if(!button?.dataset?.analysisCalendarDay)return;
+      const date=button.dataset.analysisCalendarDay;
+      const trades=Number(button.dataset.tradeCount)||0;
+      const valid=Number(button.dataset.validCount)||0;
+      const invalid=Number(button.dataset.invalidCount)||0;
+      const result=button.dataset.result===''?null:Number(button.dataset.result);
+      const resultText=result===null?'sem resultado numérico válido':strategyMoney(result);
+      const detail=document.getElementById('analysisCalendarDayDetail');
+      if(detail)detail.textContent=date+' · '+resultText+' · '+trades+' trade(s)'+(invalid?' · '+invalid+' inválido(s)':'');
+    }
+    function renderAnalysisCalendar(){
+      const monthsEl=document.getElementById('analysisCalendarMonths');
+      if(!monthsEl)return;
+      const year=analysisCalendarYear;
+      const account=document.getElementById('filterAccount')?.value||'ALL';
+      const rows=(state.trades||[]).filter(t=>account==='ALL'||String(t.Conta||'')===account);
+      const days=new Map();
+      let invalidTrades=0,validTrades=0,totalTrades=0,wins=0,losses=0,ties=0;
+      for(const trade of rows){
+        const parts=tradeDateParts(trade['DATA /Hora']);
+        if(!parts||Number(parts.year)!==year)continue;
+        const dateKey=parts.year+'-'+parts.month+'-'+parts.day;
+        if(!days.has(dateKey))days.set(dateKey,{trades:0,valid:0,invalid:0,result:0});
+        const day=days.get(dateKey);
+        day.trades++;totalTrades++;
+        const result=diaryFilterNumber(Object.prototype.hasOwnProperty.call(trade,'diaryRawResult')?trade.diaryRawResult:trade.Resultado);
+        const classification=diaryClassification({...trade,diaryRawResult:result});
+        if(result===null){day.invalid++;invalidTrades++;continue}
+        day.valid++;validTrades++;day.result+=result;
+        if(classification==='GAIN')wins++;else if(classification==='LOSS')losses++;else if(classification==='EMPATE')ties++;
+      }
+      let annualResult=0;
+      for(const day of days.values())annualResult+=day.result;
+      const yearLabel=document.getElementById('analysisCalendarYearLabel');
+      if(yearLabel)yearLabel.textContent=String(year);
+      const resultEl=document.getElementById('analysisCalendarYearResult');
+      if(resultEl){
+        resultEl.textContent=validTrades?strategyMoney(annualResult):'—';
+        resultEl.className='mt-1 text-base font-bold tabular-nums '+(validTrades?(annualResult>0?'text-emeraldGain':annualResult<0?'text-roseLoss':'text-gray-200'):'text-gray-200');
+      }
+      const daysEl=document.getElementById('analysisCalendarTradeDays');
+      if(daysEl)daysEl.textContent=String(days.size);
+      const status=document.getElementById('analysisCalendarStatus');
+      if(status){
+        if(!totalTrades)status.textContent='Nenhum trade datado neste ano para a conta selecionada.';
+        else if(!validTrades)status.textContent='Há '+totalTrades+' trade(s) no ano, mas nenhum resultado numérico válido.';
+        else if(wins===0&&losses===0)status.textContent='Somente trades zerados/empatados entre os resultados válidos.';
+        else if(annualResult>0)status.textContent='Resultado anual positivo com '+days.size+' dia(s) com trades.';
+        else if(annualResult<0)status.textContent='Resultado anual negativo com '+days.size+' dia(s) com trades.';
+        else status.textContent='Resultado anual líquido neutro com '+days.size+' dia(s) com trades.';
+      }
+      const invalidNote=document.getElementById('analysisCalendarInvalidNote');
+      if(invalidNote){
+        invalidNote.textContent=invalidTrades?invalidTrades+' trade(s) com resultado vazio ou não numérico foram mantidos na contagem e excluídos do P&L.':'';
+        invalidNote.classList.toggle('hidden',!invalidTrades);
+      }
+      const monthNames=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+      const weekDays=['D','S','T','Q','Q','S','S'];
+      const compactResult=n=>(n>0?'+':'')+Number(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+      monthsEl.innerHTML=monthNames.map((name,index)=>{
+        const month=index+1,monthPrefix=String(month).padStart(2,'0');
+        const monthDays=new Date(Date.UTC(year,month,0)).getUTCDate();
+        const firstWeekday=new Date(Date.UTC(year,month-1,1)).getUTCDay();
+        let monthTrades=0,monthValid=0,monthResult=0;
+        for(let dayNo=1;dayNo<=monthDays;dayNo++){
+          const key=year+'-'+monthPrefix+'-'+String(dayNo).padStart(2,'0'),entry=days.get(key);
+          if(entry){monthTrades+=entry.trades;monthValid+=entry.valid;monthResult+=entry.result}
+        }
+        const monthTotal=monthValid?strategyMoney(monthResult):'—';
+        const monthTone=monthValid?(monthResult>0?'text-emeraldGain':monthResult<0?'text-roseLoss':'text-gray-300'):'text-gray-500';
+        let cells=weekDays.map(d=>'<div class="text-center text-[9px] font-semibold text-gray-500" aria-hidden="true">'+d+'</div>').join('');
+        for(let blank=0;blank<firstWeekday;blank++)cells+='<div aria-hidden="true"></div>';
+        for(let dayNo=1;dayNo<=monthDays;dayNo++){
+          const dayText=String(dayNo),key=year+'-'+monthPrefix+'-'+String(dayNo).padStart(2,'0'),entry=days.get(key);
+          if(!entry){cells+='<div class="min-h-9 rounded-md p-1 text-center text-[10px] text-gray-600">'+dayText+'</div>';continue}
+          const invalidText=entry.invalid?' · '+entry.invalid+' inválido(s)':'';
+          const resultText=entry.valid?strategyMoney(entry.result):'sem resultado numérico válido';
+          const aria=key+' · '+resultText+' · '+entry.trades+' trade(s)'+invalidText;
+          const title=aria;
+          let tone='border-slate-600/70 bg-slate-800/40 text-slate-200';
+          if(!entry.valid)tone='border-amber-500/50 bg-amber-500/10 text-amber-200';
+          else if(entry.result>0)tone='border-emerald-500/50 bg-emerald-500/15 text-emerald-200';
+          else if(entry.result<0)tone='border-rose-500/50 bg-rose-500/15 text-rose-200';
+          const visible=entry.valid?compactResult(entry.result):'!';
+          cells+='<button type="button" class="min-h-9 min-w-0 rounded-md border p-1 text-center text-[9px] leading-tight '+tone+' hover:brightness-125 focus:outline-none focus:ring-1 focus:ring-cyanAccent" title="'+escapeHtml(title)+'" aria-label="'+escapeHtml(aria)+'" data-analysis-calendar-day="'+key+'" data-trade-count="'+entry.trades+'" data-valid-count="'+entry.valid+'" data-invalid-count="'+entry.invalid+'" data-result="'+(entry.valid?entry.result:'')+'" onclick="showAnalysisCalendarDay(this)"><span class="block text-[10px] font-semibold">'+dayText+'</span><span class="block truncate">'+escapeHtml(visible)+'</span></button>';
+        }
+        return '<article class="min-w-0 rounded-xl border border-borderSubtle bg-bgCard p-3"><header class="mb-2 flex items-baseline justify-between gap-2"><h4 class="text-sm font-semibold text-gray-100">'+name+'</h4><span class="text-[10px] font-semibold tabular-nums '+monthTone+'" title="'+monthTrades+' trade(s)">'+monthTotal+'</span></header><div class="grid grid-cols-7 gap-1" role="grid" aria-label="'+name+' '+year+'">'+cells+'</div><p class="mt-2 text-[10px] text-gray-500">'+monthTrades+' trade(s)</p></article>';
+      }).join('');
+    }
     function setAnalysisFilter(kind,value){
       if(kind==='period'){
         analysisDateExpanded=value==='CUSTOM';
@@ -4602,6 +4747,7 @@
       };
       renderRows('analysisTable',groupBy('Setup'));
       renderRows('analysisDirectionTable',groupBy('Direcao'));
+      renderAnalysisCalendar();
     }
     function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
     function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
