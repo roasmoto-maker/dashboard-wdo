@@ -5079,8 +5079,22 @@
       if(summary)summary.innerHTML=groups.map((g,i)=>'<article class="rounded-xl border border-borderSubtle bg-bgMain p-3" style="border-left:3px solid '+g.color+'"><h4 class="mb-2 text-xs font-semibold" style="color:'+g.color+'">'+escapeHtml(g.name)+'</h4><div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]"><span class="text-gray-400">Operações</span><b>'+g.metrics.count+'</b><span class="text-gray-400">Válidos / inválidos</span><b>'+g.metrics.valid+' / '+g.metrics.invalid+'</b><span class="text-gray-400">Vencedoras / perdedoras / empates</span><b>'+g.metrics.wins+' / '+g.metrics.losses+' / '+g.metrics.ties+'</b><span class="text-gray-400">Resultado líquido</span><b class="'+(g.metrics.net<0?'text-roseLoss':g.metrics.net>0?'text-emeraldGain':'text-gray-200')+'">'+compareV2Format(g.metrics.net,'money')+'</b><span class="text-gray-400">Assertividade</span><b>'+compareV2Format(g.metrics.winRate,'percent')+'</b><span class="text-gray-400">Fator de lucro</span><b>'+compareV2Format(g.metrics.profitFactor,'ratio')+'</b><span class="text-gray-400">Expectativa/trade</span><b>'+compareV2Format(g.metrics.expectancy,'money')+'</b></div></article>').join('');
       const table=document.getElementById('compareV2Table');
       if(table){
-        let html='<table class="w-full min-w-[980px] text-left text-[11px]"><thead class="sticky top-0 z-10 bg-bgMain"><tr><th class="sticky left-0 z-20 bg-bgMain p-2">Métrica</th>'+groups.map(g=>'<th class="min-w-[125px] p-2" style="color:'+g.color+'">'+escapeHtml(g.name)+(g===ref?' · ref.':'')+'</th>').join('')+'<th class="min-w-[145px] p-2 text-cyanAccent">Dif. vs '+escapeHtml(ref.name)+'</th></tr></thead><tbody>';
-        for(const [section,items] of compareV2MetricRows){html+='<tr class="border-y border-borderSubtle bg-bgElevated"><th colspan="'+(groups.length+2)+'" class="p-2 text-xs text-gray-200">'+section+'</th></tr>';for(const [label,key,type] of items){const refVal=compareV2MetricValue(key,ref.metrics);html+='<tr class="border-b border-borderSubtle/60"><th class="sticky left-0 bg-bgCard px-2 py-1.5 font-medium text-gray-300">'+label+'</th>'+groups.map(g=>'<td class="px-2 py-1.5 tabular-nums '+(type==='money'&&compareV2MetricValue(key,g.metrics)<0?'text-roseLoss':type==='money'&&compareV2MetricValue(key,g.metrics)>0?'text-emeraldGain':'text-gray-200')+'">'+compareV2MetricVal(compareV2MetricValue(key,g.metrics),type)+'</td>').join('')+'<td class="px-2 py-1.5 tabular-nums text-cyanAccent">'+(g===ref||type==='text'?'—':compareV2Delta(compareV2MetricValue(key,g.metrics),refVal,type))+'</td></tr>'}}
+        const minWidth=Math.max(980,145+groups.length*240);
+        let html='<table class="w-full text-left text-[11px]" style="min-width:'+minWidth+'px"><thead class="sticky top-0 z-10 bg-bgMain"><tr><th class="sticky left-0 z-20 bg-bgMain p-2 min-w-[145px]">Métrica</th>'+groups.map(g=>'<th class="min-w-[125px] p-2" style="color:'+g.color+'">'+escapeHtml(g.name)+(g===ref?' · ref.':'')+'</th><th class="min-w-[115px] p-2 text-cyanAccent" title="Diferença de '+escapeHtml(g.name)+' em relação a '+escapeHtml(ref.name)+'">'+(g===ref?'Δ ref.':'Δ vs ref.')+'</th>').join('')+'</tr></thead><tbody>';
+        for(const [section,items] of compareV2MetricRows){
+          html+='<tr class="border-y border-borderSubtle bg-bgElevated"><th colspan="'+(1+groups.length*2)+'" class="p-2 text-xs text-gray-200">'+section+'</th></tr>';
+          for(const [label,key,type] of items){
+            const refVal=compareV2MetricValue(key,ref.metrics);
+            html+='<tr class="border-b border-borderSubtle/60"><th class="sticky left-0 bg-bgCard px-2 py-1.5 font-medium text-gray-300">'+label+'</th>';
+            html+=groups.map(g=>{
+              const value=compareV2MetricValue(key,g.metrics);
+              const valueClass=type==='money'&&value<0?'text-roseLoss':type==='money'&&value>0?'text-emeraldGain':'text-gray-200';
+              const delta=g===ref||type==='text'?'—':compareV2Delta(value,refVal,type);
+              return '<td class="px-2 py-1.5 tabular-nums '+valueClass+'">'+compareV2MetricVal(value,type)+'</td><td class="px-2 py-1.5 tabular-nums text-cyanAccent">'+delta+'</td>';
+            }).join('');
+            html+='</tr>';
+          }
+        }
         html+='</tbody></table>';table.innerHTML=html;
       }
       const chartSel=document.getElementById('compareV2ChartMetric');if(chartSel){const old=chartSel.value;chartSel.innerHTML=compareV2ChartOptions.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');chartSel.value=compareV2ChartOptions.some(x=>x[0]===old)?old:'net'}
