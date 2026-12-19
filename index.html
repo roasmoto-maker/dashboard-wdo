@@ -1566,7 +1566,8 @@
         if(period==='CUSTOM')return dashboardTradeInRange(t['DATA /Hora'],dashboardDateRange);
         if (cutoff) {
           const dt = new Date(String(t['DATA /Hora'] || '').replace(' ', 'T'));
-          if (!isNaN(dt.getTime()) && dt < cutoff) return false;
+          // Os intervalos rápidos não devem incluir trades sem data reconhecida.
+          if (!dashboardTradeDay(t['DATA /Hora']) || Number.isNaN(dt.getTime()) || dt < cutoff) return false;
         }
         return true;
       });
