@@ -726,6 +726,7 @@
         </div>
         <div id="analysisBreakdown" role="tabpanel" class="hidden space-y-3">
         <div id="analysisSummary" class="grid grid-cols-2 lg:grid-cols-4 gap-2"></div>
+        <p id="analysisSummaryNote" class="hidden text-[11px] text-amber-300" role="status"></p>
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
           <div class="rounded-xl border border-borderSubtle bg-bgMain p-3 min-w-0">
             <h3 class="text-sm font-semibold mb-1">Desempenho por setup</h3>
@@ -738,7 +739,7 @@
             <div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400 border-b border-borderSubtle"><tr><th class="p-2">Direção</th><th class="p-2">Trades</th><th class="p-2">G/P/E</th><th class="p-2">Acerto</th><th class="p-2">Resultado</th><th class="p-2">Média</th></tr></thead><tbody id="analysisDirectionTable"></tbody></table></div>
           </div>
         </div>
-        <p class="text-[11px] text-gray-400">Acerto = operações positivas / operações com resultado válido. Média = resultado / operações com resultado válido. Valores sem dedução adicional de custos.</p>
+        <p class="text-[11px] text-gray-400">Total inclui todos os trades filtrados; valores inválidos entram somente no total. Acerto = vencedoras / resultados válidos (inclui zeros). Média = resultado líquido / resultados válidos. Custos adicionais não deduzidos.</p>
         </div>
       </div>
     </section>
@@ -4573,7 +4574,7 @@
       renderAll();
     }
     function renderAnalysisPage(){
-      const list=getFilteredTrades(),m=strategyMetrics(list),box=document.getElementById('analysisSummary');
+      const list=getFilteredTrades(),m=analysisMetrics(list),box=document.getElementById('analysisSummary');
       for(const [localId,globalId] of [['analysisAccount','filterAccount'],['analysisPeriod','filterPeriod']]){
         const local=document.getElementById(localId),global=document.getElementById(globalId);
         if(local&&global){
@@ -4594,13 +4595,15 @@
       }
       const calendarStatus=document.getElementById('analysisCalendarStatus');
       if(calendarStatus)calendarStatus.textContent=dashboardCalendarMessage();
+      const summaryNote=document.getElementById('analysisSummaryNote');
+      if(summaryNote){summaryNote.textContent=m.invalid?m.invalid+' operação(ões) com resultado vazio ou inválido; total inclui estes registros, taxa e métricas de resultado usam apenas valores numéricos.':'Todos os resultados preenchidos no filtro são numéricos.';summaryNote.classList.toggle('hidden',!m.invalid)}
       const items=[
-        ['Operações',String(m.count)],
-        ['Taxa de acerto',strategyPct(m.rate)],
-        ['Resultado acumulado',strategyMoney(m.result)],
-        ['Expectância por trade',strategyMoney(m.expectancy)]
+        ['Operações',String(m.count),'text-gray-100'],
+        ['Taxa de acerto',strategyPct(m.rate),'text-gray-100'],
+        ['Resultado acumulado',strategyMoney(m.result),m.result>0?'text-emeraldGain':m.result<0?'text-roseLoss':'text-gray-300'],
+        ['Expectância por trade',strategyMoney(m.expectancy),m.expectancy===null?'text-gray-300':m.expectancy>0?'text-emeraldGain':m.expectancy<0?'text-roseLoss':'text-gray-300']
       ];
-      if(box)box.innerHTML=items.map(([k,v])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><div class="text-base font-bold mt-1">'+escapeHtml(v)+'</div></div>').join('');
+      if(box)box.innerHTML=items.map(([k,v,tone])=>'<div class="p-3 rounded-xl bg-bgMain border border-borderSubtle min-w-0"><div class="text-xs text-gray-400">'+escapeHtml(k)+'</div><div class="text-base font-bold mt-1 '+tone+'">'+escapeHtml(v)+'</div></div>').join('');
       const groupBy=key=>{
         const groups=new Map();
         list.forEach(t=>{
@@ -4619,7 +4622,7 @@
           '<td class="p-2">'+x.count+'</td>'+
           '<td class="p-2">'+x.wins+' / '+x.losses+' / '+x.ties+'</td>'+
           '<td class="p-2">'+strategyPct(x.rate??x.winRate)+'</td>'+
-          '<td class="p-2 '+strategyColor(x.result)+'">'+strategyMoney(x.result)+'</td>'+
+          '<td class="p-2 '+(x.result>0?'text-emeraldGain':x.result<0?'text-roseLoss':'text-gray-300')+'">'+strategyMoney(x.result)+'</td>'+
           '<td class="p-2">'+strategyMoney(x.expectancy)+'</td></tr>'
         ).join('')||'<tr><td colspan="6" class="p-3 text-gray-400">Nenhuma operação no filtro selecionado.</td></tr>';
       };
