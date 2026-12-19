@@ -32,9 +32,9 @@
     },
     {
       "page": "Análises",
-      "state": "current_analysis_user_approved_overview_v1_in_progress",
+      "state": "overview_v1_implemented_user_validation_pending",
       "last_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
-      "next": "Implementar Visão Geral V1 preservando filtros, KPIs e tabelas atuais; executar regressão e aguardar validação"
+      "next": "Validar visualmente Visão Geral V1; preservar filtros, KPIs e tabelas já aprovados"
     },
     {
       "page": "Demais páginas",
@@ -49,16 +49,18 @@
     "strategy_catalog_sheet_columns": 4,
     "images": "imageRefs e mídia privada no Drive com cache local",
     "remember_connection": "opt-in; token persistido no navegador até desconexão",
-    "disabled_feature": "Importar setups do diário"
+    "disabled_feature": "Importar setups do diário",
+    "overview_v1_branch": "codex/analises-visao-geral-v1",
+    "overview_v1_code_commit": "dca8a69631b296c9c61a5ffa6c73301b9e7c6893"
   },
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "manual_user_approved_filters_kpis_setup_direction; overview_v1_in_progress",
+    "analysis": "manual_user_approved_existing_filters_kpis_tables; overview_v1_fixture_regression_passed; browser_validation_pending",
     "backend_source_mirror": "pending",
     "backup_restore": "pending"
   },
-  "next_action": "Concluir Visão Geral V1 na branch codex/; executar regressão sem merge nem implantação e aguardar validação do usuário.",
+  "next_action": "Aguardar validação visual do usuário da Visão Geral V1 na branch codex/analises-visao-geral-v1; sem merge ou implantação.",
   "security": {
     "repo_public": true,
     "forbid": [
