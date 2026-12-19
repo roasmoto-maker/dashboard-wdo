@@ -18,7 +18,7 @@
 | Análises: filtros, KPI, tabelas Setup e Direção | APROVADO_USUARIO | Validação manual aprovada: contas Todas/Conta Real WDO/Simulador B3; períodos 7/30/90 dias, todo o período e personalizado; Limpar filtros, quatro KPIs e tabelas Setup/Direção. |
 | Análises: aparência e interação da base existente | APROVADO_USUARIO | Validação manual anterior registrada pelo usuário; a Visão Geral V1 está em branch separada e não incorporada à `main`. |
 | Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
-| Calendário V1 em Análises | TESTADO_CODIGO / PENDENTE_UI | Branch `codex/analises-calendario-v1`; fixture verificou ano, Conta sem filtro de Período, datas São Paulo, zero/inválido, meses e detalhe do dia. Validação visual final pendente. |
+| Calendário V1 em Análises | APROVADO_USUARIO | Branch `codex/analises-calendario-v1`; fixtures de ano, Conta, datas São Paulo, zero/inválido, 12 meses e detalhe diário; usuário confirmou a validação visual no preview local. |
 | Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
 ## Teste orientado atual — Análises
@@ -65,9 +65,21 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Regressão visual básica:** Operações manteve a tabela e ações visíveis; Estratégias manteve filtros, resumo e cards; Calendário manteve navegação anual e os 12 meses; Desempenho manteve quatro KPIs e tabelas Setup/Direção.
 - **APROVADO_USUARIO — interface e fluxos validados:** menus compactos de Ativo/Setup/Direção; períodos e datas personalizadas; independência dos grupos; filtros principais; até cinco grupos; responsividade em 1440×900, 1024×768, 768×1024, 390×844 e 360×800; regressão de Operações, Estratégias, Análises/Desempenho, Calendário, Comparar, Contas e navegação geral.
 - **APROVADO_USUARIO — reteste das correções da auditoria:** cronologia ausente/mista não apresenta drawdown/sequências parciais; Fator de Lucro no gráfico de barras usa razão/formatação correta; cores permanecem associadas aos grupos após remoção intermediária; grupos sem resultados numéricos válidos não exibem saldo zero artificial. Confirmação explícita do usuário após o commit `0428d750902d4e0d2cca3430cdd63d213863549f`.
-- **PENDENTE_UI — cobertura aprofundada:** conferência exaustiva, linha a linha, de todas as métricas da tabela e de todas as variantes/séries dos gráficos, incluindo comparações contra cada grupo de referência. Essa auditoria detalhada foi adiada pelo usuário e deve ser concluída durante a revisão do PR ou antes do merge.
+- **TESTADO_CODIGO — auditoria estática detalhada:** revisadas as 45 métricas únicas da tabela, 12 opções de gráficos e 10 campos de distribuição; todas as chaves de métrica foram resolvidas sem valores undefined. Fixtures isoladas cobriram resultados positivos/negativos/zero/inválidos, operações sem data, avaliações, ausência de amostras, cronologia incompleta e timestamps duplicados. O reteste visual das correções novas ainda está pendente.
 - **Não executado:** editar/gravar operações, gravar na planilha, integração backend, produção, merge ou publicação. O preview só leu dados que o Dashboard já carrega.
 
+
+## Auditoria detalhada de métricas e gráficos — 2026-12-19
+
+- **TESTADO_CODIGO — tabela:** 45 métricas únicas, organizadas por resultado, quantidade/assertividade, risco/consistência, tempo, volume/exposição, gestão e qualidade. A duplicidade matemática entre “Resultado médio por trade” e “Expectativa matemática por trade” foi removida; ambas usavam resultado líquido / resultados válidos.
+- **TESTADO_CODIGO — gráficos:** revisão estática das 12 opções e simulação de barras com valores positivos/negativos, eixo zero e drawdown temporal por operação. O último ponto do drawdown acumulado agora coincide com o drawdown da tabela. Métricas agregadas não permitem selecionar Linha.
+- **TESTADO_CODIGO — distribuição:** revisados os 10 campos disponíveis; notas 0/vazias são agrupadas como “Sem avaliação”, notas fora da faixa como “Nota inválida”.
+- **TESTADO_CODIGO — fixtures matemáticas:** sem trades; somente resultados inválidos; mistura de ganho/perda/empate/inválido; trade sem data; dia parcialmente inválido; nota 0; somente ganhos; horários repetidos. Resultados conferidos: saldo, lucro/prejuízo bruto, fator de lucro, expectativa, taxa (empates incluídos), drawdown, sequências, duração, contratos, pontos e avaliação.
+- **Correções adicionais no código:** drawdown/sequências exigem resultados válidos e horários únicos; intervalo médio também exige horários únicos; métricas sem amostra retornam —; fator de lucro infinito é exibido como ∞ quando há lucro e nenhuma perda; diferenças de assertividade são expressas em pontos percentuais e cada grupo é comparado individualmente com a referência.
+- **Correções de visualização:** barras negativas partem do eixo zero; datas mostram ano quando há mais de um ano; operações sem data e dias parciais são explicitamente sinalizados; a distribuição não converte saldo null em R$ 0,00.
+- **Correções de estado:** snapshot detecta alterações nos dados; troca de campo em filtro avançado limpa critérios incompatíveis; períodos móveis próprios usam a mesma janela temporal do filtro global; IDs do status do calendário anual e do filtro personalizado foram separados.
+- **Limite:** scripts inline compilam; IDs estáticos são únicos; fixtures e renderizações isoladas aprovadas. O preview do navegador ainda precisa de reteste visual pelo usuário após os commits c28e5c1 e f2bf7e9.
+- **Sem merge, publicação, escrita no Google Sheets ou alteração do Apps Script.
 
 ## Auditoria técnica Comparar V2 — correções aplicadas
 
