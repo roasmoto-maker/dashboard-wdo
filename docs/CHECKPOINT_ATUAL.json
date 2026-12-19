@@ -35,9 +35,9 @@
     },
     {
       "page": "Análises",
-      "state": "compare_v2_user_validated_pr_review_pending",
+      "state": "compare_v2_pr_10_open_review_pending",
       "last_code_commit": "0428d750902d4e0d2cca3430cdd63d213863549f",
-      "next": "Revisar PR do Comparar V2; completar auditoria detalhada da tabela e gráficos antes do merge."
+      "next": "Revisar PR #10; concluir auditoria detalhada da tabela e gráficos antes do merge."
     },
     {
       "page": "Demais páginas",
@@ -76,7 +76,7 @@
     "production_deployment": "not_performed",
     "comparison_v2": "audit_fixes_0428d750902d4e0d2cca3430cdd63d213863549f_retested_and_approved_by_user; responsive_5_viewports_and_regression_approved_by_user; detailed_table_and_chart_audit_pending_before_merge"
   },
-  "next_action": "Review the Comparar V2 pull request, including diff and automated checks; complete detailed table/chart audit before any merge. No production deployment without separate explicit authorization.",
+  "next_action": "Review PR #10 and complete the detailed table/chart audit before merge. No merge or production deployment without separate explicit authorization.",
   "security": {
     "repo_public": true,
     "forbid": [
@@ -92,5 +92,13 @@
     ]
   },
   "handoff_document": "docs/PROTOCOLO_CONTINUIDADE.md",
-  "checkpoint_markdown": "docs/CHECKPOINT_ATUAL.md"
+  "checkpoint_markdown": "docs/CHECKPOINT_ATUAL.md",
+  "pull_request": {
+    "number": 10,
+    "url": "https://github.com/roasmoto-maker/dashboard-wdo/pull/10",
+    "state": "open",
+    "base": "main",
+    "head": "codex/analises-comparar-v1",
+    "merged": false
+  }
 }
