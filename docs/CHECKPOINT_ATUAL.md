@@ -4,6 +4,7 @@
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
 **Estado:** Calendário V1 e Comparar V2 validados localmente pelo usuário; quatro correções da auditoria técnica retestadas e aprovadas. PR #10 de Comparar V2 aberto para revisão; sem merge ou publicação.  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
+**Baseline funcional previamente auditado em `main`:** [`dae630340339b0585ae4d3431c84bdf48485e0b7`](https://github.com/roasmoto-maker/dashboard-wdo/commit/dae630340339b0585ae4d3431c84bdf48485e0b7)  
 **Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
 **Commit funcional original de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
 **Commit de correções da auditoria:** `0428d750902d4e0d2cca3430cdd63d213863549f`  
