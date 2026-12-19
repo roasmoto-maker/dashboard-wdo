@@ -1,8 +1,15 @@
+## 2026-12-19 — Aceite do usuário e preparação do PR Comparar V2
+
+- O usuário confirmou os quatro retestes corretivos: drawdown/sequências indisponíveis com cronologia incompleta; Fator de Lucro corretamente mapeado e formatado no gráfico de barras; cores estáveis por grupo; saldo indisponível quando não há resultados numéricos válidos.
+- Aprovados pelo usuário: seletores compactos, períodos, independência dos filtros, até cinco grupos, cinco resoluções responsivas e regressão manual de Operações, Estratégias, Análises/Desempenho, Calendário, Comparar, Contas e navegação.
+- Correções de código: `0428d750902d4e0d2cca3430cdd63d213863549f`. Sem alterações de backend ou escrita na planilha.
+- **Pendente antes do merge:** auditoria exaustiva linha a linha das métricas da tabela e das variantes dos gráficos. PR para revisão não equivale a aprovação de merge.
+
 ## 2026-12-19 — Auditoria técnica e correções do Comparar V2
 
 - Corrigidos: métricas de drawdown/sequências indisponíveis quando a cronologia não é completa; mapeamento e formatação do fator de lucro no gráfico de barras; preservação da cor por identidade do grupo; saldo líquido nulo quando não há resultados numéricos válidos.
 - Commit: `0428d750902d4e0d2cca3430cdd63d213863549f` na branch `codex/analises-comparar-v1`.
-- **Pendente:** retestes automatizados e no preview local. Sem PR, merge, alteração de `main` ou publicação.
+- **Retestes corretivos:** usuário confirmou aprovação no preview local em 2026-12-19. Sem merge, alteração de `main` ou publicação.
 
 ## 2026-12-19 — Comparar V2 em Análises (branch de validação)
 
