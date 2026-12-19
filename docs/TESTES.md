@@ -78,7 +78,7 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Correções adicionais no código:** drawdown/sequências exigem resultados válidos e horários únicos; intervalo médio também exige horários únicos; métricas sem amostra retornam —; fator de lucro infinito é exibido como ∞ quando há lucro e nenhuma perda; diferenças de assertividade são expressas em pontos percentuais e cada grupo é comparado individualmente com a referência.
 - **Correções de visualização:** barras negativas partem do eixo zero; datas mostram ano quando há mais de um ano; operações sem data e dias parciais são explicitamente sinalizados; a distribuição não converte saldo null em R$ 0,00.
 - **Correções de estado:** snapshot detecta alterações nos dados; troca de campo em filtro avançado limpa critérios incompatíveis; períodos móveis próprios usam a mesma janela temporal do filtro global; IDs do status do calendário anual e do filtro personalizado foram separados.
-- **Limite:** scripts inline compilam; IDs estáticos são únicos; fixtures e renderizações isoladas aprovadas. O preview do navegador ainda precisa de reteste visual pelo usuário após os commits c28e5c1 e f2bf7e9.
+- **Limite:** scripts inline compilam; IDs estáticos são únicos; fixtures e renderizações isoladas aprovadas. O preview do navegador ainda precisa de reteste visual pelo usuário após os commits c28e5c1, f2bf7e9 e b922411.
 - **Sem merge, publicação, escrita no Google Sheets ou alteração do Apps Script.
 
 ## Auditoria técnica Comparar V2 — correções aplicadas
