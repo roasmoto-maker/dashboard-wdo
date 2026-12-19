@@ -1,5 +1,14 @@
 # Histórico de alterações — Dashboard WDO
 
+## 2026-12-19 — Calendário V1 em Análises (branch de validação)
+
+- Criada a aba interna Calendário anual na branch `codex/analises-calendario-v1`, iniciada do HEAD de `main` `3c3553d059760f87667903d4ab6664a530d43a3d`.
+- Renderiza os 12 meses; calcula resultados por dia com os helpers compartilhados `diaryFilterNumber()`, `diaryClassification()` e `tradeDateParts()`; aplica Conta e ignora Período global.
+- Resultado inválido não entra no P&L e continua na contagem de operações do dia; dia sem resultados válidos é indicado separadamente de empate/zero. Clique no dia mostra resumo; abrir operações do dia fica para etapa futura.
+- Sintaxe e fixtures dos estados de ano, Conta, resultados inválidos/zero, múltiplos trades e datas America/Sao_Paulo passaram. Validação visual final pendente; sem merge ou publicação.
+- A Visão Geral V1 continua em branch separada e não foi incluída/copied nesta implementação.
+
+
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
 ## 2026-12-19 — Convenção de aviso laranja para fontes do Projeto
