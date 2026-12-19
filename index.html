@@ -5055,7 +5055,7 @@
       compareV2ReadGroupControls();
       const groups=compareV2.groups.map(g=>{const rows=compareV2RowsForGroup(g),metrics=compareV2Compute(rows);return {...g,rows,metrics}});
       compareV2.snapshot={signature:compareV2GroupSignature(),global:{account:document.getElementById('filterAccount')?.value||'ALL',period:document.getElementById('filterPeriod')?.value||'ALL'},groups};
-      compareV2.stale=false;const root=document.getElementById('compareV2Results');if(root)root.classList.remove('hidden');compareV2RenderResults();
+      compareV2.stale=false;compareV2CheckStale();const root=document.getElementById('compareV2Results');if(root)root.classList.remove('hidden');compareV2RenderResults();
     }
     function compareV2Run(){compareV2ReadGroupControls();compareV2SignatureAfterRun()}
     function compareV2ClearFilters(){
