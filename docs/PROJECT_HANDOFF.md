@@ -2,6 +2,8 @@
 
 **Estado de referência:** 19/12/2026. **Leia o HEAD de `main` antes de trabalhar; esta nota não substitui o código.**
 
+> **Continuidade:** a fotografia mais recente deve ser consultada em [CHECKPOINT_ATUAL.md](CHECKPOINT_ATUAL.md), com estado equivalente em [CHECKPOINT_ATUAL.json](CHECKPOINT_ATUAL.json). Leia [CONTINUIDADE.md](CONTINUIDADE.md) antes deste handoff. Este documento descreve o contexto amplo e pode ficar defasado entre checkpoints.
+
 ## Orientação inicial
 
 - Site: https://roasmoto-maker.github.io/dashboard-wdo/
