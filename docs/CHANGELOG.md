@@ -1,3 +1,10 @@
+## 2026-12-19 — PR #10 aberto para revisão
+
+- Aberto [PR #10 — Análises: Calendário V1 e Comparar V2](https://github.com/roasmoto-maker/dashboard-wdo/pull/10), de `codex/analises-comparar-v1` para `main`.
+- Estado inicial: aberto, não mesclado; GitHub reportou a branch como mergeable após atualizar o estado do PR.
+- A auditoria detalhada linha a linha da tabela e das variantes dos gráficos permanece pendente antes do merge.
+- Nenhuma alteração na `main`, publicação ou implantação de produção.
+
 ## 2026-12-19 — Aceite do usuário e preparação do PR Comparar V2
 
 - O usuário confirmou os quatro retestes corretivos: drawdown/sequências indisponíveis com cronologia incompleta; Fator de Lucro corretamente mapeado e formatado no gráfico de barras; cores estáveis por grupo; saldo indisponível quando não há resultados numéricos válidos.
