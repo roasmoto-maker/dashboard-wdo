@@ -31,6 +31,24 @@ Os nomes de setup ligam estratégias aos trades; alterações de nomenclatura ex
 
 **Autenticação:** propriedades `WDO_STRATEGY_TOKEN` e `WDO_STRATEGY_IMAGE_FOLDER_ID` pertencem ao Apps Script. Nunca registrar valores em commits, capturas públicas ou documentação aberta. A opção de conexão persistente no navegador aumenta a conveniência e requer higiene de segurança.
 
+## Camada de continuidade (implantada parcialmente)
+
+```text
+Novo chat no Projeto ChatGPT
+        |
+        v
+GitHub público /docs/CONTINUIDADE.md
+        |
+        +--> CHECKPOINT_ATUAL.md / .json (estado, status, próxima ação)
+        +--> PROJECT_HANDOFF.md / TESTES.md / ROADMAP.md / CHANGELOG.md
+        |
+        +--> Repo privado dashboard-wdo-interno (backend; cópia fiel ainda pendente)
+        +--> Google Drive privado (espelho do checkpoint; não substitui o GitHub)
+        +--> Código frontend HEAD + Apps Script implantado + Sheets/Drive reais
+```
+
+Uma fotografia estática do checkpoint pode ser anexada aos arquivos do Projeto ChatGPT para acelerar a recuperação; anexar ou atualizar essa cópia requer ação explícita do usuário. A documentação oficial é versionada no GitHub. **O espelho Drive foi criado; atualização automática entre GitHub, Drive e ChatGPT ainda não está configurada.** Não assumir sincronização contínua.
+
 ## Política de versionamento
 
 - Interface: commit Git no repositório público.
