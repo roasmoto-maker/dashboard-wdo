@@ -37,7 +37,7 @@
 
 ## Próxima atividade EXATA
 
-**Próxima atividade:** verificar o CI do HEAD atualizado do [PR #10 — Análises: Calendário V1 e Comparar V2](https://github.com/roasmoto-maker/dashboard-wdo/pull/10) e retestar no preview as correções de métricas e gráficos descritas em TESTES.md. Conferir novamente os seis arquivos, comentários e conflitos. Não fazer merge, publicar ou implantar sem autorização explícita separada.
+**Próxima atividade:** o CI do HEAD 5cb50cdc0dba5cf2b1505d1106490bebf9e83a5a passou na execução 50518165213. Retestar no preview as correções de métricas e gráficos descritas em TESTES.md; depois conferir novamente os seis arquivos, comentários e conflitos. Não fazer merge, publicar ou implantar sem autorização explícita separada.
 
 ## Pendências de arquitetura e segurança
 
