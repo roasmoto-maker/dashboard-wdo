@@ -2,6 +2,8 @@
 
 Procedimento para recuperar ou continuar o projeto mesmo sem o histórico deste ChatGPT.
 
+> Antes de restaurar, leia o [checkpoint atual](CHECKPOINT_ATUAL.md), o [protocolo entre chats](PROTOCOLO_CONTINUIDADE.md) e o [registro de testes](TESTES.md). Não confunda réplica de documentação com backup de dados operacionais.
+
 ## 1. Recuperar as fontes
 
 1. Recupere o repositório público `roasmoto-maker/dashboard-wdo` (GitHub ou backup Git externo).
