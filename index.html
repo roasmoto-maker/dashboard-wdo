@@ -5100,7 +5100,11 @@
       if(!temporal&&type==='line'){type='auto';if(typeEl)typeEl.value='auto'}
       if(temporal){
         const keys=[...new Set(groups.flatMap(g=>[...g.metrics.daily.keys()]))].sort();
-        if(!keys.length){chart.innerHTML='<p class="p-6 text-center text-xs text-gray-500">Sem dias com trades para representar.</p>';return}
+        if(!keys.length){
+          const missing=groups.filter(g=>g.metrics.undatedCount).map(g=>g.name+': '+g.metrics.undatedCount+' operação(ões) sem data.').join(' ');
+          const reason=metric==='drawdown'?'Sem operações datadas para calcular o drawdown temporal.':'Sem operações datadas para representar esta série.';
+          chart.innerHTML='<p class="p-6 text-center text-xs text-gray-500">'+escapeHtml(reason+' '+missing)+'</p>';return;
+        }
         const multipleYears=new Set(keys.map(k=>k.slice(0,4))).size>1;
         const dateTick=k=>k.slice(8,10)+'/'+k.slice(5,7)+(multipleYears?'/'+k.slice(0,4):'');
         const series=groups.map(g=>{
@@ -5135,7 +5139,10 @@
           return {g,vals};
         });
         const all=series.flatMap(x=>[...x.vals.values()]);
-        if(!all.length){chart.innerHTML='<p class="p-6 text-center text-xs text-gray-500">Não há amostras completas para esta métrica nos grupos selecionados.</p>';return}
+        if(!all.length){
+          const reason=metric==='drawdown'?'Drawdown indisponível: cada grupo precisa ter resultado válido e data/hora única em todas as operações.':'Não há amostras disponíveis para esta métrica nos grupos selecionados.';
+          chart.innerHTML='<p class="p-6 text-center text-xs text-gray-500">'+escapeHtml(reason)+'</p>';return;
+        }
         const min=Math.min(0,...all),max=Math.max(0,...all),range=max-min||1,w=Math.max(640,keys.length*40),h=250,pad=34;
         const x=i=>pad+i*(w-pad*2)/Math.max(1,keys.length-1);
         const y=v=>h-pad-(v-min)/range*(h-pad*2),base=y(0);
