@@ -6,7 +6,7 @@
 
 - Site: https://roasmoto-maker.github.io/dashboard-wdo/
 - Frontend público: https://github.com/roasmoto-maker/dashboard-wdo, branch `main`, arquivo `index.html`.
-- Backend real: Google Apps Script (arquivo `Código.gs`; versão funcional relatada: v1.8). O backup versionado privado do backend **ainda precisa ser preparado**.
+- Backend real: Google Apps Script (arquivo `Código.gs`; versão funcional relatada: v1.8). O repositório privado de continuidade foi criado e possui documentação inicial, mas a cópia fiel do backend e manifesto **ainda precisa ser importada e conferida**.
 - Base operacional: Google Sheets, com abas `Trades` e `Estratégias`.
 - Arquivos de imagem: Google Drive privado, referenciados por metadados de Estratégias, com cache local no navegador.
 - **Credenciais não devem ser expostas**. O frontend usa `WDO_STRATEGY_TOKEN` para autenticar operações de catálogo e `WDO_STRATEGY_IMAGE_FOLDER_ID` para identificar a pasta de imagens no Script Properties; documente apenas os nomes, não os valores.
