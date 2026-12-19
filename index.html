@@ -4586,7 +4586,7 @@
       const summary=document.getElementById('analysisFilterSummary');
       if(summary)summary.textContent=list.length+' operação(ões) · '+accountLabel+' · '+periodLabel+(period?.value==='CUSTOM'&&dashboardDateRange?' ('+dashboardDateLabel(dashboardDateRange.start)+' a '+dashboardDateLabel(dashboardDateRange.end)+')':'');
       const panel=document.getElementById('analysisDatePanel');
-      if(panel)panel.classList.toggle('hidden',!(analysisDateExpanded||period?.value==='CUSTOM'));
+      if(panel)panel.classList.toggle('hidden',period?.value!=='CUSTOM');
       for(const [id,value] of [['analysisDateStart',dashboardDateDraft.start],['analysisDateEnd',dashboardDateDraft.end]]){
         const el=document.getElementById(id);if(el&&el.value!==value)el.value=value;
       }
