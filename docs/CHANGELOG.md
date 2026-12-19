@@ -1,3 +1,9 @@
+## 2026-12-19 — Ajuste do validador documental no PR #10
+
+- A primeira execução do workflow `Verificar continuidade documental` falhou porque o `verified_code_commit` registrado no checkpoint JSON não estava repetido no Markdown.
+- Incluída no `CHECKPOINT_ATUAL.md` a referência explícita ao baseline funcional `dae630340339b0585ae4d3431c84bdf48485e0b7`, mantendo o JSON e o código sem alteração.
+- Aguardar nova execução automática do workflow no PR #10; nenhum merge ou deploy.
+
 ## 2026-12-19 — PR #10 aberto para revisão
 
 - Aberto [PR #10 — Análises: Calendário V1 e Comparar V2](https://github.com/roasmoto-maker/dashboard-wdo/pull/10), de `codex/analises-comparar-v1` para `main`.
