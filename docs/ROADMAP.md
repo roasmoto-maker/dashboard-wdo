@@ -11,13 +11,12 @@
 
 ## Agora — Análises
 
-- [ ] **P0:** validar no navegador os quatro KPIs e as tabelas por Setup e Direção.
-- [ ] **P0:** testar conta, período, intervalo personalizado, Limpar filtros e estado sem operações.
-- [ ] **P1:** decidir com o proprietário os gráficos prioritários (resultado acumulado, desempenho diário, distribuição gain/loss, horários).
-- [ ] **P1:** desenvolver gráficos e filtros alinhados a Operações/Estratégias, com testes numéricos.
-- [ ] **P2:** aprofundar análises por duração, horário, movimento prévio, fluxo, emoção e avaliação.
-- [ ] **P2:** consolidar comparativos entre contas e estratégias sem duplicar fórmulas.
-- [ ] **P3:** auditoria final de Análises e aceite explícito do usuário.
+- [x] Filtros de Conta/Período, quatro KPIs e tabelas por Setup/Direção validados manualmente pelo usuário.
+- [ ] **P0:** validar visualmente Calendário V1 em preview local na branch `codex/analises-calendario-v1` (desktop e viewport estreito).
+- [ ] **P0:** validar ano anterior/próximo, Conta, independência do Período global, dias vazios/positivos/negativos/zero/inválidos e detalhe ao selecionar dia.
+- [ ] **P1:** preservar Operações/Estratégias e a Análises existente na regressão final; sem gravações em produção.
+- [ ] **P2:** avaliar com o usuário se abrir Operações por dia é seguro e necessário; clique atual mostra resumo e mantém atributos estruturados para futura ligação.
+- [ ] A Visão Geral V1 permanece em branch separada (PR #9) e não é dependência nem parte deste escopo.
 
 ## Continuidade técnica / contingência
 
