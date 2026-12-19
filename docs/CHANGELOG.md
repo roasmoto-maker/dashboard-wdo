@@ -2,6 +2,13 @@
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
+## 2026-12-19 — Convenção de aviso laranja para fontes do Projeto
+
+- Definida uma sinalização obrigatória **🟧 LARANJA — AÇÃO DO USUÁRIO: ATUALIZAR FONTE DO PROJETO** toda vez que for necessário atualizar o arquivo de referência anexado ao Projeto ChatGPT.
+- Atualizados protocolo oficial, central de continuidade e cópia portátil `Dashboard_WDO_Continuidade_2026-12-19.md`.
+- Aviso em Markdown usa marcador laranja e negrito, porque a cor tipográfica não é garantida.
+- Nenhum código de interface, Apps Script ou dado operacional foi alterado.
+
 ## 2026-12-19 — Arquitetura híbrida de continuidade (checkpoint estruturado)
 
 - Aproveitados os documentos existentes; criada [central de continuidade](CONTINUIDADE.md), checkpoint Markdown/JSON, registro de testes, roadmap e protocolo de novos chats.
