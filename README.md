@@ -6,6 +6,12 @@ Diário e dashboard pessoal de trades WDO. Interface web estática em GitHub Pag
 **Repositório público:** https://github.com/roasmoto-maker/dashboard-wdo  
 **Entrada principal do frontend:** `index.html` (branch `main`).
 
+## Continuidade entre chats — arquitetura híbrida
+
+**Ponto de partida oficial:** [Central de continuidade](docs/CONTINUIDADE.md). Leia primeiro o [checkpoint atual](docs/CHECKPOINT_ATUAL.md) (também em [JSON](docs/CHECKPOINT_ATUAL.json)); em seguida, siga o [protocolo para novos chats](docs/PROTOCOLO_CONTINUIDADE.md). [TESTES](docs/TESTES.md) e [ROADMAP](docs/ROADMAP.md) distinguem entregas aprovadas de tarefas pendentes.
+
+A documentação pública fica no GitHub, a cópia de leitura do checkpoint fica no Google Drive privado, e o Projeto ChatGPT pode receber uma cópia portátil atualizada. **O histórico do chat não é fonte única nem garante recuperação literal de 100% das conversas.**
+
 ## Comece por aqui
 
 1. Leia [Handoff para outra IA](docs/PROJECT_HANDOFF.md).
