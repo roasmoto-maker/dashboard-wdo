@@ -88,3 +88,5 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - Não houve escrita na planilha, teste de backend, merge ou publicação em produção nesta validação.
 
 - **PR #10:** aberto para revisão de `codex/analises-comparar-v1` em `main`; não mesclado. A revisão detalhada da tabela e gráficos permanece pendente antes do merge.
+
+- **CI documental do PR #10:** workflow `Verificar continuidade documental` concluído com sucesso após alinhar `verified_code_commit` entre checkpoint JSON e Markdown. Run: [50514844587](https://github.com/roasmoto-maker/dashboard-wdo/actions/runs/50514844587).
