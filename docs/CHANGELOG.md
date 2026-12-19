@@ -2,6 +2,14 @@
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
+## 2026-12-19 — Revisão final da Visão Geral V1 em Análises (branch de revisão)
+
+- Confirmada a classificação do filtro Todas as Contas + Todo o período: 19 operações, sendo 8 vencedoras, 9 perdedoras, 2 zeradas e 0 resultados inválidos.
+- Taxa de acerto: vencedoras / resultados numéricos válidos × 100; para esses registros: 8 / 19 × 100 = 42,1%. Zero integra o denominador válido; resultado vazio/não numérico não é contado como zero.
+- A Visão Geral apresenta card de operações zeradas quando aplicável e nota discreta para inválidos; as séries diária/acumulada usam datas reais com trades em ordem cronológica, e o acumulado não representa patrimônio absoluto.
+- Regressão por fixtures e navegador local passou; Análises original, Operações e Estratégias abriram normalmente. O bloco de datas personalizadas ficou oculto em Todo o período; o comportamento em Período personalizado já havia sido validado.
+- Documentação TESTES e checkpoints atualizada com estado técnico concluído e validação visual final do usuário pendente. PR #9 permanece em rascunho; sem merge, publicação ou implantação.
+
 ## 2026-12-19 — Visão Geral V1 em Análises (branch de revisão)
 
 - Criada área interna com resultados mensais, métricas essenciais e gráficos de resultado acumulado e diário; rótulo esclarece que acumulado não é patrimônio absoluto.
