@@ -7,7 +7,7 @@ Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o
 - Criado `README.md` com ponto de entrada do projeto.
 - Criados `docs/PROJECT_HANDOFF.md`, `docs/ARQUITETURA.md`, `docs/CHANGELOG.md`, `docs/IMPLANTACAO.md` e `docs/RECUPERACAO.md`.
 - Manual operacional passo a passo criado em Google Docs privado; exportação offline e backup externo continuam como ações do proprietário.
-- **Pendente:** copiar com segurança `Código.gs` v1.8 e `appsscript.json` para repositório GitHub privado; preparar inventário privado do Web App, planilha, pasta de imagens e implantação; automatizar backups depois de validar a recuperação manual.
+- **Atualização (19/12/2026):** repositório `dashboard-wdo-interno` criado com visibilidade privada e acesso do conector verificado. Adicionados README, checklist de recebimento, CHANGELOG e `.gitignore` no privado. **Ainda pendente:** copiar com segurança `Código.gs` real (v1.8 informada) e `appsscript.json`; registrar inventário privado de implantações, realizar backups e testar restauração.
 
 ## 2026-12-19 — Início da evolução de Análises
 
