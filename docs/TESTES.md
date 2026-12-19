@@ -52,7 +52,7 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Passou:** fixtures com Conta selecionada, múltiplos trades no mesmo dia, resultado positivo/negativo/zero, inválido/vazio, conta não selecionada e virada UTC → data São Paulo.
 - **Passou:** renderização dos 12 meses; ano sem trades; ano somente com empates; ano com dados inválidos; estados de resultado anual positivo/negativo; detalhe ao selecionar um dia.
 - **Passou:** inspeção estática confirmou independência do filtro de Período e uso de `diaryFilterNumber()`, `diaryClassification()` e `tradeDateParts()`.
-- **Pendente:** teste visual em navegador da nova branch e aprovação do usuário. A nova branch parte da `main`; a Visão Geral V1 continua separada no PR #9 e não foi copiada.
+- **APROVADO_USUARIO:** o usuário validou visualmente os 12 meses, navegação anual e popup de resumo ao selecionar um dia no preview local. A Visão Geral V1 continua separada no PR #9.
 - **Não executado:** testes de edição/gravação ou integração contra produção.
 
 
@@ -63,7 +63,9 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Passou — preview local no navegador:** abas Desempenho, Calendário e Comparar abriram; comparação renderizou resumo por grupo e tabela; Comparação gráfica iniciou recolhida e alternou entre linha e barras; controles de filtros avançados mostraram tipos reais e opções de texto/preenchimento para Observações.
 - **Passou — grupos/snapshot:** criar do 2º ao 5º grupo; bloqueio funcional do 6º; remoção do grupo adicional; alteração estrutural exibiu aviso de snapshot desatualizado sem substituir os resultados anteriores.
 - **Regressão visual básica:** Operações manteve a tabela e ações visíveis; Estratégias manteve filtros, resumo e cards; Calendário manteve navegação anual e os 12 meses; Desempenho manteve quatro KPIs e tabelas Setup/Direção.
-- **Pendente_UI:** validação visual e funcional completa pelo usuário em desktop e mobile; combinações de cada filtro, datas independentes, 5 séries, distribuição categórica, valores vazios/inválidos em todos os campos, mudanças globais com herança mista e diferenças contra referências diferentes.
+- **APROVADO_USUARIO — interface e fluxos validados:** menus compactos de Ativo/Setup/Direção; períodos e datas personalizadas; independência dos grupos; filtros principais; até cinco grupos; responsividade em 1440×900, 1024×768, 768×1024, 390×844 e 360×800; regressão de Operações, Estratégias, Análises/Desempenho, Calendário, Comparar, Contas e navegação geral.
+- **APROVADO_USUARIO — reteste das correções da auditoria:** cronologia ausente/mista não apresenta drawdown/sequências parciais; Fator de Lucro no gráfico de barras usa razão/formatação correta; cores permanecem associadas aos grupos após remoção intermediária; grupos sem resultados numéricos válidos não exibem saldo zero artificial. Confirmação explícita do usuário após o commit `0428d750902d4e0d2cca3430cdd63d213863549f`.
+- **PENDENTE_UI — cobertura aprofundada:** conferência exaustiva, linha a linha, de todas as métricas da tabela e de todas as variantes/séries dos gráficos, incluindo comparações contra cada grupo de referência. Essa auditoria detalhada foi adiada pelo usuário e deve ser concluída durante a revisão do PR ou antes do merge.
 - **Não executado:** editar/gravar operações, gravar na planilha, integração backend, produção, merge ou publicação. O preview só leu dados que o Dashboard já carrega.
 
 
@@ -73,5 +75,14 @@ A estratégia Rompimento de Range com Fluxo foi validada historicamente com 5 op
 - **Corrigido no código:** gráfico de barras seleciona `profitFactor` e formata o valor como razão, não quantidade/moeda.
 - **Corrigido no código:** renderização preserva a cor armazenada no objeto do grupo, inclusive após remoção de grupo intermediário.
 - **Corrigido no código:** saldo líquido é `null` quando não há resultados numéricos válidos; zero continua sendo válido quando existe operação empatada ou soma válida igual a zero.
-- **Pendente de teste:** reexecutar sintaxe, fixtures para datas ausentes/mistas, fator de lucro, remoção de grupo e grupos sem resultado válido; validar no preview local antes de aprovar PR.
+- **APROVADO_USUARIO:** reteste no preview local dos quatro achados acima confirmado pelo usuário. Correções no commit `0428d750902d4e0d2cca3430cdd63d213863549f`.
 - **Commit de correção:** `0428d750902d4e0d2cca3430cdd63d213863549f`. Não houve PR, merge, alteração de `main` ou publicação.
+
+
+## Fechamento de validação do Comparar V2 — 2026-12-19
+
+- O usuário confirmou a aprovação dos quatro cenários de correção da auditoria técnica e das cinco resoluções responsivas.
+- Regressão manual confirmada pelo usuário: Operações, Estratégias, Análises/Desempenho, Calendário, Comparar, Contas e navegação geral.
+- Menus de seleção, períodos, independência dos grupos e configuração de até cinco grupos foram previamente validados pelo usuário.
+- **Limite do aceite:** não registrar como exaustiva a revisão de cada linha da tabela e de cada combinação/variante de gráfico. Essa etapa foi pulada a pedido do usuário e permanece pendente para a revisão final antes do merge.
+- Não houve escrita na planilha, teste de backend, merge ou publicação em produção nesta validação.
