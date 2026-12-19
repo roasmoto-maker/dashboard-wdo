@@ -17,6 +17,19 @@ Este é o contrato de retomada do projeto Diário de Trades / Dashboard WDO.
 7. Após mudar código, testar, confirmar SHA/commit, verificar publicação quando possível e **atualizar documentação no mesmo ciclo**.
 8. Não presumir que um novo chat tenha toda a memória, ou que documentações espelhadas sejam atuais sem cotejar a fonte oficial.
 
+## 🟧 Regra permanente de aviso laranja — fonte do Projeto ChatGPT
+
+Sempre que um chat deste projeto exigir que o proprietário **adicione, substitua ou atualize uma fonte/arquivo de referência do Projeto ChatGPT**, o assistente **DEVE** destacar a ação no corpo da resposta com:
+
+> 🟧 **LARANJA — AÇÃO DO USUÁRIO: ATUALIZAR FONTE DO PROJETO**  
+> Arquivo: `Dashboard_WDO_Continuidade_2026-12-19.md` (ou nome/versionamento mais recente).  
+> Local: arquivos/fontes do Projeto ChatGPT **Diário de Trades**.  
+> Procedimento: substituir a versão anterior pela versão recém-gerada; confirmar quando terminar.
+
+A instrução deve identificar o arquivo, a versão, o motivo e declarar que **essa atualização ainda depende de uma ação manual do usuário**. Não dizer "já atualizei sua fonte do Projeto" sem verificar a operação. O assistente deve atualizar primeiro os documentos oficiais pertinentes, mas isso **não** substitui a atualização do anexo do Projeto.
+
+**Apresentação:** o emoji quadrado laranja 🟧 (ou círculo 🟠) mais título em negrito é obrigatório, inclusive quando a interface não admite cor de texto. Cor tipográfica laranja é complementar quando suportada, não é garantida por arquivos Markdown. Não usar este alerta para mudanças que ficam apenas no GitHub e não exigem substituição da fonte do Projeto.
+
 ## Checklist de fechamento de uma etapa
 
 - [ ] Código alterado? Link, SHA do commit e arquivo(s).
