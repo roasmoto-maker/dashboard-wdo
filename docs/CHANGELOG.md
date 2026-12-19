@@ -1,3 +1,12 @@
+## 2026-12-19 — Auditoria detalhada e correções adicionais do Comparar V2
+
+- Revisadas as 45 métricas únicas da tabela, 12 opções de gráficos e 10 campos de distribuição; a duplicidade entre resultado médio e expectativa por trade foi removida.
+- Corrigidos drawdown/sequências com resultados inválidos ou timestamps duplicados, métricas sem amostras, avaliação zero/não avaliada, fator de lucro infinito, deltas por grupo, pontos percentuais, barras negativas e drawdown temporal por operação.
+- Corrigidos o status duplicado do calendário, o snapshot para detectar alterações nos trades, a limpeza de critérios incompatíveis ao trocar campo e a consistência das janelas móveis.
+- Commits de código na branch codex/analises-comparar-v1: c28e5c10aa5d36945cc6714e5eb65d2e75284bf1 e f2bf7e92c18e89f719fad49dda08f1d39cb99651.
+- **TESTADO_CODIGO:** scripts inline compilados, IDs estáticos únicos, fixtures matemáticas e simulações de barras negativas/drawdown aprovadas. **PENDENTE_UI:** reteste visual do preview atualizado pelo usuário.
+- PR #10 continua aberto; nenhuma alteração em main, merge, publicação, Apps Script ou Google Sheets.
+
 ## 2026-12-19 — Ajuste do validador documental no PR #10
 
 - A primeira execução do workflow `Verificar continuidade documental` falhou porque o `verified_code_commit` registrado no checkpoint JSON não estava repetido no Markdown.
