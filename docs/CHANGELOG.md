@@ -1,3 +1,11 @@
+## 2026-12-19 — Aceite funcional final do Calendário V1
+
+- O usuário encerrou e aprovou a validação funcional do Calendário V1 no preview local.
+- Confirmados: popup diário; Limpar filtros; navegação anual; ano sem operações; fevereiro de 2028 com 29 dias e alinhamento correto; separação dos resultados por Conta.
+- Os filtros de período já haviam sido testados pelo usuário e foram confirmados como funcionando corretamente.
+- Atualizados `docs/TESTES.md`, `docs/CHECKPOINT_ATUAL.md`, `docs/CHECKPOINT_ATUAL.json` e `docs/ROADMAP.md` na branch do PR #10.
+- **Sem alteração de código, Apps Script ou Google Sheets; sem merge, publicação ou implantação.** O PR #10 permanece aberto porque o reteste visual pós-correções do Comparar V2 ainda está pendente.
+
 ## 2026-12-19 — Diferenças individuais por grupo na tabela comparativa
 
 - A tabela agora exibe, ao lado de cada grupo, sua própria diferença em relação ao grupo de referência; deixa de existir uma única diferença ambígua para vários grupos.
