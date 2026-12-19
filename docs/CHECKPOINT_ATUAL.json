@@ -32,9 +32,9 @@
     },
     {
       "page": "Análises",
-      "state": "frontend_implemented_but_browser_pending",
+      "state": "current_analysis_user_approved_overview_v1_in_progress",
       "last_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
-      "next": "Testar 4 KPIs, Conta/Período, calendário, limpeza e tabelas por Setup/Direção"
+      "next": "Implementar Visão Geral V1 preservando filtros, KPIs e tabelas atuais; executar regressão e aguardar validação"
     },
     {
       "page": "Demais páginas",
@@ -54,11 +54,11 @@
   "qa": {
     "operations": "approved_by_user",
     "strategies": "approved_by_user",
-    "analysis": "9_simulated_checks_passed; browser_check_pending",
+    "analysis": "manual_user_approved_filters_kpis_setup_direction; overview_v1_in_progress",
     "backend_source_mirror": "pending",
     "backup_restore": "pending"
   },
-  "next_action": "Abrir Dashboard WDO na aba Análises, validar UI, filtros, KPIs e duas tabelas; registrar resultado antes de ampliar a página.",
+  "next_action": "Concluir Visão Geral V1 na branch codex/; executar regressão sem merge nem implantação e aguardar validação do usuário.",
   "security": {
     "repo_public": true,
     "forbid": [
