@@ -1,0 +1,26 @@
+# Não versionar segredos, credenciais ou identidades de execução
+.env
+.env.*
+!.env.example
+.clasp.json
+credentials.json
+client_secret*.json
+service-account*.json
+*.key
+*.pem
+
+# Dados privados e backups reais do diário
+/backups/
+/private/
+/secrets/
+trades-*.csv
+Trades-*.csv
+estrategias-backup*.json
+*.xlsx
+*.xls
+
+# Arquivos do sistema e ambiente
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
