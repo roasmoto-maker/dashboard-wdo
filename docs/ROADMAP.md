@@ -8,14 +8,18 @@
 - [x] Página Estratégias: catálogo, filtros, estatísticas, imagens, Drive, anotações, vínculo com trades, layout compacto e auditoria final aprovada.
 - [x] Estrutura de documentação, handoff e procedimentos de implantação e recuperação criada.
 - [x] Análises base: filtros globais, quatro KPIs e tabelas Setup/Direção validados manualmente pelo usuário.
-- [x] Calendário V1 e Comparar V2 implementados em branches de validação; sintaxe/fixtures e verificações incrementais no preview passaram. Aceite visual integral ainda pendente.
+- [x] Calendário V1 validado pelo usuário no preview: visão anual, navegação e detalhe diário.
+- [x] Comparar V2 validado pelo usuário: seletores, períodos, independência dos grupos, até cinco grupos, cinco resoluções responsivas, regressão das páginas e quatro retestes corretivos.
+- [ ] Revisão detalhada, linha a linha, das métricas da tabela e das variantes gráficas antes do merge.
 
 ## Agora — Análises
 
 - [x] Filtros de Conta/Período, quatro KPIs e tabelas por Setup/Direção validados manualmente pelo usuário.
-- [ ] **P0:** validar visualmente Comparar V2 em preview local da branch `codex/analises-comparar-v1` (desktop e viewport estreito); conferir filtros independentes, snapshot, até cinco grupos, tabela, gráfico e distribuição.
-- [ ] **P0:** completar matriz de testes de Conta/Período herdados e próprios, filtros avançados, grupos vazios, resultado zero/inválido, séries com datas diferentes e distribuição categórica.
-- [ ] **P1:** fazer regressão funcional completa de Operações, Estratégias, Calendário V1 e Análises base após o aceite visual; sem gravações em produção.
+- [x] Validar visualmente os seletores, períodos, filtros independentes e até cinco grupos no preview local.
+- [x] Validar responsividade em 1440×900, 1024×768, 768×1024, 390×844 e 360×800.
+- [x] Regressão manual aprovada pelo usuário: Operações, Estratégias, Desempenho, Calendário, Comparar, Contas e navegação.
+- [x] Retestar os quatro achados corretivos da auditoria técnica.
+- [ ] **P0 antes do merge:** concluir auditoria detalhada de todas as linhas da tabela comparativa e de todas as variantes dos gráficos.
 - [ ] **P2:** avaliar integração futura para abrir operações do dia no Calendário.
 - [ ] A Visão Geral V1 permanece separada no PR #9 e fora desta branch.
 
