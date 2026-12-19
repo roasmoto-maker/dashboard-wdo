@@ -518,7 +518,7 @@
     <section id="view-strategies" class="tab-view hidden space-y-4">
       <div id="strategyListView" class="bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3"><div><h2 class="text-lg font-bold">Estratégias</h2><p class="text-xs text-gray-400">Gerencie seus setups e acompanhe o desempenho na conta e período selecionados.</p></div><div class="flex gap-2"><button onclick="document.getElementById('strategyFilters').classList.toggle('hidden')" class="px-3 py-2 rounded-lg border border-borderSubtle bg-bgElevated text-xs">Filtros</button><button onclick="openStrategyEditorModal(null)" class="px-3 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs">+ Nova Estratégia</button></div></div>
-        <div class="flex flex-wrap items-center gap-2 text-xs"><button id="strategyConnectButton" onclick="syncStrategyCatalog()" class="px-3 py-2 rounded-lg border border-borderSubtle text-cyanAccent">Conectar / Sincronizar estratégias</button><button onclick="exportStrategyBackup()" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Backup local (JSON)</button><button id="strategyDisconnectButton" type="button" onclick="disconnectStrategyCatalog()" class="hidden px-3 py-2 rounded-lg border border-borderSubtle text-xs text-gray-400">Desconectar</button><span id="strategyRemoteStatus" role="status" aria-live="polite" class="text-amber-300">Catálogo ainda não conectado. Imagens permanecem locais.</span></div>
+        <div class="flex flex-wrap items-center gap-2 text-xs"><button id="strategyConnectButton" onclick="syncStrategyCatalog()" class="px-3 py-2 rounded-lg border border-borderSubtle text-cyanAccent">Conectar / Sincronizar estratégias</button><button onclick="exportStrategyBackup()" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Backup local (JSON)</button><button id="strategyDisconnectButton" type="button" onclick="disconnectStrategyCatalog()" class="hidden px-3 py-2 rounded-lg border border-borderSubtle text-xs text-gray-400">Desconectar</button><span id="strategyRemoteStatus" role="status" aria-live="polite" class="text-amber-300">Catálogo ainda não conectado. Imagens permanecem locais.</span></div><div class="flex flex-wrap items-center gap-2 text-[11px] text-gray-400"><label class="inline-flex items-center gap-2 cursor-pointer"><input type="checkbox" id="strategyRememberConnection" onchange="setStrategyRememberPreference(this.checked)" class="accent-cyan-500"><span>Manter conectado neste dispositivo</span></label><span>Opcional: o token ficará salvo neste navegador até você desativar esta opção ou desconectar.</span></div>
         <div id="strategyListPerformanceFilters"></div>
         <div id="strategySummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
         <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select><select id="strategySort" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select></div>
@@ -2735,7 +2735,7 @@
       const pane=(k,v)=>'<div class="bg-bgMain border border-borderSubtle rounded-xl p-4 space-y-2"><h3 class="font-semibold text-sm">'+k+'</h3>'+v+'</div>';
       const empty='<p class="text-xs text-gray-400">Nenhum registro cadastrado.</p>';
       const history=rows.map(t=>'<tr class="border-t border-borderSubtle">'+[t.ID,formatTradeDateTime(t['DATA /Hora']),t.Conta,t.Direcao,t.Duracao,diaryClassification(t),strategyMoney(diaryFilterNumber(t.diaryRawResult??t.Resultado))].map(v=>'<td class="p-2">'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');
-      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="strategyDetailConnectButton" onclick="syncStrategyCatalog()" class="'+strategyBtn+'">Conectar / Sincronizar estratégias</button><button type="button" id="strategyDetailDisconnectButton" onclick="disconnectStrategyCatalog()" class="hidden '+strategyBtn+'">Desconectar</button><span id="strategyDetailRemoteStatus" role="status" aria-live="polite" class="text-xs text-amber-300"></span></div>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',(images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+strategyCloudControls(s,images.length))+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
+      strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="strategyDetailConnectButton" onclick="syncStrategyCatalog()" class="'+strategyBtn+'">Conectar / Sincronizar estratégias</button><button type="button" id="strategyDetailDisconnectButton" onclick="disconnectStrategyCatalog()" class="hidden '+strategyBtn+'">Desconectar</button><span id="strategyDetailRemoteStatus" role="status" aria-live="polite" class="text-xs text-amber-300"></span></div>'+'<label class="flex flex-wrap items-center gap-2 text-[11px] text-gray-400 cursor-pointer"><input id="strategyDetailRememberConnection" type="checkbox" class="accent-cyan-500" onchange="setStrategyRememberPreference(this.checked)">Manter conectado neste dispositivo <span>(token salvo até desativar ou desconectar)</span></label>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',(images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+strategyCloudControls(s,images.length))+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
       strategyRefreshConnectionUI();
       strategyAutoLoadMissingCloudImages(s,images.length);
     }
@@ -2991,6 +2991,7 @@
     async function saveIndividualStrategy(e){e.preventDefault();if(strategyImagesPending||strategyRemoteBusy)return;const id=strategyEl('stratId').value,name=strategyEl('stratName').value.trim(),status=strategyEl('stratStatus').value,error=validateStrategyName(name,id,state.config.strategies);if(error){alert(error);return}if(!strategyStatuses.includes(status)){alert('Status inválido.');return}let groups,videos;try{groups=cleanStrategyGroups(strategyDraftGroups);videos=strategyDraftVideos.map(v=>v.trim()).filter(Boolean).map(v=>{const url=strategyVideoUrl(v);if(!url)throw Error('Informe um link válido do YouTube.');return url})}catch(e){alert(e.message);return}const old=id?state.config.strategies.find(x=>x.id===id):null,now=new Date().toISOString(),updated={...old,id:id||('strat-'+(globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2))),name,status,window:strategyEl('stratWindow').value.trim(),description:strategyEl('stratDescription').value.trim(),ruleGroups:groups,rules:groups.map(g=>g.title+': '+g.rules.join('; ')).join('\n'),images:[...strategyDraftImages],videos,createdAt:old?.createdAt||now,updatedAt:now};strategyEl('strategySaveButton').disabled=true;try{if(old&&strategyCatalogSame([old],[{...updated,createdAt:old.createdAt,updatedAt:old.updatedAt}])){try{const images=updated.images,next={...state.config,strategies:state.config.strategies.map(s=>s.id===id?{...s,images}:s)};writeVerifiedStrategyImages(next,id,images)}catch(error){alert('Não foi possível confirmar as imagens locais: '+error.message);return}closeStrategyModal();renderAll();alert('Imagens salvas e conferidas neste navegador. Nenhum dado do catálogo foi alterado.');return}if(!await persistStrategyDraft(id?state.config.strategies.map(s=>s.id===id?updated:s):[...state.config.strategies,updated]))return;closeStrategyModal();renderAll()}finally{strategyEl('strategySaveButton').disabled=false}}
     let strategyRemoteRevision=null,strategyRemoteToken='',strategyRemoteUrl='',strategyRemoteBusy=false;
     const strategyTokenStorage='wdo.strategy.token.session.v2',strategyLegacyTokenStorage='wdo.strategy.token.session.v1';
+    const strategyPersistentTokenStorage='wdo.strategy.token.device.v1',strategyRememberPreferenceStorage='wdo.strategy.remember.device.v1';
     let strategyAutoPromise=null,strategyAutoLastAttempt=null,strategyConnectionMessage='Catálogo ainda não conectado. Imagens permanecem locais.';
     // Arquivos privados no Drive: a versão 1.8 do Apps Script precisa estar implantada.
     async function strategyCloudReadImage(url,token,strategyId,imageId){
@@ -3100,25 +3101,82 @@
       return remote.map(s=>({...s,images:(map.get(s.id)?.images||[]).filter(strategyValidImage).slice(0,3)}));
     }
     function strategyTrustedUrl(url){return /^https:\/\/script\.google\.com\/(?:a\/[A-Za-z0-9.-]+\/)?macros\/s\/[A-Za-z0-9_-]+\/exec\/?$/.test(url)}
+    function strategyRememberEnabled(){
+      try{return localStorage.getItem(strategyRememberPreferenceStorage)==='1'}catch(e){return false}
+    }
+    function strategyRememberStoredToken(url){
+      if(!strategyTrustedUrl(url)||!strategyRememberEnabled())return '';
+      try{
+        const raw=localStorage.getItem(strategyPersistentTokenStorage);
+        if(!raw)return '';
+        const saved=JSON.parse(raw);
+        return saved.url===url&&typeof saved.token==='string'&&saved.token.trim()?saved.token:'';
+      }catch(e){return ''}
+    }
     function strategySessionToken(url){
       if(!strategyTrustedUrl(url))return '';
       if(strategyRemoteToken&&strategyRemoteUrl===url)return strategyRemoteToken;
       try{
         const raw=sessionStorage.getItem(strategyTokenStorage);
-        if(raw){const saved=JSON.parse(raw);return saved.url===url&&typeof saved.token==='string'?saved.token:''}
+        if(raw){const saved=JSON.parse(raw);if(saved.url===url&&typeof saved.token==='string'&&saved.token.trim())return saved.token}
         const old=sessionStorage.getItem(strategyLegacyTokenStorage);
         if(old&&url===DEFAULT_SCRIPT_URL)return old;
       }catch(e){}
-      return '';
+      return strategyRememberStoredToken(url);
+    }
+    function strategyRememberSaveToken(url,token){
+      if(!strategyTrustedUrl(url)||!token||!strategyRememberEnabled())return true;
+      try{
+        const payload=JSON.stringify({url,token});
+        localStorage.setItem(strategyPersistentTokenStorage,payload);
+        if(localStorage.getItem(strategyPersistentTokenStorage)!==payload)throw Error('A gravação do token não foi confirmada.');
+        return true;
+      }catch(e){
+        try{localStorage.removeItem(strategyPersistentTokenStorage);localStorage.removeItem(strategyRememberPreferenceStorage)}catch(err){}
+        return false;
+      }
+    }
+    function setStrategyRememberPreference(enabled){
+      if(strategyRemoteBusy){strategyRefreshConnectionUI();return}
+      if(enabled){
+        try{
+          localStorage.setItem(strategyRememberPreferenceStorage,'1');
+          if(localStorage.getItem(strategyRememberPreferenceStorage)!=='1')throw Error('Não foi possível manter a preferência.');
+        }catch(e){
+          try{localStorage.removeItem(strategyRememberPreferenceStorage)}catch(err){}
+          alert('Este navegador não permite guardar a conexão. Você continuará conectado apenas nesta sessão.');
+          strategyRefreshConnectionUI();return;
+        }
+        const url=normalizeScriptUrl(state.config.scriptUrl);
+        if(strategyConnectionConfirmed()&&!strategyRememberSaveToken(url,strategyRemoteToken)){
+          alert('Não foi possível salvar o token neste navegador. A conexão continuará ativa somente nesta sessão.');
+        }else if(!strategyConnectionConfirmed()){
+          strategyRemoteMessage('Preferência ativada. O token será guardado após a próxima conexão confirmada.');
+        }
+      }else{
+        try{
+          localStorage.removeItem(strategyPersistentTokenStorage);
+          localStorage.removeItem(strategyRememberPreferenceStorage);
+        }catch(e){alert('Não foi possível apagar a credencial persistente. Limpe os dados deste site no navegador e tente novamente.')}
+        // Não interrompe a conexão já válida na sessão.
+        strategyRemoteMessage('Conexão persistente desativada. Esta sessão permanece conectada.');
+      }
+      strategyRefreshConnectionUI();
     }
     function rememberStrategySession(url,token){
       if(!strategyTrustedUrl(url)||!token)return;
       strategyRemoteToken=token;strategyRemoteUrl=url;
       try{sessionStorage.setItem(strategyTokenStorage,JSON.stringify({url,token}));sessionStorage.removeItem(strategyLegacyTokenStorage)}catch(e){}
+      if(!strategyRememberSaveToken(url,token)){
+        alert('O token não pôde ser guardado permanentemente. A sessão continua conectada; ative a preferência novamente se desejar.');
+      }
+      strategyRefreshConnectionUI();
     }
     function forgetStrategySession(){
       strategyRemoteToken='';strategyRemoteRevision=null;strategyRemoteUrl='';
       try{sessionStorage.removeItem(strategyTokenStorage);sessionStorage.removeItem(strategyLegacyTokenStorage)}catch(e){}
+      try{localStorage.removeItem(strategyPersistentTokenStorage);localStorage.removeItem(strategyRememberPreferenceStorage)}catch(e){}
+      strategyRefreshConnectionUI();
     }
     function strategyConnectionConfirmed(){return !!(strategyRemoteRevision&&strategyRemoteToken&&strategyRemoteUrl===normalizeScriptUrl(state.config.scriptUrl))}
     function strategyRefreshConnectionUI(){
@@ -3132,6 +3190,9 @@
       }
       for(const id of ['strategyDisconnectButton','strategyDetailDisconnectButton']){
         const disconnect=strategyEl(id);if(disconnect){disconnect.disabled=strategyRemoteBusy;disconnect.classList.toggle('hidden',!hasToken)}
+      }
+      for(const id of ['strategyRememberConnection','strategyDetailRememberConnection']){
+        const option=strategyEl(id);if(option){option.checked=strategyRememberEnabled();option.disabled=strategyRemoteBusy}
       }
     }
     function strategyRemoteMessage(message){strategyConnectionMessage=message;strategyRefreshConnectionUI()}
