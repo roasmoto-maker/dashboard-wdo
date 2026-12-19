@@ -16,7 +16,7 @@
 | Estratégias: visualizador vinculado de trade | APROVADO_USUARIO | Abrir/voltar sem perder contexto; modo de leitura incorporado ao código. |
 | Estratégias: layout compacto Opção 1 | APROVADO_USUARIO | Print e confirmação após commit `5052760`. |
 | Análises: filtros, KPI, tabelas Setup e Direção | TESTADO_CODIGO | Código no commit `dae630340339b0585ae4d3431c84bdf48485e0b7`; nove testes simulados passaram. |
-| Análises: aparência e interação reais | PENDENTE_UI | Verificação no navegador real é **a próxima tarefa**. |
+| Análises: aparência e interação reais | APROVADO_USUARIO | Validação manual concluída com sucesso: contas (Todas, Conta Real WDO, Simulador B3), períodos (7/30/90 dias, todo o período, personalizado), limpar filtros, quatro KPIs e tabelas por Setup/Direção. | Verificação no navegador real é **a próxima tarefa**. |
 | Código.gs v1.8 fiel ao repositório privado | PENDENTE_BACKEND | Repositório privado existe, cópia efetiva do Apps Script pendente. |
 | Recuperação total após perda de dados/conta | PENDENTE_BACKEND | Teste de restauração em ambiente isolado ainda não realizado. |
 
