@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint_id": "WDO-2026-12-19-ANALISES-BASE",
+  "as_of": "2026-12-19",
+  "timezone": "America/Sao_Paulo",
+  "project": "Diário de Trades / Dashboard WDO",
+  "source_of_truth": {
+    "frontend_repo": "roasmoto-maker/dashboard-wdo",
+    "frontend_branch": "main",
+    "frontend_file": "index.html",
+    "verified_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
+    "backend_repo_private": "roasmoto-maker/dashboard-wdo-interno",
+    "backend_reported_version": "1.8",
+    "backend_exact_source_verified": false,
+    "sheets_schema": [
+      "Trades",
+      "Estratégias"
+    ],
+    "images_location": "Google Drive privado"
+  },
+  "status": [
+    {
+      "page": "Operações",
+      "state": "user_approved",
+      "next": "Preservar; regressão somente se afetada"
+    },
+    {
+      "page": "Estratégias",
+      "state": "user_approved",
+      "approved_on": "2026-12-19",
+      "next": "Preservar"
+    },
+    {
+      "page": "Análises",
+      "state": "frontend_implemented_but_browser_pending",
+      "last_code_commit": "dae630340339b0585ae4d3431c84bdf48485e0b7",
+      "next": "Testar 4 KPIs, Conta/Período, calendário, limpeza e tabelas por Setup/Direção"
+    },
+    {
+      "page": "Demais páginas",
+      "state": "not_fully_audited",
+      "next": "Validar por etapa"
+    }
+  ],
+  "implementation_notes": {
+    "frontend": "GitHub Pages; HTML/JS monolítico",
+    "backend": "Apps Script Web App",
+    "operations_schema_columns": 21,
+    "strategy_catalog_sheet_columns": 4,
+    "images": "imageRefs e mídia privada no Drive com cache local",
+    "remember_connection": "opt-in; token persistido no navegador até desconexão",
+    "disabled_feature": "Importar setups do diário"
+  },
+  "qa": {
+    "operations": "approved_by_user",
+    "strategies": "approved_by_user",
+    "analysis": "9_simulated_checks_passed; browser_check_pending",
+    "backend_source_mirror": "pending",
+    "backup_restore": "pending"
+  },
+  "next_action": "Abrir Dashboard WDO na aba Análises, validar UI, filtros, KPIs e duas tabelas; registrar resultado antes de ampliar a página.",
+  "security": {
+    "repo_public": true,
+    "forbid": [
+      "segredos",
+      "tokens e valores de Script Properties",
+      "trades pessoais",
+      "dados privados de conta",
+      "backups de imagens"
+    ],
+    "script_property_names_only": [
+      "WDO_STRATEGY_TOKEN",
+      "WDO_STRATEGY_IMAGE_FOLDER_ID"
+    ]
+  },
+  "handoff_document": "docs/PROTOCOLO_CONTINUIDADE.md",
+  "checkpoint_markdown": "docs/CHECKPOINT_ATUAL.md"
+}
