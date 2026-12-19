@@ -2,6 +2,12 @@
 
 Este arquivo registra **mudanças relevantes e suas verificações**. Consulte o histórico completo de commits para detalhes e faça sempre a ligação entre commit e versão implantada.
 
+## 2026-12-19 — Validação manual de Análises
+
+- Usuário aprovou no navegador filtros de Conta (Todas, Conta Real WDO, Simulador B3) e Período (7/30/90 dias, todo o período e personalizado), botão Limpar filtros, atualização dos quatro KPIs e tabelas por Setup e Direção.
+- Registrado também em `TESTES.md` e `CHECKPOINT_ATUAL.md` / `.json`.
+- Próxima etapa: Visão Geral V1 na branch `codex/`, com regressão antes da validação do usuário; sem merge ou implantação.
+
 ## 2026-12-19 — Convenção de aviso laranja para fontes do Projeto
 
 - Definida uma sinalização obrigatória **🟧 LARANJA — AÇÃO DO USUÁRIO: ATUALIZAR FONTE DO PROJETO** toda vez que for necessário atualizar o arquivo de referência anexado ao Projeto ChatGPT.
