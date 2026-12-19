@@ -522,7 +522,7 @@
         <div id="strategyListPerformanceFilters"></div>
         <div id="strategySummary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
         <div id="strategyFilters" class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input id="strategySearch" oninput="renderStrategiesGrid()" placeholder="Buscar estratégia..." class="bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><select id="strategyStatusFilter" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="">Todos os status</option><option>Ativa</option><option>Em Teste</option><option>Pausada</option><option>Arquivada</option></select><select id="strategySort" onchange="renderStrategiesGrid()" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg px-3 py-2 text-xs"><option value="name">Nome A–Z</option><option value="result">Maior resultado</option><option value="trades">Mais utilizada</option><option value="rate">Maior taxa de acerto</option></select></div>
-        <div class="flex flex-wrap items-center justify-between gap-2"><p id="strategyUnregistered" class="text-xs text-amber-300"></p><button id="strategyImportOpen" type="button" onclick="openStrategyImport()" class="px-3 py-2 rounded-lg border border-cyan-500/50 bg-bgElevated text-cyanAccent text-xs font-semibold">↓ Importar setups do diário</button></div>
+        <div class="flex flex-wrap items-center justify-between gap-2"><p id="strategyUnregistered" class="text-xs text-amber-300"></p><button id="strategyImportOpen" hidden disabled type="button" onclick="openStrategyImport()" class="px-3 py-2 rounded-lg border border-cyan-500/50 bg-bgElevated text-cyanAccent text-xs font-semibold">↓ Importar setups do diário</button></div>
         <div class="flex flex-wrap justify-between items-center gap-2"><label class="flex items-center gap-2 text-xs"><input id="strategySelectAll" type="checkbox" class="accent-cyan-500" onchange="toggleAllStrategies(this.checked)"> Selecionar todas visíveis <span id="strategySelectedCount"></span></label><div class="flex flex-wrap gap-2"><select id="strategyMassAction" class="styled-select bg-bgElevated border border-borderSubtle rounded-lg p-2 text-xs"><option value="">Ações em massa</option><option value="Ativa">Ativar</option><option value="Em Teste">Em teste</option><option value="Pausada">Pausar</option><option value="Arquivada">Arquivar</option></select><button onclick="applyStrategyMassAction()" class="px-3 py-2 rounded-lg border border-amber-500/50 text-amber-300 text-xs">Aplicar</button><button onclick="setStrategyView('cards')" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Cards</button><button onclick="setStrategyView('table')" class="px-3 py-2 rounded-lg border border-borderSubtle text-xs">Tabela</button></div></div>
         <div id="strategiesGrid"></div>
       </div><div id="strategyDetailView" class="hidden bg-bgCard border border-borderSubtle rounded-xl p-4 space-y-4"></div>
@@ -2576,6 +2576,7 @@
     function strategyAction(label,fn,id){return '<button type="button" class="'+strategyBtn+'" data-strategy-id="'+escapeHtml(id)+'" onclick="'+fn+'(this.dataset.strategyId)">'+escapeHtml(label)+'</button>'}
     function strategyStatus(s){return '<span class="text-[11px] '+(s.status==='Ativa'?'text-emeraldGain':s.status==='Em Teste'?'text-amber-300':'text-gray-400')+'">'+escapeHtml(s.status||'Ativa')+'</span>'}
     // Importa somente nomes existentes em Trades, sem alterar nenhuma operação.
+    const STRATEGY_IMPORT_ENABLED=false;
     let strategyImportCandidates=[],strategyImportSelection=new Set(),strategyImportBusy=false,strategyImportUrl='',strategyImportNeedsRefresh=false;
     function collectStrategyImportCandidates(trades,strategies){
       const exact=new Set(strategies.map(s=>String(s.name??'').trim())),known=new Set(strategies.map(s=>strategyNameKey(s.name))),byName=new Map(),variants=new Map();
@@ -2619,6 +2620,7 @@
     function strategyImportStatus(message){strategyEl('strategyImportStatus').textContent=message}
     function closeStrategyImport(){if(strategyImportBusy)return;strategyEl('strategyImportDialog').close()}
     async function openStrategyImport(){
+      if(!STRATEGY_IMPORT_ENABLED)return;
       if(strategyImportBusy||strategyImportNeedsRefresh&&strategyEl('strategyImportDialog').open)return;
       const dlg=strategyEl('strategyImportDialog');if(dlg.open)return;
       strategyImportCandidates=[];strategyImportSelection.clear();strategyImportNeedsRefresh=true;dlg.showModal();await refreshStrategyImport();
@@ -2645,6 +2647,7 @@
       return items;
     }
     async function applyStrategyImport(){
+      if(!STRATEGY_IMPORT_ENABLED)return;
       if(strategyImportBusy||strategyImportNeedsRefresh)return;
       const names=[...strategyImportSelection];if(!names.length)return;
       if(!confirm('Cadastrar '+names.length+' setup(s) como Em Teste? Nenhuma operação será alterada.'))return;
