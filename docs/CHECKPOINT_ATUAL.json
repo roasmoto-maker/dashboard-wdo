@@ -19,7 +19,7 @@
     "images_location": "Google Drive privado",
     "work_branch": "codex/analises-comparar-v1",
     "base_main_commit": "3c3553d059760f87667903d4ab6664a530d43a3d",
-    "last_functional_code_commit": "e4ebfd11636c5b5e6b67ec57d2f61cfcec448710"
+    "last_functional_code_commit": "0428d750902d4e0d2cca3430cdd63d213863549f"
   },
   "status": [
     {
@@ -35,9 +35,9 @@
     },
     {
       "page": "Análises",
-      "state": "analysis_base_user_approved; calendar_v1_and_compare_v2_implemented_local_tests_passed_user_visual_validation_pending",
-      "last_code_commit": "e4ebfd11636c5b5e6b67ec57d2f61cfcec448710",
-      "next": "Validar visualmente e funcionalmente Comparar V2 no preview local; validar Calendário V1 e preservar a Análises original."
+      "state": "compare_v2_audit_fixes_committed_retest_pending",
+      "last_code_commit": "0428d750902d4e0d2cca3430cdd63d213863549f",
+      "next": "Retestar correções da auditoria no preview local; depois fechar auditoria e preparar PR."
     },
     {
       "page": "Demais páginas",
@@ -75,9 +75,9 @@
     "backup_restore": "pending",
     "calendar_v1": "account_only_filter; ignores_global_period; Sao_Paulo_day_parts; invalid_results_excluded_from_pnl_but_counted; 12_month_layout_fixture_passed",
     "production_deployment": "not_performed",
-    "comparison_v2": "2_to_5_groups; independent_account_and_period_controls; advanced_fields; explicit_compare_snapshot; summary_and_46_metric_table; temporal_and_bar_charts; categorical_distribution; no_production_writes; full_filter_matrix_pending"
+    "comparison_v2": "audit_fixes_committed_0428d750902d4e0d2cca3430cdd63d213863549f; automated_and_browser_retests_pending"
   },
-  "next_action": "Validar Comparar V2 em preview local em desktop/mobile; sem PR, merge ou publicação.",
+  "next_action": "Retestar no preview local os cenários de timestamps ausentes/mistos, profitFactor no gráfico de barras, estabilidade das cores ao remover grupo e ausência de resultados válidos; sem PR, merge ou publicação.",
   "security": {
     "repo_public": true,
     "forbid": [
