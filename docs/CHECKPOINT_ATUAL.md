@@ -1,10 +1,11 @@
 # Checkpoint de continuidade — Dashboard WDO
 
-**Checkpoint:** WDO-2026-12-19-ANALISES-CALENDARIO-V1  
+**Checkpoint:** WDO-2026-12-19-ANALISES-COMPARAR-V2  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** Calendário V1 implementado em branch a partir de `main`; testes de sintaxe e fixtures passaram; validação visual no navegador e aceite do usuário pendentes  
+**Estado:** Comparar V2 implementada na branch `codex/analises-comparar-v1`, baseada na branch do Calendário V1; sintaxe, fixture matemática e regressão visual incremental no preview local passaram; validação completa e aceite visual do usuário pendentes  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
-**Commit funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
+**Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
+**Commit funcional de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
 **Diretório de continuidade:** [CONTINUIDADE.md](CONTINUIDADE.md)
 
 > O commit indicado registra o código no momento deste checkpoint. Commits posteriores **apenas de documentação** não representam nova versão funcional do Dashboard. Em novo chat, ler o HEAD de `main` e distinguir código, documentação e publicação no GitHub Pages.
@@ -13,7 +14,7 @@
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises existente:** filtros, quatro KPIs e tabelas por Setup/Direção foram validados manualmente pelo usuário. **Calendário V1:** implementado em `codex/analises-calendario-v1`, partindo da `main`; passou em sintaxe e fixtures, aguardando validação visual. A Visão Geral V1 permanece somente na `codex/analises-visao-geral-v1` / PR #9 e não foi incluída nem usada como base. Reutiliza os helpers compartilhados já presentes na `main`.
+- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção foram validados manualmente pelo usuário. **Calendário V1** e **Comparar V2** estão presentes nesta branch, com testes locais; validação visual integral pelo usuário pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9, não foi usada como base nem incorporada.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -33,14 +34,13 @@
 
 ## Próxima atividade EXATA
 
-**Validar visualmente o Calendário V1 em preview local da branch `codex/analises-calendario-v1`**; não usar GitHub Pages, que continua em `main`.
+**Validar visual e funcionalmente Comparar V2 no preview local da branch `codex/analises-comparar-v1`** em `http://127.0.0.1:8767/`; não usar GitHub Pages.
 
-1. Abrir preview local da branch `codex/analises-calendario-v1`; não usar GitHub Pages.
-2. Conferir os 12 meses em desktop e viewport estreito; validar ano anterior/próximo.
-3. Conferir Conta e alternar Período global para assegurar que não limita o Calendário.
-4. Testar ano vazio, positivo, negativo, somente zeros, inválidos e múltiplos trades no mesmo dia.
-5. Conferir tooltip/detalhe acessível e fuso America/Sao_Paulo.
-6. Revalidar Análises original, Operações e Estratégias sem executar gravações; registrar em `TESTES.md` e aguardar aceite antes de merge/implantação.
+1. Revisar layout desktop/mobile, filtros independentes e herança de Conta/Período por grupo.
+2. Percorrer grupos 2–5, adicionar/remover, renomear e confirmar que o sexto não é criado.
+3. Validar combinações de filtros avançados, snapshots desatualizados, tabela, grupo de referência, gráficos e distribuição.
+4. Confirmar a coerência dos casos zero, resultado inválido/vazio, dias sem trade e ausência de dados.
+5. Registrar o aceite ou os ajustes solicitados. Não criar PR, fazer merge ou implantação sem autorização posterior.
 
 ## Pendências de arquitetura e segurança
 
@@ -54,3 +54,12 @@
 Não editar o Dashboard sem buscar o conteúdo atual de `index.html` e SHA. Não reabrir Operações/Estratégias, a menos que alteração relacionada as afete. Nunca executar deleções reais nem gravar trades de teste na produção sem autorização. Corrigir dados e código com teste e readback antes de declarar sucesso.
 
 **Começar pelo checkpoint atualizado, não por suposições sobre chats antigos.**
+
+
+## Comparar V2 — estado técnico
+
+- Módulo independente em Análises, até cinco grupos com cor por grupo, filtros primários multisseleção, Conta herdada/própria, Período herdado/próprio e filtros avançados dos campos presentes na aba Trades.
+- Reutiliza `diaryFilterNumber()`, `diaryClassification()`, `tradeDateParts()`, `diaryFilterSeconds()` e `normalizeTradeDuration()`. A comparação tem agregado próprio para preservar a semântica de contagem e de resultados inválidos sem alterar Estratégias.
+- Fórmulas: operações = todos os registros filtrados; resultado válido = parse numérico incluindo zero; acerto = vencedoras/resultados válidos; lucro/prejuízo bruto = somas positivas e módulo das negativas; fator de lucro = lucro bruto/prejuízo bruto; expectativa = resultado líquido/resultados válidos; drawdown = pico a vale do acumulado dos resultados, não patrimônio.
+- Tabela por categorias; gráficos temporais e comparativos; distribuição por característica; snapshot recalculado somente por “Comparar grupos”. Alterar grupos/filtros avisa que a execução anterior está desatualizada.
+- Limitações: sem Tags na fonte, custos, capital inicial, retorno sobre capital ou integração/gravação; sequência e intervalo requerem timestamps reconhecidos. Filtros avançados e todos os estados ainda aguardam matriz completa de validação do usuário. Os prints Path Trader mencionados na especificação não vieram junto ao arquivo de texto; o visual seguiu Estratégias do Dashboard.
