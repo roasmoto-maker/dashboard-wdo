@@ -705,6 +705,7 @@
         </div>
         <div class="flex flex-wrap gap-2" role="tablist" aria-label="Seções de Análises">
           <button type="button" id="analysisPerformanceTab" role="tab" aria-selected="true" aria-controls="analysisPerformancePanel" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="setAnalysisSubview('performance')">Desempenho</button>
+          <button type="button" id="analysisCompareTab" role="tab" aria-selected="false" aria-controls="analysisComparePanel" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setAnalysisSubview('compare')">Comparar</button>
           <button type="button" id="analysisCalendarTab" role="tab" aria-selected="false" aria-controls="analysisCalendarPanel" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="setAnalysisSubview('calendar')">Calendário</button>
         </div>
         <div id="analysisPerformancePanel" role="tabpanel" aria-labelledby="analysisPerformanceTab" class="space-y-4">
@@ -745,6 +746,29 @@
             <p class="text-[11px] text-gray-500">Dias com resultado válido exibem a soma dos resultados válidos; registros inválidos permanecem na contagem de trades e são informados à parte. Registros sem data reconhecida não podem ser atribuídos ao ano.</p>
             <p id="analysisCalendarDayDetail" class="text-xs text-cyanAccent" role="status" aria-live="polite">Selecione um dia com trades para ver o resumo; os dados do dia ficam preparados para futura abertura das operações.</p>
             <div id="analysisCalendarMonths" class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4"></div>
+          </section>
+        </div>
+        <div id="analysisComparePanel" role="tabpanel" aria-labelledby="analysisCompareTab" class="hidden space-y-3">
+          <section class="rounded-xl border border-borderSubtle bg-bgMain p-3 sm:p-4 space-y-3">
+            <header class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="text-base font-semibold text-white">Comparar grupos</h3><p id="compareV2Scope" class="text-[11px] text-gray-400">Até cinco grupos independentes · Conta e período definidos por grupo</p></div><div class="flex flex-wrap gap-2"><button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="compareV2AddGroup()">+ Adicionar grupo</button><button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral" onclick="compareV2ClearFilters()">Limpar filtros</button><button type="button" class="wdo-strategy-btn wdo-strategy-btn--primary" onclick="compareV2Run()">Comparar grupos</button></div></header>
+            <p id="compareV2Dirty" class="hidden rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-200" role="status">Os filtros ou nomes foram alterados. A tabela e os gráficos exibem a última comparação executada; clique em Comparar grupos para atualizar.</p>
+            <div id="compareV2Groups" class="grid grid-cols-1 gap-3 md:grid-cols-2 2xl:grid-cols-3"></div>
+            <div id="compareV2Results" class="hidden space-y-3">
+              <div id="compareV2Summaries" class="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3"></div>
+              <section class="rounded-xl border border-borderSubtle bg-bgCard p-3">
+                <div class="mb-2 flex flex-wrap items-center justify-between gap-2"><div><h4 class="text-sm font-semibold text-white">Tabela comparativa</h4><p class="text-[10px] text-gray-500">Diferença = grupo − grupo de referência. % de acerto usa resultados válidos (inclui empates).</p></div><label class="text-xs text-gray-400">Grupo de referência <select id="compareV2Reference" class="ml-1 rounded-md border border-borderSubtle bg-bgElevated px-2 py-1 text-xs text-gray-200" onchange="compareV2RenderResults()"></select></label></div>
+                <div id="compareV2Table" class="max-h-[70vh] overflow-auto rounded-lg border border-borderSubtle"></div>
+              </section>
+              <details id="compareV2Charts" class="rounded-xl border border-borderSubtle bg-bgCard p-3">
+                <summary class="cursor-pointer text-sm font-semibold text-white">Comparação gráfica</summary>
+                <div class="mt-3 space-y-3"><div class="flex flex-wrap items-end gap-2"><label class="text-xs text-gray-400">Métrica<select id="compareV2ChartMetric" class="mt-1 block rounded-md border border-borderSubtle bg-bgElevated px-2 py-2 text-xs text-gray-200" onchange="compareV2RenderChart()"></select></label><label class="text-xs text-gray-400">Tipo de gráfico<select id="compareV2ChartType" class="mt-1 block rounded-md border border-borderSubtle bg-bgElevated px-2 py-2 text-xs text-gray-200" onchange="compareV2RenderChart()"><option value="auto">Automático</option><option value="line">Linha</option><option value="bar">Barras agrupadas/comparativas</option></select></label></div><div id="compareV2Legend" class="flex flex-wrap gap-3 text-[11px]"></div><div id="compareV2Chart" class="min-h-48 overflow-x-auto rounded-lg border border-borderSubtle bg-bgMain p-2"></div></div>
+              </details>
+              <details id="compareV2Distribution" class="rounded-xl border border-borderSubtle bg-bgCard p-3">
+                <summary class="cursor-pointer text-sm font-semibold text-white">Distribuição por característica</summary>
+                <div class="mt-3 flex flex-wrap items-end gap-2"><label class="text-xs text-gray-400">Característica<select id="compareV2DistributionField" class="mt-1 block rounded-md border border-borderSubtle bg-bgElevated px-2 py-2 text-xs text-gray-200" onchange="compareV2RenderDistribution()"></select></label><div id="compareV2DistributionTable" class="w-full overflow-x-auto"></div></div>
+              </details>
+            </div>
+            <p class="text-[10px] text-gray-500">Sem dedução de custos e sem retorno sobre capital. Resultado acumulado representa soma dos resultados, não patrimônio absoluto. Campos sem dados ou sem base matemática suficiente são exibidos como —.</p>
           </section>
         </div>
       </div>
@@ -4560,17 +4584,19 @@
     }
     let analysisCalendarYear=analysisCalendarCurrentYear();
     function setAnalysisSubview(view){
-      analysisSubview=view==='calendar'?'calendar':'performance';
-      const calendar=analysisSubview==='calendar';
+      analysisSubview=['calendar','compare'].includes(view)?view:'performance';
+      const calendar=analysisSubview==='calendar',comparing=analysisSubview==='compare';
       for(const [panelId,buttonId,active] of [
-        ['analysisPerformancePanel','analysisPerformanceTab',!calendar],
-        ['analysisCalendarPanel','analysisCalendarTab',calendar]
+        ['analysisPerformancePanel','analysisPerformanceTab',analysisSubview==='performance'],
+        ['analysisCalendarPanel','analysisCalendarTab',calendar],
+        ['analysisComparePanel','analysisCompareTab',comparing]
       ]){
         const panel=document.getElementById(panelId),button=document.getElementById(buttonId);
         if(panel)panel.classList.toggle('hidden',!active);
         if(button){button.setAttribute('aria-selected',String(active));button.classList.toggle('wdo-strategy-btn--primary',active);button.classList.toggle('wdo-strategy-btn--neutral',!active)}
       }
       if(calendar)renderAnalysisCalendar();
+      if(comparing)compareV2Init();
     }
     function changeAnalysisCalendarYear(delta){
       const step=Number(delta);
@@ -4694,6 +4720,257 @@
       analysisDateExpanded=false;
       renderAll();
     }
+
+    // Comparar V2: módulo independente, com snapshot explícito e cálculos próprios.
+    const compareV2Colors=['#22d3ee','#c084fc','#60a5fa','#fb923c','#f472b6'];
+    const compareV2Fields=[
+      {key:'Ativo',label:'Ativo',type:'multi'},{key:'Setup',label:'Setup',type:'multi'},{key:'Direcao',label:'Direção',type:'multi'},
+      {key:'Contratos',label:'Contratos',type:'number'},{key:'Pontos',label:'Pontos',type:'number'},{key:'Resultado',label:'Resultado',type:'number'},
+      {key:'DATA /Hora',label:'Data/Hora',type:'date'},{key:'Duracao',label:'Duração',type:'duration'},
+      {key:'Ganho Max.',label:'Ganho Máx.',type:'number'},{key:'Perda Max.',label:'Perda Máx.',type:'number'},
+      {key:'ID',label:'ID',type:'text'},{key:'Observações',label:'Observações',type:'textPresence'},
+      {key:'Emoção',label:'Emoção',type:'multi'},{key:'GE',label:'GE',type:'multi'},{key:'Mov Pre',label:'Mov Pré',type:'multi'},
+      {key:'Stop',label:'Stop',type:'multi'},{key:'Fluxo',label:'Fluxo',type:'multi'},
+      {key:'Link Youtube',label:'Link YouTube',type:'textPresence'},
+      {key:'Avaliação',label:'Avaliação do Trade',type:'number'},{key:'Classificação',label:'Classificação',type:'multi'}
+    ];
+    const compareV2Categories=['Ativo','Setup','Direcao','Emoção','GE','Mov Pre','Stop','Fluxo','Classificação','Avaliação'];
+    const compareV2MetricRows=[
+      ['Resultados financeiros',[['Resultado líquido','net','money'],['Lucro bruto','grossWin','money'],['Prejuízo bruto','grossLoss','money'],['Fator de lucro','profitFactor','ratio'],['Resultado médio por trade','avgTrade','money'],['Expectativa matemática','expectancy','money'],['Ganho médio','avgWin','money'],['Perda média','avgLoss','money'],['Maior ganho','best','money'],['Maior perda','worst','money'],['Payoff médio','payoff','ratio'],['Resultado médio diário','avgDay','money'],['Melhor resultado diário','bestDay','money'],['Pior resultado diário','worstDay','money']]],
+      ['Quantidade e assertividade',[['Total de operações','count','count'],['Resultados válidos','valid','count'],['Resultados inválidos','invalid','count'],['Operações vencedoras','wins','count'],['Operações perdedoras','losses','count'],['Operações empatadas','ties','count'],['Percentual de acerto','winRate','percent'],['Percentual de perdas','lossRate','percent'],['Percentual de empates','tieRate','percent'],['Dias com operações','days','count'],['Operações médias por dia','tradesPerDay','decimal']]],
+      ['Risco e consistência',[['Drawdown máximo do resultado acumulado','drawdown','money'],['Maior sequência de ganhos','maxWinStreak','count'],['Maior sequência de perdas','maxLossStreak','count'],['Média de ganhos consecutivos','avgWinStreak','decimal'],['Média de perdas consecutivas','avgLossStreak','decimal']]],
+      ['Tempo',[['Duração média por operação','avgDuration','duration'],['Duração média das vencedoras','avgWinDuration','duration'],['Duração média das perdedoras','avgLossDuration','duration'],['Tempo total no mercado','totalDuration','duration'],['Intervalo médio entre operações','avgInterval','duration']]],
+      ['Volume e exposição',[['Contratos totais','contracts','decimal'],['Média de contratos por operação','avgContracts','decimal'],['Pontos totais','points','decimal'],['Média de pontos por operação','avgPoints','decimal']]],
+      ['Gestão da operação',[['Ganho Máx. médio registrado','avgMfe','money'],['Maior Ganho Máx. registrado','maxMfe','money'],['Perda Máx. média registrada','avgMae','money'],['Maior Perda Máx. registrada','maxMae','money']]],
+      ['Qualidade',[['Avaliação média do Trade','avgRating','decimal'],['Quantidade de avaliações registradas','ratingCount','count'],['Distribuição de notas','ratingDistribution','text']]]
+    ];
+    const compareV2ChartOptions=[['net','Resultado acumulado'],['daily','Resultado diário'],['trades','Quantidade de operações por dia'],['wins','Operações vencedoras por dia'],['losses','Operações perdedoras por dia'],['winRate','Assertividade'],['expectancy','Expectativa por trade'],['avgTrade','Resultado médio'],['profitFactor','Fator de lucro'],['contracts','Contratos por dia'],['points','Pontos por dia'],['duration','Duração média por dia'],['drawdown','Drawdown acumulado']];
+    let compareV2={groups:[],snapshot:null,stale:false};
+    function compareV2DefaultGroup(i){return {name:'Grupo '+(i+1),color:compareV2Colors[i],asset:[],setup:[],direction:[],accountMode:'inherit',account:'ALL',periodMode:'inherit',start:'',end:'',filters:[]}}
+    function compareV2Init(){if(compareV2.groups.length<2)compareV2.groups=[compareV2DefaultGroup(0),compareV2DefaultGroup(1)];compareV2RenderGroups();compareV2CheckStale()}
+    function compareV2Options(key,selected){
+      const vals=[...new Set((state.trades||[]).map(t=>String(t[key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+      if(key==='Classificação')return [['GAIN','Vencedora'],['LOSS','Perdedora'],['EMPATE','Empate'],['','Inválida']].map(x=>'<option value="'+escapeHtml(x[0])+'" '+(selected.includes(x[0])?'selected':'')+'>'+x[1]+'</option>').join('');
+      return vals.map(v=>'<option value="'+escapeHtml(v)+'" '+(selected.includes(v)?'selected':'')+'>'+escapeHtml(v)+'</option>').join('')+
+        '<option value="__EMPTY__" '+(selected.includes('__EMPTY__')?'selected':'')+'>(sem preenchimento)</option>';
+    }
+    function compareV2FieldSelect(value){return compareV2Fields.map(f=>'<option value="'+escapeHtml(f.key)+'" '+(f.key===value?'selected':'')+'>'+escapeHtml(f.label)+'</option>').join('')}
+    function compareV2Input(label,value,attrs){return '<label class="min-w-0 text-[10px] text-gray-400">'+escapeHtml(label)+'<input '+attrs+' value="'+escapeHtml(value)+'" class="mt-1 block w-full min-w-0 rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200"></label>'}
+    function compareV2Multi(key,values,label,index){
+      const selectKey=key==='Ativo'?'asset':key==='Setup'?'setup':key==='Direcao'?'direction':'';
+      return '<label class="min-w-0 text-[10px] text-gray-400">'+escapeHtml(label)+'<select multiple size="3" data-cv-primary="'+selectKey+'" data-cv-group="'+index+'" class="mt-1 block w-full min-w-0 rounded-md border border-borderSubtle bg-bgElevated px-2 py-1 text-xs text-gray-200">'+compareV2Options(key,values)+'</select></label>';
+    }
+    function compareV2FilterControl(g,idx){
+      const f=g.filters[idx],schema=compareV2Fields.find(x=>x.key===f.field)||compareV2Fields[0];
+      let control='';
+      if(schema.type==='multi')control='<label class="min-w-0 text-[10px] text-gray-400">Valores<select multiple size="2" data-cv-filter-values="'+idx+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1 text-xs text-gray-200">'+compareV2Options(schema.key,f.values||[])+'</select></label>';
+      else if(schema.type==='number')control=compareV2Input('Mínimo',f.min||'','type="number" step="any" data-cv-filter-min="'+idx+'"')+compareV2Input('Máximo',f.max||'','type="number" step="any" data-cv-filter-max="'+idx+'"');
+      else if(schema.type==='date')control=compareV2Input('De',f.start||'','type="date" data-cv-filter-start="'+idx+'"')+compareV2Input('Até',f.end||'','type="date" data-cv-filter-end="'+idx+'"');
+      else if(schema.type==='duration')control=compareV2Input('Duração mín. (HH:MM:SS)',f.min||'','type="text" placeholder="00:00:00" data-cv-filter-min="'+idx+'"')+compareV2Input('Duração máx. (HH:MM:SS)',f.max||'','type="text" placeholder="00:00:00" data-cv-filter-max="'+idx+'"');
+      else if(schema.type==='textPresence')control='<label class="min-w-0 text-[10px] text-gray-400">Condição<select data-cv-filter-mode="'+idx+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200"><option value="contains" '+((f.mode||'contains')==='contains'?'selected':'')+'>Texto contém</option><option value="present" '+(f.mode==='present'?'selected':'')+'>Possui preenchimento</option><option value="empty" '+(f.mode==='empty'?'selected':'')+'>Sem preenchimento</option></select></label>'+(f.mode==='present'||f.mode==='empty'?'':'<label class="min-w-0 text-[10px] text-gray-400">Contém<input type="search" data-cv-filter-text="'+idx+'" value="'+escapeHtml(f.text||'')+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200"></label>');
+      else control=compareV2Input('Contém',f.text||'','type="search" data-cv-filter-text="'+idx+'"');
+      return '<div class="grid grid-cols-[minmax(0,1fr)_34px] gap-1 rounded-md border border-borderSubtle/70 p-2"><label class="min-w-0 text-[10px] text-gray-400">Campo<select data-cv-filter-field="'+idx+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200">'+compareV2FieldSelect(f.field)+'</select></label><button type="button" class="wdo-strategy-btn wdo-strategy-btn--danger wdo-strategy-btn--compact self-end" aria-label="Remover filtro" onclick="compareV2RemoveFilter('+g.index+','+idx+')">×</button><div class="col-span-2 grid grid-cols-2 gap-1">'+control+'</div></div>';
+    }
+    function compareV2RenderGroups(){
+      const root=document.getElementById('compareV2Groups');if(!root)return;
+      const acct=document.getElementById('filterAccount'),accounts=[...new Set(['ALL',...(state.config.accounts||[]).map(a=>a.name),...(state.trades||[]).map(t=>String(t.Conta||'')).filter(Boolean)])];
+      root.innerHTML=compareV2.groups.map((g,i)=>{
+        g.index=i;g.color=compareV2Colors[i];const acctOptions=accounts.map(a=>'<option value="'+escapeHtml(a)+'" '+(g.account===a?'selected':'')+'>'+escapeHtml(a==='ALL'?'Todas as contas':a)+'</option>').join('');
+        const primary='<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">'+compareV2Multi('Ativo',g.asset,'Ativo',i)+compareV2Multi('Setup',g.setup,'Setup',i)+compareV2Multi('Direcao',g.direction,'Direção/Lado',i)+'</div>';
+        const account='<div class="grid grid-cols-2 gap-2"><label class="text-[10px] text-gray-400">Conta<select data-cv-field="accountMode" data-cv-group="'+i+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200"><option value="inherit" '+(g.accountMode==='inherit'?'selected':'')+'>Herdar filtro global ('+escapeHtml(acct?.selectedOptions?.[0]?.textContent||'Todas')+')</option><option value="own" '+(g.accountMode==='own'?'selected':'')+'>Usar conta própria</option></select></label><label class="text-[10px] text-gray-400">Conta própria<select data-cv-field="account" data-cv-group="'+i+'" '+(g.accountMode==='own'?'':'disabled')+' class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200 disabled:opacity-50">'+acctOptions+'</select></label></div>';
+        const period='<div class="space-y-2"><label class="block text-[10px] text-gray-400">Período<select data-cv-field="periodMode" data-cv-group="'+i+'" class="mt-1 block w-full rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-xs text-gray-200"><option value="inherit" '+(g.periodMode==='inherit'?'selected':'')+'>Herdar filtro global ('+escapeHtml(document.getElementById('filterPeriod')?.selectedOptions?.[0]?.textContent||'Todo o período')+')</option><option value="custom" '+(g.periodMode==='custom'?'selected':'')+'>Período próprio</option></select></label>'+(g.periodMode==='custom'?'<div class="grid grid-cols-2 gap-2">'+compareV2Input('Data inicial',g.start,'type="date" data-cv-field="start" data-cv-group="'+i+'"')+compareV2Input('Data final',g.end,'type="date" data-cv-field="end" data-cv-group="'+i+'"')+'</div>':'')+'</div>';
+        const adv='<details class="rounded-lg border border-borderSubtle/70 p-2"><summary class="cursor-pointer text-[11px] text-gray-300">Filtros avançados ('+g.filters.length+')</summary><div class="mt-2 space-y-2">'+g.filters.map((_,fi)=>compareV2FilterControl(g,fi)).join('')+'<button type="button" class="wdo-strategy-btn wdo-strategy-btn--neutral wdo-strategy-btn--compact" onclick="compareV2AddFilter('+i+')">Adicionar filtro</button></div></details>';
+        return '<article data-cv-group-card="'+i+'" class="min-w-0 rounded-xl border border-borderSubtle bg-bgCard p-3 space-y-2" style="border-top:2px solid '+g.color+'"><header class="flex items-center gap-2"><span class="h-2.5 w-2.5 rounded-full" style="background:'+g.color+'"></span><input aria-label="Nome do grupo '+(i+1)+'" data-cv-field="name" data-cv-group="'+i+'" value="'+escapeHtml(g.name)+'" class="min-w-0 flex-1 rounded-md border border-borderSubtle bg-bgElevated px-2 py-1.5 text-sm font-semibold text-white"><button type="button" class="wdo-strategy-btn wdo-strategy-btn--danger wdo-strategy-btn--compact" '+(i<2?'disabled':'')+' onclick="compareV2RemoveGroup('+i+')" aria-label="Remover grupo">×</button></header>'+primary+account+period+adv+'</article>';
+      }).join('');
+      const scope=document.getElementById('compareV2Scope');if(scope)scope.textContent=compareV2.groups.length+' grupos configuráveis · filtros independentes · Conta e período exibidos por grupo';
+      compareV2CheckStale();
+    }
+    function compareV2AddGroup(){if(compareV2.groups.length>=5)return;const g=compareV2DefaultGroup(compareV2.groups.length),used=new Set(compareV2.groups.map(x=>x.color));g.color=compareV2Colors.find(c=>!used.has(c))||compareV2Colors[compareV2.groups.length];compareV2.groups.push(g);compareV2RenderGroups();compareV2MarkStale()}
+    function compareV2RemoveGroup(i){if(compareV2.groups.length<=2)return;compareV2.groups.splice(i,1);compareV2RenderGroups();compareV2MarkStale()}
+    function compareV2AddFilter(i){const g=compareV2.groups[i];if(!g)return;g.filters.push({field:'Emoção',values:[],min:'',max:'',start:'',end:'',text:'',presence:''});compareV2RenderGroups();compareV2MarkStale()}
+    function compareV2RemoveFilter(i,fi){const g=compareV2.groups[i];if(g){g.filters.splice(fi,1);compareV2RenderGroups();compareV2MarkStale()}}
+    function compareV2HandleGroupChange(el){
+      const card=el.closest('[data-cv-group-card]'),i=Number(el.dataset.cvGroup??card?.dataset.cvGroupCard),g=compareV2.groups[i];if(!g)return;
+      if(el.dataset.cvField){g[el.dataset.cvField]=el.value;compareV2RenderGroups();compareV2MarkStale();return}
+      if(el.dataset.cvPrimary!==undefined){g[el.dataset.cvPrimary]=Array.from(el.selectedOptions).map(o=>o.value);compareV2MarkStale();return}
+      const attr=['cvFilterField','cvFilterValues','cvFilterMin','cvFilterMax','cvFilterStart','cvFilterEnd','cvFilterText','cvFilterPresence','cvFilterMode'].find(k=>el.dataset[k]!==undefined);if(!attr)return;
+      const idx=Number(el.dataset[attr]),f=g.filters[idx];if(!f)return;
+      const key=attr==='cvFilterField'?'field':attr==='cvFilterValues'?'values':attr==='cvFilterMin'?'min':attr==='cvFilterMax'?'max':attr==='cvFilterStart'?'start':attr==='cvFilterEnd'?'end':attr==='cvFilterText'?'text':attr==='cvFilterMode'?'mode':'presence';
+      f[key]=key==='values'?Array.from(el.selectedOptions).map(o=>o.value):el.value;
+      if(key==='field'||key==='mode')compareV2RenderGroups();compareV2MarkStale();
+    }
+    function compareV2ReadGroupControls(){
+      const root=document.getElementById('compareV2Groups');if(!root)return;
+      root.querySelectorAll('[data-cv-group-card]').forEach(card=>{
+        const i=Number(card.dataset.cvGroupCard),g=compareV2.groups[i];if(!g)return;
+        card.querySelectorAll('[data-cv-field],[data-cv-primary],[data-cv-filter-field],[data-cv-filter-values],[data-cv-filter-min],[data-cv-filter-max],[data-cv-filter-start],[data-cv-filter-end],[data-cv-filter-text],[data-cv-filter-presence],[data-cv-filter-mode]').forEach(el=>{
+          if(el.dataset.cvField){g[el.dataset.cvField]=el.value;return}
+          if(el.dataset.cvPrimary!==undefined){g[el.dataset.cvPrimary]=Array.from(el.selectedOptions).map(o=>o.value);return}
+          const attr=['cvFilterField','cvFilterValues','cvFilterMin','cvFilterMax','cvFilterStart','cvFilterEnd','cvFilterText','cvFilterPresence','cvFilterMode'].find(k=>el.dataset[k]!==undefined);
+          if(!attr)return;const idx=Number(el.dataset[attr]),f=g.filters[idx];if(!f)return;
+          const key=attr==='cvFilterField'?'field':attr==='cvFilterValues'?'values':attr==='cvFilterMin'?'min':attr==='cvFilterMax'?'max':attr==='cvFilterStart'?'start':attr==='cvFilterEnd'?'end':attr==='cvFilterText'?'text':attr==='cvFilterMode'?'mode':'presence';
+          f[key]=key==='values'?Array.from(el.selectedOptions).map(o=>o.value):el.value;
+        });
+      });
+    }
+    function compareV2GroupSignature(){
+      const a=document.getElementById('filterAccount')?.value||'ALL',p=document.getElementById('filterPeriod')?.value||'ALL';
+      return JSON.stringify({groups:compareV2.groups.map(g=>({name:g.name,color:g.color,asset:g.asset,setup:g.setup,direction:g.direction,accountMode:g.accountMode,account:g.account,periodMode:g.periodMode,start:g.start,end:g.end,filters:g.filters})),globalAccount:compareV2.groups.some(g=>g.accountMode==='inherit')?a:null,globalPeriod:compareV2.groups.some(g=>g.periodMode==='inherit')?{p,start:dashboardDateRange?.start||'',end:dashboardDateRange?.end||''}:null});
+    }
+    function compareV2MarkStale(){if(compareV2.snapshot)compareV2.stale=true;compareV2CheckStale()}
+    function compareV2CheckStale(){if(compareV2.snapshot&&compareV2.snapshot.signature!==compareV2GroupSignature())compareV2.stale=true;const el=document.getElementById('compareV2Dirty');if(el)el.classList.toggle('hidden',!compareV2.stale)}
+    function compareV2RawResult(t){return diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,'diaryRawResult')?t.diaryRawResult:t.Resultado)}
+    function compareV2GlobalPeriodPass(t){
+      const period=document.getElementById('filterPeriod')?.value||'ALL',range=dashboardDateRange;
+      if(period==='CUSTOM')return dashboardTradeInRange(t['DATA /Hora'],range);
+      if(!['7','30','90'].includes(period))return true;
+      const p=tradeDateParts(t['DATA /Hora']);if(!p||!dashboardTradeDay(t['DATA /Hora']))return false;
+      const dt=new Date(String(t['DATA /Hora']).replace(' ','T'));if(Number.isNaN(dt.getTime()))return false;
+      return dt>=new Date(Date.now()-Number(period)*86400000);
+    }
+    function compareV2FieldPass(t,f){
+      const sc=compareV2Fields.find(x=>x.key===f.field);if(!sc)return true;const raw=t[f.field];
+      if(sc.type==='multi'){
+        if(!f.values?.length)return true;const v=f.field==='Classificação'?diaryClassification(t):String(raw??'').trim();
+        return f.values.includes(f.field==='Classificação'?v:(v||'__EMPTY__'));
+      }
+      if(sc.type==='number'){
+        if((f.min??'')===''&&(f.max??'')==='')return true;const n=f.field==='Resultado'?compareV2RawResult(t):diaryFilterNumber(raw);
+        return n!==null&&(f.min===''||n>=Number(f.min))&&(f.max===''||n<=Number(f.max));
+      }
+      if(sc.type==='date'){
+        if(!f.start&&!f.end)return true;const d=diaryFilterDate(t['DATA /Hora']);return !!d&&(!f.start||d>=f.start)&&(!f.end||d<=f.end);
+      }
+      if(sc.type==='duration'){
+        if(!f.min&&!f.max)return true;const n=diaryFilterSeconds(t.Duracao),lo=f.min?diaryFilterSeconds(f.min):null,hi=f.max?diaryFilterSeconds(f.max):null;
+        return n!==null&&(lo===null||n>=lo)&&(hi===null||n<=hi);
+      }
+      if(sc.type==='textPresence'){const has=String(raw??'').trim()!=='';if(f.mode==='present')return has;if(f.mode==='empty')return !has;return !String(f.text||'').trim()||String(raw??'').toLocaleLowerCase('pt-BR').includes(String(f.text).trim().toLocaleLowerCase('pt-BR'))}
+      return !String(f.text||'').trim()||String(raw??'').toLocaleLowerCase('pt-BR').includes(String(f.text).trim().toLocaleLowerCase('pt-BR'));
+    }
+    function compareV2RowsForGroup(g){
+      const globalAccount=document.getElementById('filterAccount')?.value||'ALL';
+      let rows=(state.trades||[]).filter(t=>{
+        const account=g.accountMode==='inherit'?globalAccount:g.account;
+        if(account!=='ALL'&&String(t.Conta||'')!==account)return false;
+        if(g.periodMode==='inherit'&&!compareV2GlobalPeriodPass(t))return false;
+        if(g.periodMode==='custom'){const d=diaryFilterDate(t['DATA /Hora']);if(!g.start||!g.end||!d||d<g.start||d>g.end)return false}
+        if(g.asset.length&&!g.asset.includes(String(t.Ativo??'').trim()||'__EMPTY__'))return false;
+        if(g.setup.length&&!g.setup.includes(String(t.Setup??'').trim()||'__EMPTY__'))return false;
+        if(g.direction.length&&!g.direction.includes(String(t.Direcao??'').trim()||'__EMPTY__'))return false;
+        return g.filters.every(f=>compareV2FieldPass(t,f));
+      });
+      return rows;
+    }
+    function compareV2DateKey(t){return diaryFilterDate(t['DATA /Hora'])}
+    function compareV2Seconds(v){return diaryFilterSeconds(v)}
+    function compareV2Timestamp(t){
+      const p=tradeDateParts(t['DATA /Hora']);if(!p)return null;
+      return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);
+    }
+    function compareV2Compute(rows){
+      const entries=rows.map((t,i)=>({t,i,r:compareV2RawResult(t),day:compareV2DateKey(t),time:compareV2Timestamp(t)}));
+      const valid=entries.filter(x=>x.r!==null),wins=valid.filter(x=>x.r>0),losses=valid.filter(x=>x.r<0),ties=valid.filter(x=>x.r===0),invalid=entries.length-valid.length;
+      const net=valid.reduce((a,x)=>a+x.r,0),grossWin=wins.reduce((a,x)=>a+x.r,0),grossLoss=-losses.reduce((a,x)=>a+x.r,0),daysMap=new Map();
+      for(const x of entries){if(!x.day)continue;if(!daysMap.has(x.day))daysMap.set(x.day,{count:0,valid:0,invalid:0,net:0,wins:0,losses:0,contracts:0,points:0,durations:[],rating:[],trades:[]});const d=daysMap.get(x.day);d.count++;d.trades.push(x.t);if(x.r===null){d.invalid++;continue}d.valid++;d.net+=x.r;if(x.r>0)d.wins++;if(x.r<0)d.losses++}
+      for(const x of entries){const d=x.day?daysMap.get(x.day):null;const c=diaryFilterNumber(x.t.Contratos),p=diaryFilterNumber(x.t.Pontos),dur=compareV2Seconds(x.t.Duracao),rating=diaryFilterNumber(x.t.Avaliação);if(d){if(c!==null)d.contracts+=c;if(p!==null)d.points+=p;if(dur!==null)d.durations.push(dur);if(rating!==null&&rating>=0&&rating<=5)d.rating.push(rating)}}
+      const ordered=[...entries].sort((a,b)=>(a.time===null?1:b.time===null?-1:a.time-b.time)||String(a.t.ID??'').localeCompare(String(b.t.ID??''),'pt-BR'));
+      let running=0,peak=0,drawdown=0,run=0,lastSign=0,winRuns=[],lossRuns=[];
+      for(const x of ordered){if(x.time===null||x.r===null||x.r===0){if(lastSign===1&&run)winRuns.push(run);if(lastSign===-1&&run)lossRuns.push(run);run=0;lastSign=0;continue}running+=x.r;peak=Math.max(peak,running);drawdown=Math.max(drawdown,peak-running);const sign=x.r>0?1:-1;if(sign===lastSign)run++;else{if(lastSign===1&&run)winRuns.push(run);if(lastSign===-1&&run)lossRuns.push(run);run=1;lastSign=sign}}
+      if(lastSign===1&&run)winRuns.push(run);if(lastSign===-1&&run)lossRuns.push(run);
+      for(const d of daysMap.values())if(!d.valid)d.net=null;
+      const dayVals=[...daysMap.values()].map(d=>d.net).filter(v=>v!==null),dayCount=daysMap.size,datedTradeCount=[...daysMap.values()].reduce((n,d)=>n+d.count,0),durationList=entries.map(x=>compareV2Seconds(x.t.Duracao)).filter(x=>x!==null);
+      const winsDur=entries.filter(x=>x.r>0).map(x=>compareV2Seconds(x.t.Duracao)).filter(x=>x!==null),lossDur=entries.filter(x=>x.r<0).map(x=>compareV2Seconds(x.t.Duracao)).filter(x=>x!==null);
+      const nums=key=>entries.map(x=>diaryFilterNumber(x.t[key])).filter(x=>x!==null);
+      const contracts=nums('Contratos'),points=nums('Pontos'),mfe=nums('Ganho Max.'),mae=nums('Perda Max.'),ratings=nums('Avaliação').filter(x=>x>=0&&x<=5);
+      const ts=ordered.filter(x=>x.time!==null).map(x=>x.time),intervals=ts.slice(1).map((v,i)=>(v-ts[i])/1000).filter(x=>x>=0);
+      const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null,sum=a=>a.reduce((s,v)=>s+v,0);
+      const ratingDistribution=[1,2,3,4,5].map(n=>n+':'+ratings.filter(v=>Math.round(v)===n).length).join(' · ');
+      return {rows,count:rows.length,valid:valid.length,invalid,wins:wins.length,losses:losses.length,ties:ties.length,net,grossWin,grossLoss,profitFactor:grossLoss?grossWin/grossLoss:null,avgTrade:valid.length?net/valid.length:null,expectancy:valid.length?net/valid.length:null,avgWin:wins.length?grossWin/wins.length:null,avgLoss:losses.length?losses.reduce((a,x)=>a+x.r,0)/losses.length:null,best:wins.length?Math.max(...wins.map(x=>x.r)):null,worst:losses.length?Math.min(...losses.map(x=>x.r)):null,payoff:wins.length&&losses.length?(grossWin/wins.length)/(grossLoss/losses.length):null,winRate:valid.length?wins.length/valid.length*100:null,lossRate:valid.length?losses.length/valid.length*100:null,tieRate:valid.length?ties.length/valid.length*100:null,days:dayCount,tradesPerDay:dayCount?datedTradeCount/dayCount:null,drawdown:ordered.some(x=>x.time!==null&&x.r!==null)?drawdown:null,maxWinStreak:ordered.some(x=>x.time!==null&&x.r!==null)?(winRuns.length?Math.max(...winRuns):0):null,maxLossStreak:ordered.some(x=>x.time!==null&&x.r!==null)?(lossRuns.length?Math.max(...lossRuns):0):null,avgWinStreak:winRuns.length?avg(winRuns):null,avgLossStreak:lossRuns.length?avg(lossRuns):null,avgDuration:avg(durationList),avgWinDuration:avg(winsDur),avgLossDuration:avg(lossDur),totalDuration:sum(durationList),avgInterval:avg(intervals),contracts:sum(contracts),avgContracts:avg(contracts),points:sum(points),avgPoints:avg(points),avgMfe:avg(mfe),maxMfe:mfe.length?Math.max(...mfe):null,avgMae:avg(mae),maxMae:mae.length?Math.max(...mae):null,avgRating:avg(ratings),ratingCount:ratings.length,ratingDistribution,daily:daysMap};
+    }
+    function compareV2Format(val,type){
+      if(val===null||val===undefined||!Number.isFinite(val))return '—';
+      if(type==='money')return formatBRL(val);
+      if(type==='percent')return val.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+      if(type==='duration'){const n=Math.round(Math.abs(val));return (val<0?'-':'')+[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')}
+      if(type==='count')return Math.round(val).toLocaleString('pt-BR');
+      if(type==='ratio')return val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      if(type==='decimal')return val.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      return String(val);
+    }
+    function compareV2MetricValue(key,s){
+      if(key==='avgDay'){const a=[...s.daily.values()].map(d=>d.net).filter(v=>v!==null);return a.length?a.reduce((n,v)=>n+v,0)/a.length:null}
+      if(key==='bestDay'){const a=[...s.daily.values()].map(d=>d.net).filter(v=>v!==null);return a.length?Math.max(...a):null}
+      if(key==='worstDay'){const a=[...s.daily.values()].map(d=>d.net).filter(v=>v!==null);return a.length?Math.min(...a):null}
+      return s[key]??null;
+    }
+    function compareV2SignatureAfterRun(){
+      compareV2ReadGroupControls();
+      const groups=compareV2.groups.map(g=>{const rows=compareV2RowsForGroup(g),metrics=compareV2Compute(rows);return {...g,rows,metrics}});
+      compareV2.snapshot={signature:compareV2GroupSignature(),global:{account:document.getElementById('filterAccount')?.value||'ALL',period:document.getElementById('filterPeriod')?.value||'ALL'},groups};
+      compareV2.stale=false;const root=document.getElementById('compareV2Results');if(root)root.classList.remove('hidden');compareV2RenderResults();
+    }
+    function compareV2Run(){compareV2ReadGroupControls();compareV2SignatureAfterRun()}
+    function compareV2ClearFilters(){
+      compareV2.groups=compareV2.groups.map((old,i)=>({...compareV2DefaultGroup(i),name:old.name,color:old.color}));compareV2RenderGroups();compareV2MarkStale();
+    }
+    function compareV2MetricVal(v,type){
+      if(type==='text')return String(v??'—');
+      return compareV2Format(v,type);
+    }
+    function compareV2Delta(a,b,type){
+      if(a===null||b===null||a===undefined||b===undefined||!Number.isFinite(a)||!Number.isFinite(b))return '—';
+      return compareV2Format(a-b,type==='percent'?'decimal':type);
+    }
+    function compareV2RenderResults(){
+      if(!compareV2.snapshot)return;
+      const groups=compareV2.snapshot.groups,refSel=document.getElementById('compareV2Reference');
+      if(refSel){const prev=refSel.value;refSel.innerHTML=groups.map((g,i)=>'<option value="'+i+'">'+escapeHtml(g.name)+'</option>').join('');refSel.value=groups[Number(prev)<groups.length?Number(prev):0]!==undefined?prev:'0'}
+      const ref=groups[Number(refSel?.value)||0]||groups[0],deltaGroup=groups.find(g=>g!==ref)||ref,summary=document.getElementById('compareV2Summaries');
+      if(summary)summary.innerHTML=groups.map((g,i)=>'<article class="rounded-xl border border-borderSubtle bg-bgMain p-3" style="border-left:3px solid '+g.color+'"><h4 class="mb-2 text-xs font-semibold" style="color:'+g.color+'">'+escapeHtml(g.name)+'</h4><div class="grid grid-cols-2 gap-x-3 gap-y-1 text-[10px]"><span class="text-gray-400">Operações</span><b>'+g.metrics.count+'</b><span class="text-gray-400">Válidos / inválidos</span><b>'+g.metrics.valid+' / '+g.metrics.invalid+'</b><span class="text-gray-400">Vencedoras / perdedoras / empates</span><b>'+g.metrics.wins+' / '+g.metrics.losses+' / '+g.metrics.ties+'</b><span class="text-gray-400">Resultado líquido</span><b class="'+(g.metrics.net<0?'text-roseLoss':g.metrics.net>0?'text-emeraldGain':'text-gray-200')+'">'+formatBRL(g.metrics.net)+'</b><span class="text-gray-400">Assertividade</span><b>'+compareV2Format(g.metrics.winRate,'percent')+'</b><span class="text-gray-400">Fator de lucro</span><b>'+compareV2Format(g.metrics.profitFactor,'ratio')+'</b><span class="text-gray-400">Expectativa/trade</span><b>'+compareV2Format(g.metrics.expectancy,'money')+'</b></div></article>').join('');
+      const table=document.getElementById('compareV2Table');
+      if(table){
+        let html='<table class="w-full min-w-[980px] text-left text-[11px]"><thead class="sticky top-0 z-10 bg-bgMain"><tr><th class="sticky left-0 z-20 bg-bgMain p-2">Métrica</th>'+groups.map(g=>'<th class="min-w-[125px] p-2" style="color:'+g.color+'">'+escapeHtml(g.name)+(g===ref?' · ref.':'')+'</th>').join('')+'<th class="min-w-[145px] p-2 text-cyanAccent">Dif. vs '+escapeHtml(ref.name)+'</th></tr></thead><tbody>';
+        for(const [section,items] of compareV2MetricRows){html+='<tr class="border-y border-borderSubtle bg-bgElevated"><th colspan="'+(groups.length+2)+'" class="p-2 text-xs text-gray-200">'+section+'</th></tr>';for(const [label,key,type] of items){const refVal=compareV2MetricValue(key,ref.metrics);html+='<tr class="border-b border-borderSubtle/60"><th class="sticky left-0 bg-bgCard px-2 py-1.5 font-medium text-gray-300">'+label+'</th>'+groups.map(g=>'<td class="px-2 py-1.5 tabular-nums '+(type==='money'&&compareV2MetricValue(key,g.metrics)<0?'text-roseLoss':type==='money'&&compareV2MetricValue(key,g.metrics)>0?'text-emeraldGain':'text-gray-200')+'">'+compareV2MetricVal(compareV2MetricValue(key,g.metrics),type)+'</td>').join('')+'<td class="px-2 py-1.5 tabular-nums text-cyanAccent">'+(type==='text'?'—':compareV2Delta(compareV2MetricValue(key,deltaGroup.metrics),refVal,type))+'</td></tr>'}}
+        html+='</tbody></table>';table.innerHTML=html;
+      }
+      const chartSel=document.getElementById('compareV2ChartMetric');if(chartSel){const old=chartSel.value;chartSel.innerHTML=compareV2ChartOptions.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');chartSel.value=compareV2ChartOptions.some(x=>x[0]===old)?old:'net'}
+      const dist=document.getElementById('compareV2DistributionField');if(dist){const old=dist.value;dist.innerHTML=compareV2Categories.map(k=>'<option value="'+escapeHtml(k)+'">'+escapeHtml(compareV2Fields.find(f=>f.key===k)?.label||k)+'</option>').join('');dist.value=compareV2Categories.includes(old)?old:'Setup'}
+      compareV2RenderChart();compareV2RenderDistribution();
+    }
+    function compareV2RenderChart(){
+      if(!compareV2.snapshot)return;const metric=document.getElementById('compareV2ChartMetric')?.value||'net',type=document.getElementById('compareV2ChartType')?.value||'auto',groups=compareV2.snapshot.groups,legend=document.getElementById('compareV2Legend'),chart=document.getElementById('compareV2Chart');if(!chart)return;
+      if(legend)legend.innerHTML=groups.map(g=>'<span class="inline-flex items-center gap-1"><i class="h-2 w-2 rounded-full" style="background:'+g.color+'"></i>'+escapeHtml(g.name)+'</span>').join('');
+      const temporal=['net','daily','trades','wins','losses','contracts','points','duration','drawdown'].includes(metric),isLine=temporal&&(type==='line'||type==='auto');
+      if(temporal){
+        const keys=[...new Set(groups.flatMap(g=>[...g.metrics.daily.keys()]))].sort();if(!keys.length){chart.innerHTML='<p class="p-6 text-center text-xs text-gray-500">Sem dias com trades para representar.</p>';return}
+        const series=groups.map(g=>{let cum=0,peak=0;const vals=new Map();for(const day of keys){const d=g.metrics.daily.get(day);if(!d)continue;if(['net','daily','drawdown'].includes(metric)&&d.net===null)continue;let v=metric==='daily'?d.net:metric==='trades'?d.count:metric==='wins'?d.wins:metric==='losses'?d.losses:metric==='contracts'?d.contracts:metric==='points'?d.points:metric==='duration'?(d.durations.length?d.durations.reduce((a,b)=>a+b,0)/d.durations.length:null):d.net;if(metric==='net'){cum+=v;v=cum}if(metric==='drawdown'){cum+=v;peak=Math.max(peak,cum);v=peak-cum}if(v!==null)vals.set(day,v)}return {g,vals}});
+        const all=[...series.flatMap(s=>[...s.vals.values()])],min=Math.min(0,...all),max=Math.max(1,...all),w=Math.max(640,keys.length*40),h=250,pad=34,x=i=>pad+i*(w-pad*2)/Math.max(1,keys.length-1),y=v=>h-pad-(v-min)/(max-min)*(h-pad*2);
+        if(type==='bar'){
+          const gap=(w-pad*2)/Math.max(1,keys.length),bw=Math.max(3,Math.min(18,(gap-6)/groups.length)),base=y(0);let svg='<svg viewBox="0 0 '+w+' '+h+'" class="w-full min-w-[640px]" role="img" aria-label="Barras agrupadas por dia com trades"><line x1="'+pad+'" y1="'+base+'" x2="'+(w-pad)+'" y2="'+base+'" stroke="#334155"/>';
+          keys.forEach((k,ki)=>{if(keys.length<12||ki%Math.ceil(keys.length/10)===0)svg+='<text x="'+x(ki)+'" y="'+(h-8)+'" fill="#94a3b8" font-size="9" text-anchor="middle">'+k.slice(5)+'</text>';series.forEach((ser,gi)=>{const v=ser.vals.get(k);if(v===undefined)return;const bx=x(ki)-groups.length*bw/2+gi*bw,by=v>=0?y(v):base,bh=Math.max(1,Math.abs(y(v)-base));svg+='<rect x="'+bx+'" y="'+by+'" width="'+bw+'" height="'+bh+'" fill="'+ser.g.color+'"><title>'+escapeHtml(ser.g.name)+' · '+k+' · '+compareV2Format(v,metric==='trades'||metric==='wins'||metric==='losses'?'count':metric==='duration'?'duration':metric==='daily'||metric==='net'||metric==='drawdown'?'money':'decimal')+'</title></rect>'})});
+          chart.innerHTML=svg+'</svg><p class="mt-1 text-[10px] text-gray-500">Dias sem ponto no grupo permanecem sem barra; registros inválidos não viram zero financeiro.</p>';return;
+        }
+        let svg='<svg viewBox="0 0 '+w+' '+h+'" class="w-full min-w-[640px]" role="img" aria-label="Comparação temporal por dia com trades"><line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="#334155"/>';
+        keys.forEach((k,i)=>{if(keys.length<12||i%Math.ceil(keys.length/10)===0)svg+='<text x="'+x(i)+'" y="'+(h-8)+'" fill="#94a3b8" font-size="9" text-anchor="middle">'+k.slice(5)+'</text>'});
+        for(const s of series){let d='',started=false;keys.forEach((k,i)=>{const v=s.vals.get(k);if(v===undefined){started=false;return}d+=(started?' L ':'M ')+x(i)+' '+y(v);started=true});svg+='<path d="'+d+'" fill="none" stroke="'+s.g.color+'" stroke-width="2"/>';for(const [k,v] of s.vals){const i=keys.indexOf(k);svg+='<circle cx="'+x(i)+'" cy="'+y(v)+'" r="3" fill="'+s.g.color+'"><title>'+escapeHtml(s.g.name)+' · '+k+' · '+compareV2Format(v,metric==='trades'||metric==='wins'||metric==='losses'?'count':metric==='duration'?'duration':metric==='daily'||metric==='net'||metric==='drawdown'?'money':'decimal')+'</title></circle>'}}
+        svg+='</svg>';chart.innerHTML=svg+'<p class="mt-1 text-[10px] text-gray-500">Pontos exibidos apenas em datas com trades no respectivo grupo; valores ausentes não representam zero.</p>';return;
+      }
+      const key=metric==='winRate'?'winRate':metric==='expectancy'?'expectancy':metric==='avgTrade'?'avgTrade':'count',vls=groups.map(g=>g.metrics[key]).filter(v=>v!==null),max=Math.max(1,...vls.map(Math.abs)),w=Math.max(420,groups.length*140),h=210,barW=Math.min(70,Math.floor(w/groups.length*.45));
+      let svg='<svg viewBox="0 0 '+w+' '+h+'" class="w-full" role="img" aria-label="Barras comparativas entre grupos"><line x1="20" y1="175" x2="'+(w-10)+'" y2="175" stroke="#334155"/>';
+      groups.forEach((g,i)=>{const v=g.metrics[key],height=v===null?0:Math.abs(v)/max*125,x=40+i*(w-60)/groups.length+(w-60)/groups.length/2-barW/2,y=175-height;svg+='<rect x="'+x+'" y="'+y+'" width="'+barW+'" height="'+height+'" rx="4" fill="'+g.color+'"><title>'+escapeHtml(g.name)+' · '+compareV2Format(v,metric==='winRate'?'percent':metric==='count'?'count':'money')+'</title></rect><text x="'+(x+barW/2)+'" y="195" fill="#cbd5e1" font-size="10" text-anchor="middle">'+escapeHtml(g.name.slice(0,14))+'</text><text x="'+(x+barW/2)+'" y="'+(y-5)+'" fill="#e2e8f0" font-size="9" text-anchor="middle">'+compareV2Format(v,metric==='winRate'?'percent':metric==='count'?'count':'money')+'</text>'});
+      chart.innerHTML=svg+'</svg>';
+    }
+    function compareV2RenderDistribution(){
+      if(!compareV2.snapshot)return;const field=document.getElementById('compareV2DistributionField')?.value||'Setup',root=document.getElementById('compareV2DistributionTable');if(!root)return;
+      const groups=compareV2.snapshot.groups,all=new Set();const data=groups.map(g=>{const map=new Map();for(const t of g.rows){const value=field==='Classificação'?(diaryClassification(t)||'Inválida'):String(t[field]??'').trim()||(field==='Avaliação'?'Sem avaliação':'Sem preenchimento');if(!map.has(value))map.set(value,[]);map.get(value).push(t)}for(const k of map.keys())all.add(k);return {g,map}});
+      const cats=[...all].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(!cats.length){root.innerHTML='<p class="py-3 text-xs text-gray-500">Sem dados para distribuir.</p>';return}
+      let html='<table class="mt-2 w-full min-w-[760px] text-left text-[10px]"><thead class="text-gray-400"><tr><th class="p-2">Categoria</th>'+groups.map(g=>'<th class="p-2" style="color:'+g.color+'">'+escapeHtml(g.name)+' · qtd / resultado / acerto / média</th>').join('')+'</tr></thead><tbody>';
+      for(const c of cats){html+='<tr class="border-t border-borderSubtle"><th class="p-2">'+escapeHtml(c)+'</th>'+data.map(({g,map})=>{const rows=map.get(c)||[],m=compareV2Compute(rows);return '<td class="p-2 tabular-nums">'+rows.length+' · '+formatBRL(m.net)+' · '+compareV2Format(m.winRate,'percent')+' · '+compareV2Format(m.avgTrade,'money')+'</td>'}).join('')+'</tr>'}root.innerHTML=html+'</tbody></table>';
+    }
+    document.addEventListener('change',e=>{const el=e.target;if(el.closest('#compareV2Groups'))compareV2HandleGroupChange(el)});
+    document.addEventListener('input',e=>{const el=e.target;if(!el.closest('#compareV2Groups'))return;const groupIndex=Number(el.dataset.cvGroup??el.closest('[data-cv-group-card]')?.dataset.cvGroupCard),g=compareV2.groups[groupIndex];if(g&&el.dataset.cvField==='name'){g.name=el.value;compareV2MarkStale();return}const filterKey=['cvFilterMin','cvFilterMax','cvFilterStart','cvFilterEnd','cvFilterText'].find(k=>el.dataset[k]!==undefined);if(g&&filterKey){const idx=Number(el.dataset[filterKey]),f=g.filters[idx];if(f){f[filterKey.replace('cvFilter','').toLowerCase()]=el.value;compareV2MarkStale()}}});
+
     function renderAnalysisPage(){
       const list=getFilteredTrades(),m=strategyMetrics(list),box=document.getElementById('analysisSummary');
       for(const [localId,globalId] of [['analysisAccount','filterAccount'],['analysisPeriod','filterPeriod']]){
@@ -4748,6 +5025,7 @@
       renderRows('analysisTable',groupBy('Setup'));
       renderRows('analysisDirectionTable',groupBy('Direcao'));
       renderAnalysisCalendar();
+      compareV2CheckStale();
     }
     function renderHistoryPage(){const el=document.getElementById('dailyHistory');if(!el)return;const days={};(state.trades||[]).forEach(t=>{const d=String(t['DATA /Hora']||'').slice(0,10)||'Data não informada';(days[d]??=[]).push(t)});el.innerHTML=Object.entries(days).sort((a,b)=>b[0].localeCompare(a[0])).map(([d,a])=>{const p=a.reduce((x,t)=>x+parseBRLNumber(t.Resultado),0);return '<div class="flex flex-wrap justify-between gap-2 p-3 rounded-lg bg-bgMain border border-borderSubtle"><div><strong>'+escapeHtml(d)+'</strong><div class="text-xs text-gray-400">'+a.length+' operação(ões) • '+a.filter(t=>parseBRLNumber(t.Resultado)>0).length+' positiva(s)</div></div><strong class="'+(p>=0?'text-emeraldGain':'text-roseLoss')+'">'+formatBRL(p)+'</strong></div>'}).join('')||'<p class="text-sm text-gray-500">Nenhum trade disponível.</p>'}
     function renderDocumentPage(){const el=document.getElementById('tradingDocumentEditor');if(el&&!el.dataset.loaded){el.innerHTML=localStorage.getItem('wdo_trading_document')||'<h2>Meu Plano de Trade</h2><p><strong>Objetivo do dia:</strong> </p><h3>Condições para operar</h3><ul><li>Operar somente com contexto e setup definidos.</li><li>Respeitar o limite de risco.</li></ul><h3>Regras de entrada e saída</h3><p>Descreva aqui suas regras.</p><h3>Revisão</h3><p>Registrar aprendizados após o pregão.</p>';el.dataset.loaded='1'}}
