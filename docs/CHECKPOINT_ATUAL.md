@@ -2,10 +2,11 @@
 
 **Checkpoint:** WDO-2026-12-19-ANALISES-COMPARAR-V2  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** Comparar V2 implementada na branch `codex/analises-comparar-v1`, baseada na branch do Calendário V1; sintaxe, fixture matemática e regressão visual incremental no preview local passaram; validação completa e aceite visual do usuário pendentes  
+**Estado:** Comparar V2 implementada na branch `codex/analises-comparar-v1`; auditoria identificou cinco achados e seis alterações de correção foram registradas no commit `0428d750902d4e0d2cca3430cdd63d213863549f`; reteste pós-correção pendente  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
 **Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
-**Commit funcional de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
+**Commit funcional original de Comparar V2:** `e4ebfd11636c5b5e6b67ec57d2f61cfcec448710`  
+**Commit de correções da auditoria:** `0428d750902d4e0d2cca3430cdd63d213863549f`  
 **Diretório de continuidade:** [CONTINUIDADE.md](CONTINUIDADE.md)
 
 > O commit indicado registra o código no momento deste checkpoint. Commits posteriores **apenas de documentação** não representam nova versão funcional do Dashboard. Em novo chat, ler o HEAD de `main` e distinguir código, documentação e publicação no GitHub Pages.
@@ -63,3 +64,8 @@ Não editar o Dashboard sem buscar o conteúdo atual de `index.html` e SHA. Não
 - Fórmulas: operações = todos os registros filtrados; resultado válido = parse numérico incluindo zero; acerto = vencedoras/resultados válidos; lucro/prejuízo bruto = somas positivas e módulo das negativas; fator de lucro = lucro bruto/prejuízo bruto; expectativa = resultado líquido/resultados válidos; drawdown = pico a vale do acumulado dos resultados, não patrimônio.
 - Tabela por categorias; gráficos temporais e comparativos; distribuição por característica; snapshot recalculado somente por “Comparar grupos”. Alterar grupos/filtros avisa que a execução anterior está desatualizada.
 - Limitações: sem Tags na fonte, custos, capital inicial, retorno sobre capital ou integração/gravação; sequência e intervalo requerem timestamps reconhecidos. Filtros avançados e todos os estados ainda aguardam matriz completa de validação do usuário. Os prints Path Trader mencionados na especificação não vieram junto ao arquivo de texto; o visual seguiu Estratégias do Dashboard.
+
+
+## Auditoria técnica — correções pendentes de reteste
+
+A auditoria no commit `1ec97ce6c8dc0b7325caa12346294e52dda0ad27` identificou: métricas de drawdown/sequências parciais com datas ausentes; fator de lucro mapeado/formado incorretamente no gráfico de barras; cor dependente da posição; saldo zero ambíguo sem resultado válido; documentação desatualizada. As correções de código foram registradas em `0428d750902d4e0d2cca3430cdd63d213863549f`. Retestes automatizados e no preview ainda precisam ser executados; portanto, não considerar auditoria encerrada nem abrir/aprovar PR ainda.
