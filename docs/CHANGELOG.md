@@ -2,7 +2,7 @@
 
 - A primeira execução do workflow `Verificar continuidade documental` falhou porque o `verified_code_commit` registrado no checkpoint JSON não estava repetido no Markdown.
 - Incluída no `CHECKPOINT_ATUAL.md` a referência explícita ao baseline funcional `dae630340339b0585ae4d3431c84bdf48485e0b7`, mantendo o JSON e o código sem alteração.
-- Aguardar nova execução automática do workflow no PR #10; nenhum merge ou deploy.
+- **Nova execução aprovada:** o workflow `Verificar continuidade documental` passou no PR #10 após o ajuste (run [50514844587](https://github.com/roasmoto-maker/dashboard-wdo/actions/runs/50514844587)); nenhum merge ou deploy.
 
 ## 2026-12-19 — PR #10 aberto para revisão
 
