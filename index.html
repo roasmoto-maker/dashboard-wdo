@@ -2737,6 +2737,7 @@
       const history=rows.map(t=>'<tr class="border-t border-borderSubtle">'+[t.ID,formatTradeDateTime(t['DATA /Hora']),t.Conta,t.Direcao,t.Duracao,diaryClassification(t),strategyMoney(diaryFilterNumber(t.diaryRawResult??t.Resultado))].map(v=>'<td class="p-2">'+escapeHtml(v)+'</td>').join('')+'</tr>').join('');
       strategyEl('strategyDetailView').innerHTML='<div class="flex flex-wrap justify-between gap-2"><button onclick="closeStrategyDetail()" class="'+strategyBtn+'">← Estratégias</button><div class="flex gap-2">'+strategyAction('Editar','openStrategyEditorModal',s.id)+' '+strategyAction('Duplicar','duplicateStrategy',s.id)+'</div></div><h2 class="text-xl font-bold">'+escapeHtml(s.name)+'</h2>'+strategyStatus(s)+'<p class="text-xs text-gray-400">'+escapeHtml(s.window||'Janela livre')+'</p>'+'<div class="flex flex-wrap items-center gap-2 text-xs"><button type="button" id="strategyDetailConnectButton" onclick="syncStrategyCatalog()" class="'+strategyBtn+'">Conectar / Sincronizar estratégias</button><button type="button" id="strategyDetailDisconnectButton" onclick="disconnectStrategyCatalog()" class="hidden '+strategyBtn+'">Desconectar</button><span id="strategyDetailRemoteStatus" role="status" aria-live="polite" class="text-xs text-amber-300"></span></div>'+strategyDetailFiltersHTML(rows.length)+'<div class="grid grid-cols-1 lg:grid-cols-3 gap-3">'+pane('Imagens de referência',(images.length?images.map((src,i)=>strategyImageThumbnail(src,i,'detail')).join(''):empty)+strategyCloudControls(s,images.length))+'<div class="lg:col-span-2 grid grid-cols-2 sm:grid-cols-3 gap-2">'+stats.map(([k,v])=>strategyCard(k,v)).join('')+'<div class="col-span-full">'+strategyCard('Resultado acumulado (sem dedução adicional de custos)',strategyMoney(m.result),strategyColor(m.result))+'</div></div></div>'+pane('Curva de desempenho',strategyCurveSVG(m)+'<p class="text-[11px] text-gray-400">Acerto = ganhos / trades com resultado válido. Dias positivos = dias de saldo positivo / dias válidos. Fator de lucro e payoff sem denominador: —. '+(m.valid!==m.count?'Há resultados inválidos excluídos. ':'')+(m.dated!==m.valid?'Curva e drawdown excluem datas inválidas.':'')+'</p>')+pane('Descrição','<p class="text-xs text-gray-300 whitespace-pre-wrap">'+escapeHtml(s.description||'Sem descrição.')+'</p>')+pane('Grupos de regras',groups.length?groups.map(g=>'<div class="border border-borderSubtle p-3 rounded-lg"><h4 class="text-sm font-semibold">'+escapeHtml(g.title)+'</h4><ul class="mt-2 space-y-1">'+g.rules.map(v=>'<li class="text-xs text-gray-300">○ '+escapeHtml(v)+'</li>').join('')+'</ul></div>').join(''):empty)+pane('Vídeos de referência',videos.length?videos.map(v=>'<a target="_blank" rel="noopener noreferrer" class="block text-xs text-cyanAccent break-all" href="'+escapeHtml(v)+'">'+escapeHtml(v)+'</a>').join(''):empty)+pane('Operações vinculadas ('+rows.length+')','<div class="overflow-x-auto"><table class="w-full text-xs text-left"><thead class="text-gray-400"><tr>'+['ID','Data / hora','Conta','Direção','Duração','Classificação','Resultado'].map(v=>'<th class="p-2">'+v+'</th>').join('')+'</tr></thead><tbody>'+(history||'<tr><td colspan="7" class="p-3">Nenhuma operação no filtro atual.</td></tr>')+'</tbody></table></div>');
       strategyRefreshConnectionUI();
+      strategyAutoLoadMissingCloudImages(s,images.length);
     }
     function openStrategyEditorModal(id,copy=null){
       const s=id?state.config.strategies.find(x=>x.id===id):copy;if(id&&!s)return;strategyEditorSession++;strategyImagesPending=false;strategyEl('strategySaveButton').disabled=false;
@@ -3027,7 +3028,7 @@
       try{
         const url=normalizeScriptUrl(state.config.scriptUrl),baseline=strategyCatalogPayload(state.config.strategies);
         const before=await readStrategyForMutation(url,baseline,!strategyConnectionConfirmed());
-        if(!before.imagesSupported && !strategyImagesCloudSupported)throw Error('A versão 1.8 ainda não está implantada.');
+        if(!strategyImagesCloudSupported)throw Error('A versão 1.8 ainda não está implantada.');
         let current=before;
         for(let i=0;i<images.length;i++){
           const existing=current.items.find(s=>s.id===id),oldRefs=existing?.imageRefs||[];
@@ -3071,6 +3072,13 @@
       }catch(e){strategyRemoteMessage('Falha ao recuperar imagens do Drive.');if(!automatic)alert(e.message)}
       finally{strategyCloudBusy=false}
     }
+    function strategyAutoLoadMissingCloudImages(s,localCount){
+      if(!strategyImagesCloudSupported||localCount||(s.imageRefs||[]).length===0||strategyCloudAutoAttempts.has(s.id))return;
+      const url=normalizeScriptUrl(state.config.scriptUrl);
+      if(!strategySessionToken(url))return;
+      strategyCloudAutoAttempts.add(s.id);
+      setTimeout(()=>restoreStrategyImagesFromDrive(s.id,true),0);
+    }
     function strategyCloudControls(s,localCount){
       const refs=(s.imageRefs||[]),eligible=strategyImagesCloudSupported,disable=eligible?'':' disabled title="Requer implantação do Código.gs v1.8 e conexão"';
       return '<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-borderSubtle">'+
@@ -3086,7 +3094,7 @@
       });
     }
     function strategyCatalogSame(a,b){return JSON.stringify(strategyCatalogPayload(a))===JSON.stringify(strategyCatalogPayload(b))}
-    let strategyImagesCloudSupported=false,strategyCloudBusy=false;
+    let strategyImagesCloudSupported=false,strategyCloudBusy=false,strategyCloudAutoAttempts=new Set();
     function strategyMergeLocalImages(remote,local){
       const map=new Map(local.map(s=>[s.id,s]));
       return remote.map(s=>({...s,images:(map.get(s.id)?.images||[]).filter(strategyValidImage).slice(0,3)}));
@@ -3151,7 +3159,7 @@
           if(!remote.items.length||!strategyCatalogSame(remote.items,baseline)||!strategyCatalogSame(state.config.strategies,baseline)){
             strategyRemoteRevision=null;strategyRemoteMessage('Catálogo divergente ou vazio. Sincronize manualmente para confirmar. Nenhum dado alterado.');return false;
           }
-          strategyRemoteRevision=remote.revision;strategyRemoteMessage('Catálogo reconectado automaticamente · Google Sheets · imagens locais');return true;
+          strategyRemoteRevision=remote.revision;strategyRemoteMessage('Catálogo reconectado automaticamente · Google Sheets · imagens locais');if(strategyDetailId)renderStrategyDetail();return true;
         }catch(e){
           strategyConnectionError(e);strategyRemoteMessage(e?.code==='STRATEGY_AUTH'?'Token inválido ou alterado. Conecte com o token atual.':'Reconexão indisponível. Tente Sincronizar estratégias. Cadastro local preservado.');return false;
         }finally{strategySetBusy(false)}
