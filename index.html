@@ -590,7 +590,22 @@
   </main>
 
   <!-- MODAL 1: REGISTRAR / EDITAR OPERAÇÃO WDO -->
-<div id="bulkEditModal" class="hidden fixed inset-0 z-[90] overflow-y-auto bg-black/80 backdrop-blur-sm p-4"><section class="mx-auto my-6 max-w-4xl rounded-2xl border border-amber-500/60 bg-slate-900 shadow-2xl"><header class="border-b border-amber-500/30 p-5"><div class="flex items-center gap-2 text-xl font-black tracking-wide text-amber-300">✦ EDIÇÃO EM MASSA</div><div id="bulkEditCountLabel" class="mt-1 text-sm font-semibold text-amber-100">0 operações selecionadas</div><p class="mt-2 text-xs text-slate-300">Marque somente os campos que deseja alterar. IDs e campos desmarcados serão preservados.</p></header><div id="bulkEditFields" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"></div><div id="bulkEditPreview" class="mx-5 mb-3 rounded-lg border border-amber-800/50 bg-amber-950/40 p-3 text-sm text-amber-100" aria-live="polite"></div><div id="bulkEditStatus" class="px-5 pb-3 text-sm text-amber-200" aria-live="polite"></div><footer class="flex flex-wrap justify-end gap-2 border-t border-slate-700 p-5"><button type="button" id="bulkEditCancelButton" onclick="closeBulkEditPanel()" class="rounded-lg bg-slate-700 px-4 py-2 text-white">Cancelar</button><button type="button" id="bulkEditPreviewButton" onclick="previewBulkEdit()" class="rounded-lg border border-amber-400 px-4 py-2 text-amber-200">Atualizar prévia</button><button id="bulkEditSaveButton" type="button" onclick="saveBulkEdit()" class="rounded-lg bg-amber-400 px-4 py-2 font-bold text-slate-950 hover:bg-amber-300">Aplicar alterações</button></footer></section></div><div id="quickEditBackdrop" onclick="closeQuickEditPanel()" aria-hidden="true"></div><aside id="quickEditPanel" aria-label="Ação rápida" aria-hidden="true"><div class="p-4 border-b border-borderSubtle flex items-center justify-between"><div><div class="text-base font-bold text-white">Ação Rápida</div><div id="quickEditTradeId" class="text-xs text-gray-400 mt-1"></div></div><button type="button" onclick="closeQuickEditPanel()" class="px-3 py-2 rounded-lg bg-bgElevated">✕</button></div><div class="p-4 overflow-y-auto flex-1"><div class="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 mb-4 text-xs text-cyan-100">Acompanhe a tabela enquanto confere os dados da operação.</div><div id="quickEditFields"></div><p id="quickEditStatus" class="text-xs text-amber-300 mt-4" aria-live="polite">Edite os campos e salve quando estiver pronto.</p></div><div class="p-4 border-t border-borderSubtle"><button type="button" id="quickEditFullButton" class="w-full mb-2 px-3 py-3 rounded-lg border border-cyan-500/60 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-semibold text-sm">↗ Abrir Edição Completa</button><div class="flex gap-2"><button type="button" onclick="closeQuickEditPanel()" class="flex-1 px-3 py-2 rounded-lg bg-slate-700 text-sm">Fechar</button><button type="button" id="quickEditSaveButton" class="flex-1 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">Salvar alterações</button></div></div></aside>  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs overflow-y-auto custom-scroll p-3 sm:p-6">
+<div id="bulkEditModal" class="hidden fixed inset-0 z-[90] overflow-y-auto bg-black/80 backdrop-blur-sm p-4"><section class="mx-auto my-6 max-w-4xl rounded-2xl border border-amber-500/60 bg-slate-900 shadow-2xl"><header class="border-b border-amber-500/30 p-5"><div class="flex items-center gap-2 text-xl font-black tracking-wide text-amber-300">✦ EDIÇÃO EM MASSA</div><div id="bulkEditCountLabel" class="mt-1 text-sm font-semibold text-amber-100">0 operações selecionadas</div><p class="mt-2 text-xs text-slate-300">Marque somente os campos que deseja alterar. IDs e campos desmarcados serão preservados.</p></header><div id="bulkEditFields" class="grid grid-cols-1 gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"></div><div id="bulkEditPreview" class="mx-5 mb-3 rounded-lg border border-amber-800/50 bg-amber-950/40 p-3 text-sm text-amber-100" aria-live="polite"></div><div id="bulkEditStatus" class="px-5 pb-3 text-sm text-amber-200" aria-live="polite"></div><footer class="flex flex-wrap justify-end gap-2 border-t border-slate-700 p-5"><button type="button" id="bulkEditCancelButton" onclick="closeBulkEditPanel()" class="rounded-lg bg-slate-700 px-4 py-2 text-white">Cancelar</button><button type="button" id="bulkEditPreviewButton" onclick="previewBulkEdit()" class="rounded-lg border border-amber-400 px-4 py-2 text-amber-200">Atualizar prévia</button><button id="bulkEditSaveButton" type="button" onclick="saveBulkEdit()" class="rounded-lg bg-amber-400 px-4 py-2 font-bold text-slate-950 hover:bg-amber-300">Aplicar alterações</button></footer></section></div><div id="quickEditBackdrop" onclick="closeQuickEditPanel()" aria-hidden="true"></div><aside id="quickEditPanel" aria-label="Ação rápida" aria-hidden="true"><div class="p-4 border-b border-borderSubtle flex items-center justify-between"><div><div class="text-base font-bold text-white">Ação Rápida</div><div id="quickEditTradeId" class="text-xs text-gray-400 mt-1"></div></div><button type="button" onclick="closeQuickEditPanel()" class="px-3 py-2 rounded-lg bg-bgElevated">✕</button></div><div class="p-4 overflow-y-auto flex-1"><div class="rounded-lg border border-cyan-800/60 bg-cyan-950/20 p-3 mb-4 text-xs text-cyan-100">Acompanhe a tabela enquanto confere os dados da operação.</div><div id="quickEditFields"></div><p id="quickEditStatus" class="text-xs text-amber-300 mt-4" aria-live="polite">Edite os campos e salve quando estiver pronto.</p></div><div class="p-4 border-t border-borderSubtle"><button type="button" id="quickEditFullButton" class="w-full mb-2 px-3 py-3 rounded-lg border border-cyan-500/60 bg-cyan-950 hover:bg-cyan-900 text-cyan-200 font-semibold text-sm">↗ Abrir Edição Completa</button><div class="flex gap-2"><button type="button" onclick="closeQuickEditPanel()" class="flex-1 px-3 py-2 rounded-lg bg-slate-700 text-sm">Fechar</button><button type="button" id="quickEditSaveButton" class="flex-1 px-3 py-2 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">Salvar alterações</button></div></div></aside>  <!-- Leitura de trade: modal independente, sem campos editáveis nem ações de gravação. -->
+  <dialog id="tradeReadOnlyDialog" aria-labelledby="tradeReadOnlyTitle" aria-describedby="tradeReadOnlySubtitle" class="bg-bgCard text-gray-100 border border-borderSubtle rounded-2xl shadow-2xl [color-scheme:dark]" style="width:min(94vw,860px);max-height:90vh;margin:auto;padding:0;overflow:auto">
+    <div class="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-borderSubtle bg-bgCard px-4 sm:px-6 py-4">
+      <div>
+        <h2 id="tradeReadOnlyTitle" class="text-lg font-bold">Visualizar operação</h2>
+        <p id="tradeReadOnlySubtitle" class="text-xs text-cyanAccent mt-1">Somente leitura · nenhuma alteração será realizada.</p>
+      </div>
+      <button type="button" id="tradeReadOnlyClose" onclick="closeTradeReadOnly()" aria-label="Fechar visualização" class="shrink-0 rounded-lg px-3 py-1.5 border border-borderSubtle bg-bgElevated text-gray-200 hover:text-white">✕</button>
+    </div>
+    <div id="tradeReadOnlyContent" class="p-4 sm:p-6 space-y-4"></div>
+    <footer class="sticky bottom-0 flex justify-end border-t border-borderSubtle bg-bgCard p-3 sm:p-4">
+      <button type="button" onclick="closeTradeReadOnly()" class="px-4 py-2 rounded-lg border border-borderSubtle bg-bgElevated hover:bg-slate-700 text-white text-sm">Fechar</button>
+    </footer>
+  </dialog>
+  <style>#tradeReadOnlyDialog::backdrop{background:rgba(0,0,0,.78)}</style>
+  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-xs overflow-y-auto custom-scroll p-3 sm:p-6">
     <div class="max-w-4xl mx-auto bg-bgCard border border-borderSubtle rounded-2xl shadow-2xl overflow-hidden my-4">
       <div class="flex items-center justify-between px-5 py-4 bg-bgElevated/80 border-b border-borderSubtle">
         <div>
@@ -2529,6 +2544,7 @@
             <td data-diary-col="18" class="py-2 px-2.5">${t['Link Youtube'] ? `<a href="${escapeHtml(t['Link Youtube'])}" target="_blank" class="text-cyanAccent underline">Vídeo</a>` : '-'}${diaryInlineMarker(18)}</td>
             <td data-diary-col="19" class="py-2 px-2.5 text-amber-400 whitespace-nowrap">${'★'.repeat(Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}<span class="text-gray-500">${'☆'.repeat(5 - Math.max(0, Math.min(5, Number(t['Avaliação']) || 0)))}</span> <span class="text-xs text-gray-400">${Number(t['Avaliação']) || 0}/5</span>${diaryInlineMarker(19)}</td>
             <td class="py-2 px-2.5 text-right sticky right-0 bg-bgCard space-x-1 whitespace-nowrap">
+              <button type="button" data-trade-id="${escapeHtml(t.ID)}" onclick="openTradeReadOnly(this.dataset.tradeId)" title="Visualizar operação sem editar" aria-label="Visualizar operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">◉ Visualizar</button>
               <button type="button" onclick="openTradeModal('${escapeHtml(t.ID)}')" title="Editar operação" aria-label="Editar operação ${escapeHtml(t.ID)}" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">✎ Editar</button>
               <button type="button" onclick="duplicateTradeById('${escapeHtml(t.ID)}')" aria-label="Duplicar operação ${escapeHtml(t.ID)}" title="Criar uma cópia desta operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-gray-700 text-cyanAccent text-xs">⧉ Duplicar</button>
               <button type="button" onclick="deleteTradeById('${escapeHtml(t.ID)}')" aria-label="Excluir operação ${escapeHtml(t.ID)}" title="Excluir operação" class="px-2 py-1 rounded-md bg-bgElevated hover:bg-rose-950 text-rose-400 text-xs">✕</button>
@@ -2730,24 +2746,33 @@
     }
 
     // Acesso direto às operações vinculadas sem sair da estratégia nem perder os filtros.
-    function openStrategyLinkedTrade(tradeId){
+    function strategyLinkedTradeAvailable(tradeId){
       const strategy=state.config.strategies.find(s=>s.id===strategyDetailId);
       const trade=state.trades.find(t=>String(t.ID)===String(tradeId));
       if(!strategy||!trade||String(trade.Setup??'').trim()!==String(strategy.name).trim()||
          !getFilteredTrades().some(t=>String(t.ID)===String(tradeId))){
         alert('A operação não está disponível nesta estratégia ou no filtro atual. Sincronize o diário e tente novamente.');
         renderAll();
-        return false;
+        return null;
       }
+      return trade;
+    }
+    function openStrategyLinkedTrade(tradeId){
+      const trade=strategyLinkedTradeAvailable(tradeId);
+      if(!trade)return false;
       openTradeModal(trade.ID);
       return true;
+    }
+    function previewStrategyLinkedTrade(tradeId){
+      const trade=strategyLinkedTradeAvailable(tradeId);
+      return !!trade&&openTradeReadOnly(trade.ID);
     }
     function strategyLinkedTradeRows(rows){
       return rows.map(t=>{
         const id=escapeHtml(String(t.ID??''));
         const field=v=>'<td class="p-2">'+escapeHtml(v??'')+'</td>';
         const open='<button type="button" data-trade-id="'+id+'" onclick="openStrategyLinkedTrade(this.dataset.tradeId)" class="text-cyanAccent hover:underline focus-visible:underline focus:outline-none" aria-label="Abrir operação '+id+'" title="Abrir operação no editor">'+id+'</button>';
-        const action='<button type="button" data-trade-id="'+id+'" onclick="openStrategyLinkedTrade(this.dataset.tradeId)" class="'+strategyBtn+'" aria-label="Abrir operação '+id+'">Abrir</button>';
+        const action='<div class="flex flex-wrap gap-1"><button type="button" data-trade-id="'+id+'" onclick="previewStrategyLinkedTrade(this.dataset.tradeId)" class="'+strategyBtn+'" aria-label="Visualizar operação '+id+'" title="Visualizar sem editar">Visualizar</button><button type="button" data-trade-id="'+id+'" onclick="openStrategyLinkedTrade(this.dataset.tradeId)" class="'+strategyBtn+'" aria-label="Abrir operação '+id+'" title="Abrir no editor">Abrir</button></div>';
         return '<tr class="border-t border-borderSubtle hover:bg-bgElevated/40">'+
           '<td class="p-2">'+open+'</td>'+
           field(formatTradeDateTime(t['DATA /Hora']))+field(t.Conta)+field(t.Direcao)+
@@ -3735,6 +3760,78 @@
     function openQuickEditPanel(tradeId){const trade=state.trades.find(t=>String(t.ID)===String(tradeId));if(!trade)return;const fields=[["Ativo","Ativo"],["Conta","Conta"],["Direção","Direcao"],["Setup","Setup"],["Emoção","Emoção"],["GE","GE"],["Mov Pré","Mov Pre"],["Stop","Stop"],["Fluxo","Fluxo"],["Link YouTube","Link Youtube"],["Avaliação do Trade","Avaliação"],["Observações","Observações"]];document.getElementById("quickEditTradeId").textContent="Operação "+trade.ID;document.getElementById("quickEditFields").innerHTML=fields.map(function(pair,index){var label=pair[0],key=pair[1],value=trade[key]??"";if(key==="Observações")return "<label>"+label+"<textarea data-quick-key=\""+key+"\">"+escapeHtml(value)+"</textarea></label>";return "<label>"+label+"<input data-quick-key=\""+key+"\" type=\""+(key==="Avaliação"?"number":"text")+"\" value=\""+escapeHtml(value)+"\" /></label>"}).join("");document.getElementById("quickEditSaveButton").disabled=false;document.getElementById("quickEditSaveButton").onclick=function(){saveQuickEditPanel(trade.ID,trade)};document.getElementById("quickEditFullButton").onclick=function(){closeQuickEditPanel();openTradeModal(trade.ID)};document.getElementById("quickEditBackdrop").classList.add("open");document.getElementById("quickEditPanel").classList.add("open");document.getElementById("quickEditPanel").setAttribute("aria-hidden","false")}
     async function saveQuickEditPanel(tradeId,originalTrade){const button=document.getElementById("quickEditSaveButton"),status=document.getElementById("quickEditStatus");if(button.disabled)return;const updated={...originalTrade};document.querySelectorAll("#quickEditFields [data-quick-key]").forEach(el=>{updated[el.dataset.quickKey]=el.value});const url=normalizeScriptUrl(state.config.scriptUrl);if(!url){status.textContent="Configure a URL válida do Apps Script.";return}button.disabled=true;button.textContent="Salvando...";status.textContent="Enviando e verificando no Google Sheets...";try{await fetch(url,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"update",...updated})});let confirmed=false;for(let attempt=0;attempt<6;attempt++){await new Promise(resolve=>setTimeout(resolve,700));const verifyUrl=new URL(url);verifyUrl.searchParams.set("_quick_verify",String(Date.now()));const response=await fetch(verifyUrl.toString(),{method:"GET",cache:"no-store"});const json=await response.json();if(response.ok&&json?.status==="success"&&Array.isArray(json.data)){const row=json.data.find(item=>String(item.ID)===String(tradeId));if(row&&Object.keys(updated).every(key=>String(row[key]??"")===String(updated[key]??""))){confirmed=true;break}}}if(!confirmed)throw new Error("O Google Sheets não confirmou a atualização.");state.trades=state.trades.map(t=>String(t.ID)===String(tradeId)?updated:t);saveTradesLocal();setSyncBadge("Ação rápida salva no Sheets","ok");status.textContent="Alteração confirmada no Google Sheets.";button.textContent="Salvo";renderAll()}catch(error){console.warn("Falha ao salvar ação rápida",error);status.textContent="Não foi possível confirmar. Confira a planilha antes de tentar novamente.";button.disabled=false;button.textContent="Tentar novamente";setSyncBadge("Ação rápida não confirmada","warn")}}
     function closeQuickEditPanel(){document.getElementById("quickEditBackdrop").classList.remove("open");document.getElementById("quickEditPanel").classList.remove("open");document.getElementById("quickEditPanel").setAttribute("aria-hidden","true")}
+    // Visualização comum às páginas Operações e Estratégias, sem acesso a gravação.
+    let tradeReadOnlyReturnFocus=null;
+    function tradeReadOnlyField(label,value){
+      const val=(value===undefined||value===null||String(value).trim()==='')?'—':String(value);
+      return '<div class="rounded-lg bg-bgMain border border-borderSubtle p-3 min-w-0">'+
+        '<dt class="text-[11px] text-gray-400 mb-1">'+escapeHtml(label)+'</dt>'+
+        '<dd class="text-sm text-gray-100 font-semibold break-words whitespace-pre-wrap">'+escapeHtml(val)+'</dd></div>';
+    }
+    function tradeReadOnlySection(title,fields){
+      return '<section class="space-y-2"><h3 class="text-sm font-semibold text-gray-200">'+escapeHtml(title)+'</h3>'+
+        '<dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">'+fields.map(([label,value])=>tradeReadOnlyField(label,value)).join('')+'</dl></section>';
+    }
+    function tradeReadOnlyContentHTML(t){
+      const net=diaryFilterNumber(Object.prototype.hasOwnProperty.call(t,'diaryRawResult')?t.diaryRawResult:t.Resultado);
+      const money=v=>{
+        const num=diaryFilterNumber(v);
+        return num===null?'—':formatBRL(num);
+      };
+      const classification=diaryClassification(t)||'—';
+      const rating=diaryFilterNumber(t['Avaliação']??t['Avaliação do Trade']??t.Avaliacao);
+      const youtube=strategyVideoUrl(t['Link Youtube']||'');
+      const notes=String(t['Observações']??'').trim();
+      return '<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-bgMain border border-borderSubtle p-4">'+
+        '<div class="min-w-0"><div class="text-xs text-gray-400">Operação</div><div class="font-bold text-lg text-white break-all">'+escapeHtml(t.ID)+'</div><div class="mt-1 text-xs text-gray-400">'+escapeHtml(formatTradeDateTime(t['DATA /Hora']))+'</div></div>'+
+        '<div class="text-right"><div class="text-xs text-gray-400">Resultado · '+escapeHtml(classification)+'</div><strong class="text-xl '+(net!==null&&net<0?'text-roseLoss':'text-emeraldGain')+'">'+escapeHtml(net===null?'—':formatBRL(net))+'</strong></div></div>'+
+        tradeReadOnlySection('Dados da operação',[
+          ['Ativo',t.Ativo],['Conta',t.Conta],['Direção',t.Direcao],['Contratos',t.Contratos],['Pontos',t.Pontos],['Setup',t.Setup],['Duração',normalizeTradeDuration(t.Duracao)??t.Duracao]
+        ])+
+        tradeReadOnlySection('Resultados e execução',[
+          ['Resultado',net===null?'—':formatBRL(net)],['Ganho máximo',money(t['Ganho Max.'])],['Perda máxima',money(t['Perda Max.'])],['Classificação',classification],['Avaliação do trade',rating===null?'—':rating+' / 5']
+        ])+
+        tradeReadOnlySection('Contexto e comportamento',[
+          ['Emoção',t['Emoção']],['GE',t.GE],['Movimento prévio',t['Mov Pre']],['Stop',t.Stop],['Fluxo',t.Fluxo]
+        ])+
+        '<section class="space-y-2"><h3 class="text-sm font-semibold">Observações</h3><div class="rounded-lg bg-bgMain border border-borderSubtle p-3 text-sm text-gray-200 whitespace-pre-wrap break-words">'+escapeHtml(notes||'Nenhuma observação registrada.')+'</div></section>'+
+        '<section class="space-y-2"><h3 class="text-sm font-semibold">Vídeo de referência</h3>'+
+        (youtube?'<a class="text-xs text-cyanAccent hover:underline break-all" href="'+escapeHtml(youtube)+'" target="_blank" rel="noopener noreferrer">'+escapeHtml(youtube)+'</a>':
+          '<p class="text-xs text-gray-400">'+(t['Link Youtube']?'Link inválido ou não reconhecido.':'Nenhum vídeo cadastrado.')+'</p>')+
+        '</section>';
+    }
+    function openTradeReadOnly(tradeId){
+      const trade=state.trades.find(t=>String(t.ID)===String(tradeId));
+      if(!trade){alert('Operação não encontrada. Sincronize o diário e tente novamente.');return false}
+      const dialog=document.getElementById('tradeReadOnlyDialog');
+      if(!dialog||typeof dialog.showModal!=='function'){alert('Este navegador não oferece a janela de visualização. Atualize o navegador.');return false}
+      if(dialog.open)dialog.close();
+      document.getElementById('tradeReadOnlyTitle').textContent='Visualizar operação · '+trade.ID;
+      document.getElementById('tradeReadOnlyContent').innerHTML=tradeReadOnlyContentHTML(trade);
+      tradeReadOnlyReturnFocus=document.activeElement;
+      dialog.showModal();
+      document.getElementById('tradeReadOnlyClose').focus();
+      return true;
+    }
+    function closeTradeReadOnly(){
+      const dialog=document.getElementById('tradeReadOnlyDialog');
+      if(dialog?.open)dialog.close();
+    }
+    function initTradeReadOnly(){
+      const dialog=document.getElementById('tradeReadOnlyDialog');
+      if(!dialog||dialog.dataset.initialized)return;
+      dialog.dataset.initialized='1';
+      dialog.addEventListener('close',()=>{
+        if(tradeReadOnlyReturnFocus?.isConnected)tradeReadOnlyReturnFocus.focus({preventScroll:true});
+        tradeReadOnlyReturnFocus=null;
+      });
+      dialog.addEventListener('click',e=>{
+        if(e.target===dialog){
+          const r=dialog.getBoundingClientRect();
+          if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
+        }
+      });
+    }
     function openTradeModal(tradeId = null) {
       populateSelectOptions();
       populateCurrencyPresets();
@@ -4514,6 +4611,7 @@
     }
 
     function initApp() {
+      initTradeReadOnly();
       renderAll();
       syncFromSheets(false);
       autoConnectStrategyCatalog();
