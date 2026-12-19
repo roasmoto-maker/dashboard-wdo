@@ -9,8 +9,9 @@
 - [x] Estrutura de documentação, handoff e procedimentos de implantação e recuperação criada.
 - [x] Análises base: filtros globais, quatro KPIs e tabelas Setup/Direção validados manualmente pelo usuário.
 - [x] Calendário V1 validado pelo usuário no preview: visão anual, navegação e detalhe diário.
-- [x] Comparar V2 validado pelo usuário: seletores, períodos, independência dos grupos, até cinco grupos, cinco resoluções responsivas, regressão das páginas e quatro retestes corretivos.
-- [ ] Revisão detalhada, linha a linha, das métricas da tabela e das variantes gráficas antes do merge.
+- [x] Comparar V2: seletores, períodos, independência dos grupos, até cinco grupos, cinco resoluções responsivas, regressão e quatro retestes corretivos aprovados pelo usuário antes da auditoria adicional.
+- [x] Auditoria estática detalhada do Comparar V2: 45 métricas únicas, 12 opções de gráficos e 10 campos de distribuição; correções de cálculo e visualização aplicadas na branch do PR #10.
+- [ ] Reteste visual no preview atualizado das correções adicionais antes do merge.
 
 ## Agora — Análises
 
@@ -21,7 +22,8 @@
 - [x] Validar responsividade em 1440×900, 1024×768, 768×1024, 390×844 e 360×800.
 - [x] Regressão manual aprovada pelo usuário: Operações, Estratégias, Desempenho, Calendário, Comparar, Contas e navegação.
 - [x] Retestar os quatro achados corretivos da auditoria técnica.
-- [ ] **P0 antes do merge:** concluir auditoria detalhada de todas as linhas da tabela comparativa e de todas as variantes dos gráficos.
+- [x] **P0 — código:** revisão estática das 45 métricas, 12 opções de gráficos e 10 campos de distribuição; correções aplicadas e fixtures isoladas aprovadas.
+- [ ] **P0 — interface:** retestar no preview as correções de métricas sem amostra, notas 0, diferenças por grupo, barras negativas, drawdown por operação, operações sem data e estados de filtros. Aguardar confirmação do usuário antes de considerar o PR pronto para merge.
 - [ ] **P2:** avaliar integração futura para abrir operações do dia no Calendário.
 - [ ] A Visão Geral V1 permanece separada no PR #9 e fora desta branch.
 
