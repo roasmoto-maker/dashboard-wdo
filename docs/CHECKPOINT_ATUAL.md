@@ -2,7 +2,7 @@
 
 **Checkpoint:** WDO-2026-12-19-ANALISES-COMPARAR-V2  
 **Data de referência:** 2026-12-19 (America/Sao_Paulo)  
-**Estado:** Calendário V1 aprovado pelo usuário no preview. Comparar V2: fluxos anteriores aprovados; auditoria estática detalhada concluída e correções adicionais nos commits c28e5c1, f2bf7e9, b922411 e 3ead8f4; reteste visual pós-correções pendente. PR #10 aberto; sem merge ou publicação.  
+**Estado:** Calendário V1 funcionalmente encerrado e aprovado pelo usuário após bateria visual completa no preview (12 meses, popup diário, filtros, limpeza, navegação anual, ano vazio, bissexto e separação por Conta). Comparar V2: auditoria estática detalhada concluída; reteste visual pós-correções adicionais permanece pendente. PR #10 aberto; sem merge ou publicação.  
 **Base de `main` conferida:** `3c3553d059760f87667903d4ab6664a530d43a3d`  
 **Baseline funcional previamente auditado em `main`:** [`dae630340339b0585ae4d3431c84bdf48485e0b7`](https://github.com/roasmoto-maker/dashboard-wdo/commit/dae630340339b0585ae4d3431c84bdf48485e0b7)  
 **Base funcional do Calendário V1:** `e208703de505a1ea7b9ed8463bfb90c89436ba6f`  
@@ -17,7 +17,7 @@
 
 - **Operações:** concluída anteriormente e aprovada pelo usuário; preservar importação CSV, edição, edição em massa, proteção de registros e integração com Sheets.
 - **Estratégias:** **concluída / auditoria aprovada pelo usuário em 2026-12-19**. Interface compacta escolhida (Opção 1) aprovada; filtros de Conta/Período/Status/Busca/Ordenação, calendário, Cards/Tabela, indicadores, ações, operações vinculadas, imagens anotadas e salvamento/recuperação no Drive funcionaram nos testes reportados.
-- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção aprovados. **Calendário V1:** usuário aprovou 12 meses, navegação anual e popup de detalhe diário. **Comparar V2:** fluxos, grupos, responsividade, regressão e quatro retestes anteriores foram aprovados pelo usuário. A revisão estática posterior cobriu 45 métricas, 12 opções de gráficos e 10 campos de distribuição; correções adicionais estão nos commits c28e5c1, f2bf7e9, b922411 e 3ead8f4. O reteste visual dessas correções ainda está pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9.
+- **Análises:** filtros globais, quatro KPIs e tabelas Setup/Direção aprovados. **Calendário V1:** encerrado funcionalmente e aprovado após validação de popup diário, 12 meses, períodos, Conta, Limpar filtros, navegação anual, ano sem operações e ano bissexto. **Comparar V2:** fluxos, grupos, responsividade, regressão e quatro retestes anteriores foram aprovados pelo usuário. A revisão estática posterior cobriu 45 métricas, 12 opções de gráficos e 10 campos de distribuição; correções adicionais estão nos commits c28e5c1, f2bf7e9, b922411 e 3ead8f4. O reteste visual dessas correções ainda está pendente. A Visão Geral V1 permanece separada na `codex/analises-visao-geral-v1` / PR #9.
 - **Outras páginas:** presentes no `index.html`, mas sem encerramento formal nesta fase. Não extrapolar a aprovação de Estratégias.
 
 ## Arquitetura realmente utilizada
@@ -32,12 +32,12 @@
 ## Evidências e cuidado com status
 
 **Aprovado pelo usuário:** Operações; Estratégias, incluindo visual compacto e 4 testes finais dos filtros/indicadores; recuperação da imagem no Drive em janela anônima; persistência de ações no catálogo.  
-**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção; Calendário V1 com visão anual e popup diário; fluxos anteriores do Comparar V2, grupos, responsividade, regressão e quatro retestes corretivos. **TESTADO_CODIGO após os commits c28e5c1, f2bf7e9, b922411 e 3ead8f4:** auditoria estática detalhada e fixtures matemáticas/gráficas. **Pendente:** reteste visual das correções novas no preview.  
+**Aprovado pelo usuário:** Análises existente, filtros e tabelas de Setup/Direção; Calendário V1 completo (visão anual, popup, limpeza, navegação, ano vazio, bissexto e Conta); fluxos anteriores do Comparar V2, grupos, responsividade, regressão e quatro retestes corretivos. **TESTADO_CODIGO após os commits c28e5c1, f2bf7e9, b922411 e 3ead8f4:** auditoria estática detalhada e fixtures matemáticas/gráficas. **Pendente:** reteste visual das correções novas do Comparar V2 no preview.  
 **Ainda não verificado:** publicação visível da nova Análises em todos os navegadores; integração do `Código.gs` real com um repositório privado; procedimento completo de restauração de backup; atualização automática garantida dos checkpoints.
 
 ## Próxima atividade EXATA
 
-**Próxima atividade:** o CI do HEAD 5cb50cdc0dba5cf2b1505d1106490bebf9e83a5a passou na execução 50518165213. Retestar no preview as correções de métricas e gráficos descritas em TESTES.md; depois conferir novamente os seis arquivos, comentários e conflitos. Não fazer merge, publicar ou implantar sem autorização explícita separada.
+**Próxima atividade:** Calendário V1 encerrado funcionalmente. Retestar no preview as correções adicionais do Comparar V2 descritas em TESTES.md; depois conferir novamente os seis arquivos, checks, comentários e conflitos do PR #10. Não fazer merge, publicar ou implantar sem autorização explícita separada.
 
 ## Pendências de arquitetura e segurança
 
