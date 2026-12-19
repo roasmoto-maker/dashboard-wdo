@@ -30,6 +30,10 @@
 
 O repositório `dashboard-wdo` é **público**. Publicar somente documentação sem segredos nem dados financeiros pessoais. Nunca colocar no Git, no checkpoint, no Google Doc de continuidade ou em mensagens valores de Script Properties, cookies, tokens, IDs privados desnecessários, senhas, dados da aba Trades ou backups das imagens. Citar nomes de propriedades é permitido; jamais seus valores.
 
+## 🟧 Atualizações da fonte do Projeto ChatGPT
+
+A cópia portátil anexada ao Projeto ChatGPT **não é atualizada automaticamente** quando GitHub ou Google Drive mudam. Se for necessário substituí-la, toda orientação do assistente deve trazer o aviso visível **🟧 LARANJA — AÇÃO DO USUÁRIO: ATUALIZAR FONTE DO PROJETO**, indicando o arquivo novo e a ação manual em Projeto **Diário de Trades → Fontes/Arquivos**. Consulte a regra completa em [PROTOCOLO_CONTINUIDADE.md](PROTOCOLO_CONTINUIDADE.md#-regra-permanente-de-aviso-laranja--fonte-do-projeto-chatgpt).
+
 ## Nova conversa
 
 Copiar o texto de [PROTOCOLO_CONTINUIDADE.md](PROTOCOLO_CONTINUIDADE.md#mensagem-padrão-para-um-novo-chat). Mesmo que o novo chat tenha acesso ao Projeto ChatGPT, solicitar expressamente que reabra o checkpoint e confirme os arquivos atuais antes de editar.
