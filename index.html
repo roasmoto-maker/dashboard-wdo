@@ -4968,12 +4968,14 @@
           if(c!==null){d.contracts+=c;d.contractsCount++}
           if(p!==null){d.points+=p;d.pointsCount++}
           if(dur!==null)d.durations.push(dur);
-          if(rating!==null&&rating>0&&rating<=5)d.rating.push(rating);
+          if(Number.isInteger(rating)&&rating>=1&&rating<=5)d.rating.push(rating);
         }
       }
       const ordered=[...entries].sort((a,b)=>(a.time===null?1:b.time===null?-1:a.time-b.time)||String(a.t.ID??'').localeCompare(String(b.t.ID??''),'pt-BR'));
       const completeChronology=entries.length>0&&entries.every(x=>x.time!==null);
-      const completeTimeline=completeChronology&&entries.every(x=>x.r!==null);
+      const ts=ordered.filter(x=>x.time!==null).map(x=>x.time);
+      const uniqueChronology=completeChronology&&new Set(ts).size===ts.length;
+      const completeTimeline=uniqueChronology&&entries.every(x=>x.r!==null);
       let running=0,peak=0,drawdown=0,run=0,lastSign=0,winRuns=[],lossRuns=[];
       for(const x of ordered){
         if(x.time===null||x.r===null||x.r===0){
@@ -4999,14 +5001,13 @@
       const lossDur=entries.filter(x=>x.r<0).map(x=>compareV2Seconds(x.t.Duracao)).filter(x=>x!==null);
       const nums=key=>entries.map(x=>diaryFilterNumber(x.t[key])).filter(x=>x!==null);
       const contracts=nums('Contratos'),points=nums('Pontos'),mfe=nums('Ganho Max.'),mae=nums('Perda Max.');
-      const ratings=nums('Avaliação').filter(x=>x>0&&x<=5);
-      const ts=ordered.filter(x=>x.time!==null).map(x=>x.time);
+      const ratings=nums('Avaliação').filter(x=>Number.isInteger(x)&&x>=1&&x<=5);
       const intervals=ts.slice(1).map((v,i)=>(v-ts[i])/1000).filter(x=>x>=0);
       const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null;
       const sum=a=>a.reduce((s,v)=>s+v,0);
       const undated=entries.filter(x=>x.day===null),undatedValid=undated.filter(x=>x.r!==null);
       const partialDays=[...daysMap.values()].filter(d=>d.valid>0&&d.invalid>0).length;
-      const ratingDistribution=ratings.length?[1,2,3,4,5].map(n=>n+':'+ratings.filter(v=>Math.round(v)===n).length).join(' · '):'Sem avaliações';
+      const ratingDistribution=ratings.length?[1,2,3,4,5].map(n=>n+':'+ratings.filter(v=>v===n).length).join(' · '):'Sem avaliações';
       return {
         rows,count:rows.length,valid:valid.length,invalid,wins:wins.length,losses:losses.length,ties:ties.length,
         net,grossWin,grossLoss,profitFactor:valid.length&&grossLoss>0?grossWin/grossLoss:valid.length&&grossWin>0?Infinity:null,
@@ -5022,7 +5023,7 @@
         avgWinStreak:completeTimeline&&valid.length?avg(winRuns):null,avgLossStreak:completeTimeline&&valid.length?avg(lossRuns):null,
         avgDuration:avg(durationList),avgWinDuration:avg(winsDur),avgLossDuration:avg(lossDur),
         totalDuration:durationList.length?sum(durationList):null,
-        avgInterval:completeChronology&&ts.length>1?avg(intervals):null,
+        avgInterval:uniqueChronology&&ts.length>1?avg(intervals):null,
         contracts:contracts.length?sum(contracts):null,avgContracts:avg(contracts),
         points:points.length?sum(points):null,avgPoints:avg(points),
         avgMfe:avg(mfe),maxMfe:mfe.length?Math.max(...mfe):null,avgMae:avg(mae),maxMae:mae.length?Math.max(...mae):null,
@@ -5035,7 +5036,7 @@
     function compareV2Format(val,type){
       if(type==='ratio'&&val===Infinity)return '∞';
       if(type==='ratio'&&val===-Infinity)return '−∞';
-      if(val===null||val===undefined||Number.isNaN(val))return '—';
+      if(val===null||val===undefined||!Number.isFinite(val))return '—';
       if(type==='money')return formatBRL(val);
       if(type==='percent')return val.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
       if(type==='duration'){const n=Math.round(Math.abs(val));return (val<0?'-':'')+[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')}
@@ -5158,7 +5159,7 @@
         }
         svg+='</svg>';
         const notes=[];
-        if(metric==='drawdown')notes.push('Drawdown máximo acumulado por operação; o último ponto coincide com a métrica da tabela. Exige data/hora e resultado válidos em todas as operações.');
+        if(metric==='drawdown')notes.push('Drawdown máximo acumulado por operação; o último ponto coincide com a métrica da tabela. Exige data/hora única e resultado válido em todas as operações.');
         else if(metric==='net')notes.push('Resultado acumulado da série considera somente operações datadas; operações sem data ficam fora da linha e continuam no resultado líquido da tabela.');
         else if(metric==='daily')notes.push('Resultado diário soma os resultados numéricos disponíveis; registros inválidos são excluídos e dias sem resultado válido não recebem barra/ponto.');
         else notes.push('A série considera apenas as datas com amostras disponíveis para a métrica.');
@@ -5192,7 +5193,7 @@
     }
     function compareV2RenderDistribution(){
       if(!compareV2.snapshot)return;const field=document.getElementById('compareV2DistributionField')?.value||'Setup',root=document.getElementById('compareV2DistributionTable');if(!root)return;
-      const groups=compareV2.snapshot.groups,all=new Set();const data=groups.map(g=>{const map=new Map();for(const t of g.rows){const rating=field==='Avaliação'?diaryFilterNumber(t.Avaliação):null;const value=field==='Classificação'?(diaryClassification(t)||'Inválida'):field==='Avaliação'?(rating!==null&&rating>0&&rating<=5?String(rating):'Sem avaliação'):String(t[field]??'').trim()||'Sem preenchimento';if(!map.has(value))map.set(value,[]);map.get(value).push(t)}for(const k of map.keys())all.add(k);return {g,map}});
+      const groups=compareV2.snapshot.groups,all=new Set();const data=groups.map(g=>{const map=new Map();for(const t of g.rows){const rating=field==='Avaliação'?diaryFilterNumber(t.Avaliação):null;const hasRating=field==='Avaliação'&&String(t.Avaliação??'').trim()!=='';const validRating=Number.isInteger(rating)&&rating>=1&&rating<=5;const value=field==='Classificação'?(diaryClassification(t)||'Inválida'):field==='Avaliação'?(validRating?String(rating):(!hasRating||rating===0?'Sem avaliação':'Nota inválida')):String(t[field]??'').trim()||'Sem preenchimento';if(!map.has(value))map.set(value,[]);map.get(value).push(t)}for(const k of map.keys())all.add(k);return {g,map}});
       const cats=[...all].sort((a,b)=>a.localeCompare(b,'pt-BR'));if(!cats.length){root.innerHTML='<p class="py-3 text-xs text-gray-500">Sem dados para distribuir.</p>';return}
       let html='<table class="mt-2 w-full min-w-[760px] text-left text-[10px]"><thead class="text-gray-400"><tr><th class="p-2">Categoria</th>'+groups.map(g=>'<th class="p-2" style="color:'+g.color+'">'+escapeHtml(g.name)+' · qtd / resultado / acerto / média</th>').join('')+'</tr></thead><tbody>';
       for(const c of cats){html+='<tr class="border-t border-borderSubtle"><th class="p-2">'+escapeHtml(c)+'</th>'+data.map(({g,map})=>{const rows=map.get(c)||[],m=compareV2Compute(rows);return '<td class="p-2 tabular-nums">'+rows.length+' · '+compareV2Format(m.net,'money')+' · '+compareV2Format(m.winRate,'percent')+' · '+compareV2Format(m.expectancy,'money')+'</td>'}).join('')+'</tr>'}root.innerHTML=html+'</tbody></table>';
