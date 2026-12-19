@@ -1,0 +1,29 @@
+name: Verificar continuidade documental
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/validate_continuity.py'
+      - '.github/workflows/continuity-validation.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'scripts/validate_continuity.py'
+      - '.github/workflows/continuity-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validar checkpoint e documentação
+        run: python scripts/validate_continuity.py
